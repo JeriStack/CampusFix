@@ -32,6 +32,12 @@ A modern, role-based campus maintenance request tracking system designed to stre
    - Configure your database credentials in `config/db.php` if different from the default (`root` / no password).
 4. **Initial Admin Account:** Since registration is guarded by `requireSuperAdmin()`, you will need to manually insert your first Admin account into the database using a tool like phpMyAdmin. Make sure to hash the password using PHP's `password_hash()` before inserting.
 
+## ⚙️ CI/CD
+
+- Pushes and pull requests targeting `develop` run a PHP syntax check with PHP 8.3.
+- Pushes to `main` run the same check and publish a `campusfix-release.zip` artifact in the GitHub Actions run. Download the artifact to deliver the application to a hosting provider.
+- Automatic deployment is not configured because the hosting provider and deployment method have not yet been selected.
+
 ## 🐛 Recent Fixes
 
 - Fixed admin dashboard desynchronization by ensuring status updates apply to all grouped duplicate tickets simultaneously.
