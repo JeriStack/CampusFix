@@ -1,8 +1,9 @@
 <?php
-$host = 'localhost';
-$db   = 'school_maintenance_db';
-$user = 'root';
-$pass = '';
+$host = getenv('DB_HOST') ?: 'localhost';
+$db   = getenv('DB_NAME') ?: 'school_maintenance_db';
+$user = getenv('DB_USER') ?: 'root';
+$password = getenv('DB_PASSWORD');
+$pass = $password === false ? '' : $password;
 
 // Derive the application URL from the current request path.
 $scriptName = str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? '');
