@@ -28,9 +28,38 @@ A modern, role-based campus maintenance request tracking system designed to stre
 1. Ensure you have a local server environment (like XAMPP, MAMP, or LAMP).
 2. Clone this repository into your server's public directory (e.g., `htdocs` or `www`).
 3. Set up the database:
-   - The application automatically initializes the required tables via `config/db.php` upon first run.
+   - Create the tables using [`docker/init.sql`](docker/init.sql) or your own schema.
    - Configure your database credentials in `config/db.php` if different from the default (`root` / no password).
 4. **Initial Admin Account:** Since registration is guarded by `requireSuperAdmin()`, you will need to manually insert your first Admin account into the database using a tool like phpMyAdmin. Make sure to hash the password using PHP's `password_hash()` before inserting.
+
+## 🐳 Run with Docker
+
+Requirements: Docker Desktop (or Docker Engine) with the Compose plugin.
+
+1. Copy `.env.example` to `.env` and set unique passwords for `DB_PASSWORD` and `MYSQL_ROOT_PASSWORD`.
+2. From the project directory, start the app:
+
+   ```sh
+   docker compose up --build
+   ```
+
+3. Open [http://localhost:8080](http://localhost:8080). Set `APP_PORT` in `.env` to change the host port.
+
+Compose starts PHP 8.3 with Apache and MySQL 8.4. On a new database volume, `docker/init.sql` creates the application tables. The database and uploaded pictures are stored in named Docker volumes and survive container restarts. To stop the services, run `docker compose down`; to remove all data as well, run `docker compose down -v`.
+
+The app does not create an initial administrator. Generate a password hash with:
+
+```sh
+docker compose exec app php -r "echo password_hash('your-admin-password', PASSWORD_DEFAULT), PHP_EOL;"
+```
+
+Insert a user with that hash and the `admin` role into the `users` table using your preferred MySQL client.
+
+## ⚙️ CI/CD
+
+- Pushes and pull requests targeting `develop` run a PHP syntax check with PHP 8.3.
+- Pushes to `main` run the same check and publish a `campusfix-release.zip` artifact in the GitHub Actions run. Download the artifact to deliver the application to a hosting provider.
+- Automatic deployment is not configured because the hosting provider and deployment method have not yet been selected.
 
 ## 🐛 Recent Fixes
 
