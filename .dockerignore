@@ -20,6 +20,9 @@ phpstan.neon
 phpunit.xml
 README.md
 LICENSE
+CONTRIBUTING.md
+CODE_OF_CONDUCT.md
+SECURITY.md
 campusfix-release.zip
 campusfix-release.zip.sha256
 campusfix-staging.zip

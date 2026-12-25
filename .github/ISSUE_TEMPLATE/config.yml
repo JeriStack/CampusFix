@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a Security Vulnerability (Private)
+    url: https://github.com/JeriStack/CampusFix/security/advisories/new
+    about: Privately report security issues directly to maintainers.
+  - name: Documentation & Local Setup Guide
+    url: https://github.com/JeriStack/CampusFix/blob/main/docs/guides/local-setup.md
+    about: Check setup and troubleshooting instructions before opening an issue.

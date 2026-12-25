@@ -1,0 +1,55 @@
+name: Feature Request / v2 Proposal
+description: Propose a new feature, architecture improvement, or UI/UX enhancement
+title: "[Feature]: "
+labels: ["enhancement", "status: needs-triage"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or Motivation
+      description: What problem does this solve or what capability is missing?
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Solution
+      description: Describe the desired behavior, workflow, or UI/UX experience.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Primary Area
+      options:
+        - Feature / Workflow
+        - Architecture / Backend
+        - UI / UX
+        - Database / Schema
+        - Security
+        - CI/CD / DevOps
+    validations:
+      required: true
+
+  - type: dropdown
+    id: target
+    attributes:
+      label: Target Version
+      options:
+        - v2.0.0 (release/v2.0)
+        - v1.x (develop)
+    validations:
+      required: true
+
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance Criteria
+      description: Bullet list of concrete conditions for marking this complete.
+      placeholder: |
+        - [ ] ...
+        - [ ] ...
+    validations:
+      required: false

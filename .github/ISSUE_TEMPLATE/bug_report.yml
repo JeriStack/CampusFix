@@ -1,0 +1,68 @@
+name: Bug Report
+description: Report a bug, broken flow, or unexpected behavior in CampusFix
+title: "[Bug]: "
+labels: ["bug", "status: needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug! For security vulnerabilities, please use the **Security** tab instead of a public issue.
+
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: A clear, concise description of the bug.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      description: Exact steps to reproduce the behavior.
+      placeholder: |
+        1. Log in as ...
+        2. Navigate to ...
+        3. Submit ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected Behavior
+      description: What did you expect to happen instead?
+    validations:
+      required: true
+
+  - type: dropdown
+    id: environment
+    attributes:
+      label: Runtime Environment
+      options:
+        - Docker Compose (PHP 8.3 + MySQL 8.4)
+        - XAMPP / Local Apache + MySQL
+        - PHP Built-in Server + Local MySQL
+        - Other
+    validations:
+      required: true
+
+  - type: dropdown
+    id: branch
+    attributes:
+      label: Branch / Version
+      options:
+        - main (v1.x)
+        - develop
+        - release/v2.0
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or Screenshots
+      description: Paste any relevant PHP/Apache/Docker logs or attach screenshots.
+    validations:
+      required: false

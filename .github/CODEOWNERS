@@ -1,0 +1,10 @@
+# Default owner / Project Manager
+* @JeriStack
+
+# Critical infrastructure, security, and database paths
+/.github/ @JeriStack
+/config/ @JeriStack
+/database/ @JeriStack
+/docker/ @JeriStack
+/Dockerfile @JeriStack
+/docker-compose.yml @JeriStack
