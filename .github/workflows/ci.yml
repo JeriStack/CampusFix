@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - develop
+      - 'release/*'
     paths-ignore:
       - 'docs/**'
       - '**.md'
@@ -13,10 +14,7 @@ on:
     branches:
       - main
       - develop
-    paths-ignore:
-      - 'docs/**'
-      - '**.md'
-      - 'LICENSE'
+      - 'release/*'
   workflow_call:
   workflow_dispatch:
 
@@ -24,8 +22,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  group: ci-checks-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   quality:
