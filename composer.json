@@ -2,7 +2,7 @@
     "name": "palinje/campusfix",
     "description": "Role-based campus maintenance request tracking system.",
     "type": "project",
-    "license": "Apache-2.0",
+    "license": "MIT",
     "require": {
         "php": ">=8.2",
         "ext-mbstring": "*",
