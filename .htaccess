@@ -1,0 +1,12 @@
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Block direct web access to internal directories and dotfiles when served under XAMPP htdocs
+    RewriteRule ^(config|src|database|docker|docs|\.git|\.github)(/|$) - [F,L]
+    RewriteRule ^(\.env.*|Dockerfile|docker-compose\.yml|\.dockerignore|\.gitignore|\.gitattributes|README\.md|LICENSE)$ - [F,L]
+
+    # Redirect repository root requests to public/
+    RewriteRule ^$ public/ [R=302,L]
+</IfModule>

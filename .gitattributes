@@ -1,0 +1,24 @@
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+
+# Exclude non-runtime files from release archives (git archive)
+.github export-ignore
+.gitignore export-ignore
+.gitattributes export-ignore
+.dockerignore export-ignore
+.env.example export-ignore
+Dockerfile export-ignore
+docker-compose.yml export-ignore
+docker export-ignore
+docs export-ignore
+tests export-ignore
+composer.json export-ignore
+composer.lock export-ignore
+phpstan.neon export-ignore
+phpunit.xml export-ignore

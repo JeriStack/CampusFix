@@ -3,31 +3,90 @@ name: CD
 on:
   push:
     branches:
+      - develop
       - main
+    paths-ignore:
+      - 'docs/**'
+      - '**.md'
+      - 'LICENSE'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
-  deliver:
-    name: Validate and package release
-    runs-on: ubuntu-latest
+  verify:
+    name: Run CI quality gates
+    uses: ./.github/workflows/ci.yml
+
+  deploy-staging:
+    name: Package staging release (develop)
+    needs: [verify]
+    if: github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: staging
 
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Set up PHP
-        uses: shivammathur/setup-php@v2
+      - name: Create staging release archive
+        run: |
+          git archive --format=zip --output=campusfix-staging.zip HEAD
+          sha256sum campusfix-staging.zip > campusfix-staging.zip.sha256
+
+      - name: Verify staging archive contents
+        run: |
+          ARCHIVE_LIST="$(unzip -Z1 campusfix-staging.zip)"
+          echo "$ARCHIVE_LIST" | grep -qx "public/index.php"
+          echo "$ARCHIVE_LIST" | grep -qx "config/database.php"
+          ! echo "$ARCHIVE_LIST" | grep -qE '^(\.github/|docs/|tests/|docker/|composer\.(json|lock)$|phpstan\.neon$|phpunit\.xml$)'
+
+      - name: Upload staging artifacts
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          php-version: '8.3'
+          name: campusfix-staging-${{ github.sha }}
+          path: |
+            campusfix-staging.zip
+            campusfix-staging.zip.sha256
+          retention-days: 14
+          if-no-files-found: error
 
-      - name: Lint PHP files
-        run: find . -type f -name '*.php' -print0 | xargs -0 -n1 php -l
+  deploy-production:
+    name: Package production release (main)
+    needs: [verify]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: production
 
-      - name: Create release package
-        run: git archive --format=zip --output=campusfix-release.zip HEAD
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Upload release package
-        uses: actions/upload-artifact@v4
+      - name: Create production release archive
+        run: |
+          git archive --format=zip --output=campusfix-release.zip HEAD
+          sha256sum campusfix-release.zip > campusfix-release.zip.sha256
+
+      - name: Verify production archive contents
+        run: |
+          ARCHIVE_LIST="$(unzip -Z1 campusfix-release.zip)"
+          echo "$ARCHIVE_LIST" | grep -qx "public/index.php"
+          echo "$ARCHIVE_LIST" | grep -qx "config/database.php"
+          ! echo "$ARCHIVE_LIST" | grep -qE '^(\.github/|docs/|tests/|docker/|composer\.(json|lock)$|phpstan\.neon$|phpunit\.xml$)'
+
+      - name: Upload production artifacts
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: campusfix-release
-          path: campusfix-release.zip
+          name: campusfix-release-${{ github.sha }}
+          path: |
+            campusfix-release.zip
+            campusfix-release.zip.sha256
+          retention-days: 30
           if-no-files-found: error

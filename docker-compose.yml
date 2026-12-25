@@ -9,7 +9,7 @@ services:
       DB_USER: ${DB_USER:-campusfix}
       DB_PASSWORD: ${DB_PASSWORD:-campusfix_dev_password}
     volumes:
-      - uploads:/var/www/html/assets/uploads
+      - uploads:/var/www/html/public/assets/uploads
     depends_on:
       db:
         condition: service_healthy
@@ -24,12 +24,13 @@ services:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-campusfix_root_password}
     volumes:
       - db_data:/var/lib/mysql
-      - ./docker/init.sql:/docker-entrypoint-initdb.d/001-init.sql:ro
+      - ./database/init.sql:/docker-entrypoint-initdb.d/001-init.sql:ro
     healthcheck:
-      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      test: ["CMD-SHELL", "MYSQL_PWD=\"$$MYSQL_ROOT_PASSWORD\" mysqladmin ping -h 127.0.0.1 -uroot --silent"]
       interval: 5s
       timeout: 5s
       retries: 20
+      start_period: 10s
     restart: unless-stopped
 
 volumes:

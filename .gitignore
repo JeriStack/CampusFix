@@ -1,19 +1,34 @@
-# Build and Release Folders
-bin-debug/
-bin-release/
-[Oo]bj/
-[Bb]in/
-
-# Other files and folders
-.settings/
+# Environment files
 .env
+.env.*
+!.env.example
 
-# Executables
-*.swf
-*.air
-*.ipa
-*.apk
+# Runtime user uploads (keep folder structure and upload protection)
+public/assets/uploads/*
+!public/assets/uploads/.gitkeep
+!public/assets/uploads/.htaccess
 
-# Project files, i.e. `.project`, `.actionScriptProperties` and `.flexProperties`
-# should NOT be excluded as they contain compiler settings and other important
-# information for Eclipse / Flash Builder.
+# Dependencies & build artifacts
+vendor/
+node_modules/
+campusfix-release.zip
+campusfix-release.zip.sha256
+campusfix-staging.zip
+campusfix-staging.zip.sha256
+.phpunit.result.cache
+
+# Logs & cache
+*.log
+*.cache
+
+# Editor / IDE directories
+.vscode/
+.idea/
+.cursor/
+*.swp
+*.swo
+
+# OS generated files
+.DS_Store
+Thumbs.db
+desktop.ini

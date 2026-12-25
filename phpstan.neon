@@ -1,0 +1,15 @@
+parameters:
+    level: 5
+    bootstrapFiles:
+        - config/bootstrap.php
+    paths:
+        - config
+        - src
+        - public
+        - tests
+    excludePaths:
+        - tests/lint.php
+    treatPhpDocTypesAsCertain: false
+    ignoreErrors:
+        # Procedural includes inject $pdo via src/includes/auth.php or config/database.php
+        - '#Variable \$pdo might not be defined\.#'

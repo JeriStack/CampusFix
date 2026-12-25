@@ -3,24 +3,200 @@ name: CI
 on:
   push:
     branches:
+      - main
       - develop
+    paths-ignore:
+      - 'docs/**'
+      - '**.md'
+      - 'LICENSE'
   pull_request:
     branches:
+      - main
       - develop
+    paths-ignore:
+      - 'docs/**'
+      - '**.md'
+      - 'LICENSE'
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  php-lint:
-    name: PHP syntax check
-    runs-on: ubuntu-latest
+  quality:
+    name: Lint, static analysis & unit tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
 
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Set up PHP
-        uses: shivammathur/setup-php@v2
+      - name: Set up PHP 8.3
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: '8.3'
+          extensions: mbstring, pdo, pdo_mysql, fileinfo
+          tools: composer:v2
+          coverage: none
 
-      - name: Lint PHP files
-        run: find . -type f -name '*.php' -print0 | xargs -0 -n1 php -l
+      - name: Resolve Composer cache directory
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Composer & PHPStan artifacts
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ${{ steps.composer-cache.outputs.dir }}
+            /tmp/phpstan
+          key: php-8.3-composer-${{ runner.os }}-${{ hashFiles('composer.lock') }}
+          restore-keys: |
+            php-8.3-composer-${{ runner.os }}-
+
+      - name: Validate composer.json and composer.lock
+        run: composer validate --strict
+
+      - name: Install dev dependencies
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: Lint PHP syntax
+        run: composer lint
+
+      - name: Static analysis & type-checking (PHPStan)
+        run: composer analyse
+
+      - name: Run unit tests (PHPUnit)
+        run: composer test:unit
+
+  integration:
+    name: Integration tests (PHP 8.3 + MySQL 8.4)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_DATABASE: campusfix
+          MYSQL_USER: campusfix
+          MYSQL_PASSWORD: ci_test_password
+          MYSQL_ROOT_PASSWORD: ci_root_password
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="MYSQL_PWD=ci_root_password mysqladmin ping -h 127.0.0.1 -uroot --silent"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up PHP 8.3
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: '8.3'
+          extensions: mbstring, pdo, pdo_mysql, fileinfo
+          tools: composer:v2
+          coverage: none
+
+      - name: Resolve Composer cache directory
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Composer dependencies
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: php-8.3-composer-${{ runner.os }}-${{ hashFiles('composer.lock') }}
+          restore-keys: |
+            php-8.3-composer-${{ runner.os }}-
+
+      - name: Install dev dependencies
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: Initialize MySQL schema
+        env:
+          DB_HOST: 127.0.0.1
+          DB_PORT: '3306'
+          DB_NAME: campusfix
+          DB_USER: campusfix
+          DB_PASSWORD: ci_test_password
+        run: |
+          php -r '
+            $pdo = new PDO(
+              "mysql:host=" . getenv("DB_HOST") . ";port=" . getenv("DB_PORT") . ";dbname=" . getenv("DB_NAME") . ";charset=utf8mb4",
+              getenv("DB_USER"),
+              getenv("DB_PASSWORD"),
+              [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]
+            );
+            $pdo->exec(file_get_contents("database/init.sql"));
+          '
+
+      - name: Run database & HTTP integration tests
+        env:
+          CI_INTEGRATION: '1'
+          DB_HOST: 127.0.0.1
+          DB_PORT: '3306'
+          DB_NAME: campusfix
+          DB_USER: campusfix
+          DB_PASSWORD: ci_test_password
+          APP_BASE_URL: http://127.0.0.1:8080
+        run: |
+          php -S 127.0.0.1:8080 -t public > /tmp/php-server.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+
+          for i in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:8080/ > /dev/null; then
+              break
+            fi
+            sleep 0.5
+          done
+
+          composer test:integration
+
+  docker-build:
+    name: Production Docker build & smoke check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Validate docker-compose.yml
+        run: docker compose config --quiet
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Build production image (with GHA cache)
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: ./Dockerfile
+          push: false
+          load: true
+          tags: campusfix-app:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Verify runtime extensions, Apache config & webroot isolation
+        run: |
+          docker run --rm campusfix-app:ci sh -eu -c '
+            php -m | grep -qx "mbstring"
+            php -m | grep -qx "pdo_mysql"
+            php -m | grep -qx "fileinfo"
+            apache2ctl -t
+            test -f /var/www/html/public/index.php
+            test ! -e /var/www/html/public/config
+            test ! -e /var/www/html/public/src
+          '
