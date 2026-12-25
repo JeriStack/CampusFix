@@ -73,4 +73,4 @@ docker compose up --build -d
 - Keep PRs focused on a single issue or feature and link the corresponding GitHub Issue (`Closes #123`).
 - Include before/after screenshots for UI/UX changes.
 - Never commit `.env`, credentials, `vendor/`, or test upload binaries in `public/assets/uploads/`.
-- All required CI checks (`Lint, static analysis & unit tests`, `Integration tests (PHP 8.3 + MySQL 8.4)`, and `Production Docker build & smoke check`) must pass before merging.
+- All required CI checks (`Lint, static analysis & unit tests`, `Integration tests (PHP + MySQL)`, and `Production Docker build & smoke check`) must pass before merging.

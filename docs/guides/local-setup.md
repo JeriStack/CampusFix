@@ -105,7 +105,7 @@ CampusFix uses a two-branch workflow:
 
 ### Workflows
 - **CI (`.github/workflows/ci.yml`):** Runs on pushes and pull requests targeting `develop` and `main` (ignoring doc-only changes under `docs/**`, `**.md`, and `LICENSE`). Enforces:
-  1. Composer validation, PHP 8.3 syntax linting (`composer lint`), PHPStan static analysis (`composer analyse`), and PHPUnit unit tests (`composer test:unit`).
+  1. Composer validation, PHP 8.6 syntax linting (`composer lint`), PHPStan static analysis (`composer analyse`), and PHPUnit unit tests (`composer test:unit`).
   2. Integration tests (`composer test:integration`) against a live `mysql:8.4` service container and PHP built-in server.
   3. Production Docker build validation (`docker compose config`, Buildx build with GHA cache, PHP extension & Apache config smoke check).
 - **CD (`.github/workflows/cd.yml`):** Reuses `ci.yml` first (`needs: [verify]`), then:

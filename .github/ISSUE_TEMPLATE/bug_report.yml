@@ -41,7 +41,7 @@ body:
     attributes:
       label: Runtime Environment
       options:
-        - Docker Compose (PHP 8.3 + MySQL 8.4)
+        - Docker Compose (PHP 8.6 + MySQL 8.4)
         - XAMPP / Local Apache + MySQL
         - PHP Built-in Server + Local MySQL
         - Other

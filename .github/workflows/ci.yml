@@ -35,10 +35,10 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Set up PHP 8.3
+      - name: Set up PHP 8.6
         uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
-          php-version: '8.3'
+          php-version: '8.6'
           extensions: mbstring, pdo, pdo_mysql, fileinfo
           tools: composer:v2
           coverage: none
@@ -53,9 +53,9 @@ jobs:
           path: |
             ${{ steps.composer-cache.outputs.dir }}
             /tmp/phpstan
-          key: php-8.3-composer-${{ runner.os }}-${{ hashFiles('composer.lock') }}
+          key: php-8.6-composer-${{ runner.os }}-${{ hashFiles('composer.lock') }}
           restore-keys: |
-            php-8.3-composer-${{ runner.os }}-
+            php-8.6-composer-${{ runner.os }}-
 
       - name: Validate composer.json and composer.lock
         run: composer validate --strict
@@ -73,7 +73,7 @@ jobs:
         run: composer test:unit
 
   integration:
-    name: Integration tests (PHP 8.3 + MySQL 8.4)
+    name: Integration tests (PHP + MySQL)
     runs-on: ubuntu-24.04
     timeout-minutes: 10
 
@@ -97,10 +97,10 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Set up PHP 8.3
+      - name: Set up PHP 8.6
         uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
-          php-version: '8.3'
+          php-version: '8.6'
           extensions: mbstring, pdo, pdo_mysql, fileinfo
           tools: composer:v2
           coverage: none
@@ -113,9 +113,9 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ steps.composer-cache.outputs.dir }}
-          key: php-8.3-composer-${{ runner.os }}-${{ hashFiles('composer.lock') }}
+          key: php-8.6-composer-${{ runner.os }}-${{ hashFiles('composer.lock') }}
           restore-keys: |
-            php-8.3-composer-${{ runner.os }}-
+            php-8.6-composer-${{ runner.os }}-
 
       - name: Install dev dependencies
         run: composer install --no-interaction --no-progress --prefer-dist
