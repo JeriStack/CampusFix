@@ -2,6 +2,9 @@
 require_once dirname(__DIR__, 2) . '/config/bootstrap.php';
 $stylePath = PUBLIC_ROOT . '/assets/css/style.css';
 $styleVersion = is_file($stylePath) ? (string) filemtime($stylePath) : '1';
+$loginModalCssPath = PUBLIC_ROOT . '/assets/css/login-modal.css';
+$hasLoginModalCss = is_file($loginModalCssPath);
+$loginModalCssVersion = $hasLoginModalCss ? (string) filemtime($loginModalCssPath) : '1';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -10,6 +13,25 @@ $styleVersion = is_file($stylePath) ? (string) filemtime($stylePath) : '1';
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="color-scheme" content="light dark">
+    <script>
+        (function () {
+            try {
+                var stored = null;
+                try {
+                    stored = localStorage.getItem('color-scheme');
+                } catch (e) {}
+                var valid = stored === 'light' || stored === 'dark' ? stored : null;
+                var meta = document.querySelector('meta[name="color-scheme"]');
+                if (meta) {
+                    meta.setAttribute('content', valid || 'light dark');
+                }
+                var prefersDark = Boolean(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+                var resolved = valid || (prefersDark ? 'dark' : 'light');
+                document.documentElement.dataset.theme = resolved;
+                document.documentElement.setAttribute('data-bs-theme', resolved);
+            } catch (e) {}
+        })();
+    </script>
     <title>CampusFix - Maintenance System</title>
     <link rel="icon" type="image/png" href="<?= BASE_URL ?>/assets/images/favicon.png">
     <link rel="apple-touch-icon" href="<?= BASE_URL ?>/assets/images/logo-mark.png">
@@ -27,6 +49,9 @@ $styleVersion = is_file($stylePath) ? (string) filemtime($stylePath) : '1';
 
     <!-- Custom CSS -->
     <link href="<?= BASE_URL ?>/assets/css/style.css?v=<?= $styleVersion ?>" rel="stylesheet">
+    <?php if ($hasLoginModalCss): ?>
+    <link href="<?= BASE_URL ?>/assets/css/login-modal.css?v=<?= $loginModalCssVersion ?>" rel="stylesheet">
+    <?php endif; ?>
 </head>
 
 <body>

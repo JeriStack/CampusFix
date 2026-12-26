@@ -1,0 +1,338 @@
+/* Landing Hero Card Polish */
+.landing-hero-card {
+    padding: clamp(2.4rem, 5vw, 3.6rem) clamp(1.5rem, 4vw, 3.25rem);
+    border-radius: 20px;
+    background-color: var(--campus-landing-bg, var(--campus-surface));
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--campus-landing-border, var(--campus-border));
+    box-shadow: var(--campus-landing-shadow, 0 18px 44px rgba(15, 35, 66, 0.14), 0 2px 8px rgba(15, 35, 66, 0.06));
+    transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.landing-tagline {
+    max-width: 34rem;
+    margin-inline: auto;
+    font-family: "Inter", "Segoe UI", Arial, sans-serif;
+    font-size: clamp(1.04rem, 1.35vw, 1.2rem);
+    line-height: 1.65;
+    font-weight: 400;
+    color: var(--campus-muted) !important;
+}
+
+.landing-login-btn {
+    font-family: "Inter", "Segoe UI", Arial, sans-serif;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    padding-top: 0.78rem;
+    padding-bottom: 0.78rem;
+    min-width: 11.5rem;
+    box-shadow: 0 8px 20px rgba(0, 120, 215, 0.28) !important;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.landing-login-btn:hover,
+.landing-login-btn:focus-visible {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 26px rgba(0, 120, 215, 0.36) !important;
+}
+
+/* Prevent background scroll while login dialog is open */
+body:has(dialog.cf-login-dialog[open]) {
+    overflow: hidden;
+}
+
+/* Native Top-Layer Pop-Up Login Modal */
+dialog.cf-login-dialog {
+    width: min(440px, calc(100vw - 2rem));
+    max-width: 100%;
+    padding: 0;
+    margin: auto;
+    border: 0;
+    background: transparent;
+    color: var(--campus-ink);
+    overflow: visible;
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+    transition:
+        opacity 0.22s ease,
+        transform 0.24s cubic-bezier(0.16, 1, 0.3, 1),
+        overlay 0.24s allow-discrete,
+        display 0.24s allow-discrete;
+}
+
+dialog.cf-login-dialog[open] {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+}
+
+@starting-style {
+    dialog.cf-login-dialog[open] {
+        opacity: 0;
+        transform: translateY(14px) scale(0.97);
+    }
+}
+
+dialog.cf-login-dialog::backdrop {
+    background: rgba(8, 17, 32, 0.56);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    opacity: 0;
+    transition:
+        opacity 0.22s ease,
+        overlay 0.22s allow-discrete,
+        display 0.22s allow-discrete;
+}
+
+dialog.cf-login-dialog[open]::backdrop {
+    opacity: 1;
+}
+
+@starting-style {
+    dialog.cf-login-dialog[open]::backdrop {
+        opacity: 0;
+    }
+}
+
+:root[data-theme="dark"] dialog.cf-login-dialog::backdrop {
+    background: rgba(2, 8, 20, 0.74);
+}
+
+/* Modal Card */
+.cf-login-card {
+    position: relative;
+    background-color: var(--campus-surface);
+    color: var(--campus-ink);
+    border: 1px solid var(--campus-border);
+    border-radius: 20px;
+    padding: clamp(1.6rem, 4vw, 2.25rem);
+    box-shadow:
+        0 24px 60px rgba(15, 23, 42, 0.24),
+        0 0 0 1px rgba(0, 120, 215, 0.08);
+    text-align: left;
+}
+
+:root[data-theme="dark"] .cf-login-card {
+    background-color: var(--campus-surface);
+    border-color: rgba(148, 163, 184, 0.24);
+    box-shadow:
+        0 28px 70px rgba(0, 0, 0, 0.58),
+        0 0 0 1px rgba(56, 189, 248, 0.14);
+}
+
+/* Close Button */
+.cf-login-close {
+    position: absolute;
+    top: 0.95rem;
+    right: 0.95rem;
+    width: 38px;
+    height: 38px;
+    border: 1px solid transparent;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--campus-muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.05rem;
+    cursor: pointer;
+    transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.cf-login-close:hover {
+    background-color: var(--campus-surface-subtle);
+    border-color: var(--campus-border);
+    color: var(--campus-ink);
+}
+
+.cf-login-close:focus-visible {
+    outline: 2px solid var(--campus-blue);
+    outline-offset: 2px;
+    color: var(--campus-ink);
+}
+
+/* Modal Header */
+.cf-login-header {
+    text-align: center;
+    margin-bottom: 1.5rem;
+    padding-top: 0.25rem;
+}
+
+.cf-login-logo {
+    width: min(148px, 48vw);
+    height: auto;
+    filter: drop-shadow(0 6px 14px rgba(15, 45, 89, 0.14));
+}
+
+.cf-login-title {
+    font-family: "Inter", "Segoe UI", Arial, sans-serif;
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--campus-ink);
+    letter-spacing: -0.02em;
+    margin: 0.85rem 0 0.3rem;
+}
+
+.cf-login-subtitle {
+    font-family: "Inter", "Segoe UI", Arial, sans-serif;
+    font-size: 0.9rem;
+    color: var(--campus-muted);
+    margin: 0;
+}
+
+/* Inline Error Alert */
+.cf-login-error {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    padding: 0.78rem 0.95rem;
+    margin-bottom: 1.15rem;
+    border-radius: 12px;
+    font-family: "Inter", "Segoe UI", Arial, sans-serif;
+    font-size: 0.88rem;
+    line-height: 1.45;
+    font-weight: 500;
+    background-color: #fef2f2;
+    color: #b42318;
+    border: 1px solid #fecaca;
+}
+
+.cf-login-error[hidden] {
+    display: none !important;
+}
+
+.cf-login-error-icon {
+    flex: 0 0 auto;
+    margin-top: 0.18rem;
+    font-size: 0.95rem;
+}
+
+:root[data-theme="dark"] .cf-login-error {
+    background-color: rgba(220, 38, 38, 0.16);
+    color: #fca5a5;
+    border-color: rgba(248, 113, 113, 0.35);
+}
+
+/* Form Controls */
+.cf-login-label {
+    font-family: "Inter", "Segoe UI", Arial, sans-serif;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--campus-ink);
+    margin-bottom: 0.4rem;
+}
+
+.cf-login-input {
+    min-height: 46px;
+    border-radius: 10px;
+    padding: 0.62rem 0.9rem;
+    background-color: var(--campus-input-bg);
+    border: 1px solid var(--campus-input-border);
+    color: var(--campus-ink);
+    font-family: "Inter", "Segoe UI", Arial, sans-serif;
+    font-size: 0.95rem;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+}
+
+.cf-login-input::placeholder {
+    color: var(--campus-muted);
+    opacity: 0.8;
+}
+
+.cf-login-input:focus {
+    background-color: var(--campus-input-bg);
+    color: var(--campus-ink);
+    border-color: var(--campus-blue);
+    box-shadow: 0 0 0 0.22rem rgba(0, 120, 215, 0.18);
+}
+
+:root[data-theme="dark"] .cf-login-input:focus {
+    border-color: #38bdf8;
+    box-shadow: 0 0 0 0.22rem rgba(56, 189, 248, 0.22);
+}
+
+/* Password Field + Toggle */
+.cf-password-field {
+    position: relative;
+}
+
+.cf-password-input {
+    padding-right: 2.95rem;
+}
+
+.cf-password-toggle {
+    position: absolute;
+    top: 50%;
+    right: 0.4rem;
+    transform: translateY(-50%);
+    width: 36px;
+    height: 36px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--campus-muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.cf-password-toggle:hover {
+    background-color: var(--campus-surface-subtle);
+    color: var(--campus-ink);
+}
+
+.cf-password-toggle:focus-visible {
+    outline: 2px solid var(--campus-blue);
+    outline-offset: 1px;
+    color: var(--campus-ink);
+}
+
+/* Primary Submit Button */
+.cf-login-submit {
+    min-height: 48px;
+    border-radius: 999px;
+    font-family: "Inter", "Segoe UI", Arial, sans-serif;
+    font-weight: 600;
+    font-size: 0.98rem;
+    letter-spacing: 0.01em;
+    box-shadow: 0 8px 20px rgba(0, 120, 215, 0.26);
+    transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+}
+
+.cf-login-submit:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 12px 24px rgba(0, 120, 215, 0.34);
+}
+
+.cf-login-submit:disabled {
+    opacity: 0.82;
+    cursor: wait;
+}
+
+.cf-login-submit-label[hidden],
+.cf-login-submit-loading[hidden] {
+    display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .landing-hero-card,
+    .landing-login-btn,
+    dialog.cf-login-dialog,
+    dialog.cf-login-dialog::backdrop,
+    .cf-login-close,
+    .cf-login-input,
+    .cf-password-toggle,
+    .cf-login-submit {
+        transition: none !important;
+    }
+
+    dialog.cf-login-dialog,
+    dialog.cf-login-dialog[open],
+    .landing-login-btn:hover,
+    .landing-login-btn:focus-visible,
+    .cf-login-submit:hover:not(:disabled) {
+        transform: none !important;
+    }
+}

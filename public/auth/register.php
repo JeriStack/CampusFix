@@ -48,11 +48,10 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
     <div class="row justify-content-center">
         <div class="col-md-6">
             <div class="text-center mb-4">
-                <picture>
-                    <source media="(prefers-color-scheme: dark)" srcset="../assets/images/logo-dark.png">
-                    <source media="(prefers-color-scheme: light)" srcset="../assets/images/logo.png">
-                    <img src="../assets/images/logo.png" alt="CampusFix Maintenance Request System" width="180" height="162" fetchpriority="high" class="brand-logo-auth">
-                </picture>
+                <span class="brand-logo-switch">
+                    <img src="../assets/images/logo.png" alt="CampusFix Maintenance Request System" width="180" height="162" fetchpriority="high" class="theme-logo-light brand-logo-auth">
+                    <img src="../assets/images/logo-dark.png" alt="CampusFix Maintenance Request System" width="180" height="162" fetchpriority="high" class="theme-logo-dark brand-logo-auth">
+                </span>
             </div>
             <div class="card shadow-sm border-0">
                 <div class="card-header bg-primary text-white">
