@@ -4,8 +4,8 @@
 
 | Version / Branch | Supported |
 | --- | --- |
-| `v1.x` (`main` / `develop`) | Security fixes |
-| `v2.x` (`release/v2.0`, in development) | Active development |
+| `v2.x` (`main` / `develop`) | Supported (active security fixes) |
+| `v1.x` | Legacy (upgrade to `v2.0.0` recommended) |
 
 ## Reporting a Vulnerability
 

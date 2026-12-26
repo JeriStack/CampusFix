@@ -11,7 +11,7 @@
 **An open-source, role-based campus maintenance request tracking system built to streamline facility reporting, technician workflows, and executive campus operations.**
 
 [![CI](https://github.com/JeriStack/CampusFix/actions/workflows/ci.yml/badge.svg)](https://github.com/JeriStack/CampusFix/actions/workflows/ci.yml)
-[![Version](https://img.shields.io/badge/Version-v2.0%20(release%2Fv2.0)-0078d7?style=flat-square)](https://github.com/JeriStack/CampusFix/tree/release/v2.0)
+[![Version](https://img.shields.io/badge/Version-v2.0.0-0078d7?style=flat-square)](https://github.com/JeriStack/CampusFix/releases/tag/v2.0.0)
 [![Release](https://img.shields.io/github/v/release/JeriStack/CampusFix?style=flat-square&color=1677ff)](https://github.com/JeriStack/CampusFix/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-22c55e?style=flat-square)](LICENSE)
 [![PHP 8.3+](https://img.shields.io/badge/PHP-8.3%2B%20(Docker%208.6)-777BB4?style=flat-square&logo=php&logoColor=white)](https://www.php.net/)
@@ -29,7 +29,7 @@
 
 **CampusFix** gives schools, colleges, and universities a centralized portal for reporting, assigning, tracking, and analyzing facility maintenance issues—from plumbing and electrical faults to HVAC, classroom AV, network access points, and campus safety—replacing ad-hoc emails and paper logs.
 
-**Version 2.0 (`release/v2.0`)** delivers a normalized 7-table relational architecture, a dedicated `Services` & `Helpers` backend layer, a frosted-glass adaptive Light/Dark UI with native accessible `<dialog>` modals, an executive analytics dashboard with formula-safe CSV export, private photo attachment proxying, and defense-in-depth security hardening.
+**Version 2.0** delivers a normalized 7-table relational architecture, a dedicated `Services` & `Helpers` backend layer, a frosted-glass adaptive Light/Dark UI with native accessible `<dialog>` modals, an executive analytics dashboard with formula-safe CSV export, private photo attachment proxying, and defense-in-depth security hardening.
 
 ### Key Features
 
@@ -231,13 +231,13 @@ Contributions are welcome! Please review our **[Contributing Guide](CONTRIBUTING
 
 | Branch | Role | Pull Requests |
 | --- | --- | --- |
-| `main` | Stable **production** branch | Releases promoted from `develop` / `release/v2.0` or urgent hotfixes |
-| `develop` | **Staging / integration** branch | General staging updates and maintenance fixes |
-| `release/v2.0` | **Version 2.0** integration branch | All v2.0 feature, architecture, security, and UI/UX PRs |
+| `main` | Stable **production** branch (`v2.x`) | Releases promoted from `develop` or urgent hotfixes |
+| `develop` | **Staging / integration** branch | All feature, bugfix, architecture, security, and UI/UX PRs |
+| `release/*` | Major version integration branches (as needed) | Long-lived major-version overhauls prior to staging |
 
-1. Branch from the target integration branch (`release/v2.0` for v2 work, or `develop` for staging fixes) using descriptive prefixes (`feat/`, `fix/`, `docs/`, `refactor/`, `test/`).
+1. Branch from `develop` using descriptive prefixes (`feat/`, `fix/`, `docs/`, `refactor/`, `test/`).
 2. Run `composer check` (and `composer test:integration` when modifying database or HTTP flows) locally before pushing.
-3. Open a Pull Request targeting the appropriate branch — all required CI workflows (`Lint, static analysis & unit tests`, `Integration tests (PHP + MySQL)`, and `Production Docker build & smoke check`) must pass prior to merge.
+3. Open a Pull Request targeting `develop` — all required CI workflows (`Lint, static analysis & unit tests`, `Integration tests (PHP + MySQL)`, and `Production Docker build & smoke check`) must pass prior to merge.
 
 To report a security vulnerability privately, please follow **[SECURITY.md](SECURITY.md)**.
 
@@ -248,7 +248,7 @@ To report a security vulnerability privately, please follow **[SECURITY.md](SECU
 ### Roadmap
 
 - [x] **v1.0.0** — Baseline campus maintenance reporting workflow, isolated `public/` webroot, Docker Compose, PHPStan/PHPUnit suite, and CI/CD ([Release v1.0.0](https://github.com/JeriStack/CampusFix/releases/tag/v1.0.0)).
-- [x] **v2.0.0 (`release/v2.0`)** — Normalized 7-table schema with 16 categories & idempotent migrations, typed `Services`/`Helpers` layer, Maintenance Workbench, frosted-glass Light/Dark UI with native `<dialog>` modals, multi-photo private attachments (up to 2 per request), institutional Account IDs & profile management, executive analytics with 6-month trend charts & formula-safe CSV export, and comprehensive security hardening.
+- [x] **v2.0.0** — Normalized 7-table schema with 16 categories & idempotent migrations, typed `Services`/`Helpers` layer, Maintenance Workbench, frosted-glass Light/Dark UI with native `<dialog>` modals, multi-photo private attachments (up to 2 per request), institutional Account IDs & profile management, executive analytics with 6-month trend charts & formula-safe CSV export, and comprehensive security hardening ([Release v2.0.0](https://github.com/JeriStack/CampusFix/releases/tag/v2.0.0)).
 - [ ] **Future Enhancements** — Email/webhook notification channels, recurring preventive maintenance schedules, and campus building/room directory presets.
 
 Follow progress or suggest features via [GitHub Issues](https://github.com/JeriStack/CampusFix/issues) and [Discussions](https://github.com/JeriStack/CampusFix/discussions).

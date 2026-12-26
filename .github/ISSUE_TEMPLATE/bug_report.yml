@@ -53,9 +53,9 @@ body:
     attributes:
       label: Branch / Version
       options:
-        - main (v1.x)
+        - main (v2.x)
         - develop
-        - release/v2.0
+        - v1.0.0 (legacy)
     validations:
       required: true
 

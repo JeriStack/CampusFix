@@ -1,4 +1,4 @@
-name: Feature Request / v2 Proposal
+name: Feature Request
 description: Propose a new feature, architecture improvement, or UI/UX enhancement
 title: "[Feature]: "
 labels: ["enhancement", "status: needs-triage"]
@@ -38,8 +38,8 @@ body:
     attributes:
       label: Target Version
       options:
-        - v2.0.0 (release/v2.0)
-        - v1.x (develop)
+        - v2.x (develop)
+        - Future / Backlog
     validations:
       required: true
 
