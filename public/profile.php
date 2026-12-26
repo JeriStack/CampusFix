@@ -120,7 +120,7 @@ require_once dirname(__DIR__) . '/src/includes/header.php';
                     </div>
                 </div>
 
-                <div class="p-4 flex-grow-1 d-flex flex-column">
+                <div class="p-3 p-sm-4 flex-grow-1 d-flex flex-column">
                     <form method="POST" action="<?= BASE_URL ?>/actions/update_profile.php" class="d-flex flex-column flex-grow-1">
                         <input type="hidden" name="csrf_token" value="<?= Security::e($csrfToken) ?>">
                         <input type="hidden" name="action" value="update_name">
@@ -163,7 +163,7 @@ require_once dirname(__DIR__) . '/src/includes/header.php';
                     </div>
                 </div>
 
-                <div class="p-4 flex-grow-1 d-flex flex-column">
+                <div class="p-3 p-sm-4 flex-grow-1 d-flex flex-column">
                     <form method="POST" action="<?= BASE_URL ?>/actions/update_profile.php" class="d-flex flex-column flex-grow-1">
                         <input type="hidden" name="csrf_token" value="<?= Security::e($csrfToken) ?>">
                         <input type="hidden" name="action" value="change_password">

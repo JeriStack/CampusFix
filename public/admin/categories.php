@@ -55,7 +55,7 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
                         <h2 class="cf-glass-panel-heading">Add Category</h2>
                     </div>
                 </div>
-                <div class="p-4">
+                <div class="p-3 p-sm-4">
                     <form method="POST" action="../actions/manage_category.php">
                         <input type="hidden" name="csrf_token" value="<?= Security::e($csrfToken) ?>">
                         <input type="hidden" name="action" value="create">
@@ -149,7 +149,7 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
                                     $nextStatus = $isActive ? 'inactive' : 'active';
                                     ?>
                                     <tr>
-                                        <td>
+                                        <td class="cf-col-category">
                                             <?php if ($catDesc !== ''): ?>
                                                 <details class="cf-cat-desc">
                                                     <summary class="cf-cat-summary">
@@ -241,7 +241,7 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
         $catDesc = isset($cat['description']) && is_string($cat['description']) ? $cat['description'] : '';
         ?>
         <div class="modal fade" id="editCategoryModal<?= $catId ?>" tabindex="-1" aria-labelledby="editCategoryLabel<?= $catId ?>" aria-hidden="true">
-            <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
                 <div class="modal-content rounded-4">
                     <form method="POST" action="../actions/manage_category.php">
                         <input type="hidden" name="csrf_token" value="<?= Security::e($csrfToken) ?>">

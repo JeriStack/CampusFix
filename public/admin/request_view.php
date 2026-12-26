@@ -158,7 +158,7 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
                         <h2 class="cf-glass-panel-heading">Request Details</h2>
                     </div>
                 </div>
-                <div class="p-4">
+                <div class="p-3 p-sm-4">
                     <div class="cf-meta-grid">
                         <div class="cf-meta-item">
                             <span class="cf-meta-label"><i class="fa-solid fa-tag" aria-hidden="true"></i>Category</span>
@@ -235,7 +235,7 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
                                                 >
                                             </a>
                                             <div class="d-flex justify-content-between align-items-center gap-2 px-1 small text-muted">
-                                                <span class="text-truncate" title="<?= Security::e($attName) ?>"><?= Security::e($attName) ?></span>
+                                                <span class="text-truncate min-w-0" title="<?= Security::e($attName) ?>"><?= Security::e($attName) ?></span>
                                                 <?php if ($attSizeKb !== ''): ?>
                                                     <span class="flex-shrink-0"><?= Security::e($attSizeKb) ?></span>
                                                 <?php endif; ?>
@@ -260,7 +260,7 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
                     </div>
                     <span class="cf-panel-count-pill"><?= count($history) ?> entr<?= count($history) === 1 ? 'y' : 'ies' ?></span>
                 </div>
-                <div class="p-4">
+                <div class="p-3 p-sm-4">
                     <?php if ($history === []): ?>
                         <p class="text-muted small mb-0">No status history recorded yet.</p>
                     <?php else: ?>
@@ -334,7 +334,7 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
                         <h2 class="cf-glass-panel-heading">Assign Worker</h2>
                     </div>
                 </div>
-                <div class="p-4">
+                <div class="p-3 p-sm-4">
                     <div class="mb-3">
                         <span class="cf-sidebar-meta-label mb-2">Current Assignee</span>
                         <?php if ($assignedTo !== null && $assigneeName !== ''): ?>
@@ -391,7 +391,7 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
                         <h2 class="cf-glass-panel-heading">Status &amp; Remarks</h2>
                     </div>
                 </div>
-                <div class="p-4">
+                <div class="p-3 p-sm-4">
                     <form method="POST" action="../actions/update_status.php">
                         <input type="hidden" name="csrf_token" value="<?= Security::e($csrfToken) ?>">
                         <input type="hidden" name="id" value="<?= $id ?>">
@@ -468,7 +468,7 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
                         <h2 class="cf-glass-panel-heading">Reporter Information</h2>
                     </div>
                 </div>
-                <div class="p-4">
+                <div class="p-3 p-sm-4">
                     <div class="d-flex align-items-center gap-3">
                         <div class="cf-sidebar-avatar" aria-hidden="true"><?= Security::e($reporterInitials) ?></div>
                         <div class="min-w-0">
@@ -507,7 +507,7 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
                         <h2 class="cf-glass-panel-heading">Danger Zone</h2>
                     </div>
                 </div>
-                <div class="p-4">
+                <div class="p-3 p-sm-4">
                     <p class="text-muted small mb-3">
                         Permanently deletes this ticket, its timeline history, and all uploaded attachments.
                     </p>

@@ -807,6 +807,12 @@ a {
     --bs-navbar-toggler-border-color: var(--campus-nav-toggler-border);
 }
 
+.glass-navbar .navbar-toggler {
+    min-width: 42px;
+    min-height: 40px;
+    border-radius: 12px;
+}
+
 @media (max-width: 991.98px) {
     .cf-navbar-wrap {
         top: 0.6rem;
@@ -830,6 +836,11 @@ a {
         border-top: 1px solid var(--campus-nav-border);
     }
 
+    .glass-navbar .cf-account-pill {
+        max-width: 100%;
+        min-height: 42px;
+    }
+
     .glass-navbar .cf-account-menu {
         width: 100%;
         min-width: 0;
@@ -845,6 +856,18 @@ a {
     font-size: 1.35rem;
     letter-spacing: -0.5px;
     margin-right: 1rem;
+}
+
+@media (max-width: 400px) {
+    .glass-navbar .navbar-brand {
+        font-size: 1.2rem;
+        margin-right: 0.5rem;
+    }
+
+    .brand-navbar-mark {
+        width: 30px;
+        height: 30px;
+    }
 }
 
 .glass-navbar .navbar-brand:hover {
@@ -882,6 +905,16 @@ a {
     height: 40px;
     padding: 0 !important;
     border-radius: 50%;
+}
+
+@media (max-width: 991.98px) {
+    .glass-navbar .nav-icon-btn {
+        width: auto;
+        height: auto;
+        min-height: 40px;
+        padding: 0.45rem 0.75rem !important;
+        border-radius: 999px;
+    }
 }
 
 .glass-navbar a.nav-link:not(.btn):hover,
@@ -1383,23 +1416,28 @@ a {
 }
 
 .admin-stat-card {
-    min-height: 94px;
+    min-height: 90px;
+    min-width: 0;
     display: flex;
     align-items: center;
-    gap: 0.85rem;
+    gap: 0.7rem;
     border: 1px solid var(--admin-border);
     border-radius: 14px;
     background: var(--admin-surface-soft);
-    padding: 1rem;
+    padding: 0.9rem 0.85rem;
+}
+
+.admin-stat-card > div {
+    min-width: 0;
 }
 
 .admin-stat-icon {
-    width: 42px;
-    height: 42px;
-    flex: 0 0 42px;
+    width: 38px;
+    height: 38px;
+    flex: 0 0 38px;
     display: grid;
     place-items: center;
-    border-radius: 12px;
+    border-radius: 11px;
 }
 
 .admin-stat-icon-total {
@@ -1432,6 +1470,7 @@ a {
     color: var(--admin-subtle);
     font-size: 0.78rem;
     margin-top: 0.25rem;
+    overflow-wrap: break-word;
 }
 
 .admin-account-meta {
@@ -1440,6 +1479,10 @@ a {
     border-top: 1px solid var(--admin-border);
     margin-top: 1.5rem;
     padding-top: 1.25rem;
+}
+
+.admin-account-meta > div {
+    min-width: 0;
 }
 
 .admin-account-meta > div + div {
@@ -1654,6 +1697,32 @@ a {
     .admin-section-heading {
         align-items: flex-start;
         flex-direction: column;
+    }
+
+    .admin-stat-card {
+        min-height: 80px;
+        padding: 0.78rem 0.7rem;
+        gap: 0.55rem;
+    }
+
+    .admin-stat-icon {
+        width: 34px;
+        height: 34px;
+        flex: 0 0 34px;
+        border-radius: 10px;
+        font-size: 0.88rem;
+    }
+
+    .admin-stat-card strong {
+        font-size: 1.15rem;
+    }
+
+    .admin-stat-card span {
+        font-size: 0.74rem;
+    }
+
+    .admin-danger-copy {
+        text-align: left;
     }
 
     .admin-account-meta {
@@ -2284,7 +2353,7 @@ img.cf-image-preview,
     z-index: 1040;
     min-width: 268px;
     width: max-content;
-    max-width: min(360px, calc(100vw - 2rem));
+    max-width: min(360px, calc(100vw - 1.5rem));
     margin-top: 0.5rem !important;
     padding: 0.45rem 0;
     border-radius: 14px;
@@ -2382,16 +2451,16 @@ img.cf-image-preview,
 }
 
 .cf-password-input {
-    padding-right: 2.9rem;
+    padding-right: 3.1rem;
 }
 
 .cf-password-toggle {
     position: absolute;
     top: 50%;
-    right: 0.35rem;
+    right: 0.3rem;
     transform: translateY(-50%);
-    width: 34px;
-    height: 34px;
+    width: 40px;
+    height: 40px;
     border: 0;
     border-radius: 8px;
     background: transparent;
@@ -2449,8 +2518,9 @@ body:has(dialog.cf-confirm-dialog[open]) {
 }
 
 dialog.cf-confirm-dialog {
-    width: min(440px, calc(100vw - 2rem));
+    width: min(440px, calc(100vw - 1.5rem));
     max-width: 100%;
+    max-height: calc(100dvh - 1.5rem);
     padding: 0;
     margin: auto;
     border: 0;
@@ -2500,6 +2570,10 @@ dialog.cf-confirm-dialog[open]::backdrop {
 }
 
 .cf-confirm-card {
+    max-height: calc(100dvh - 1.5rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
     background-color: var(--campus-surface);
     color: var(--campus-ink);
     border: 1px solid var(--campus-border);
@@ -2588,12 +2662,21 @@ dialog.cf-confirm-dialog[open]::backdrop {
 }
 
 @media (max-width: 575.98px) {
+    .cf-confirm-card {
+        padding: 1.25rem;
+    }
+
+    .cf-confirm-message {
+        text-align: left;
+    }
+
     .cf-confirm-actions {
         flex-direction: column-reverse;
     }
 
     .cf-confirm-actions .btn {
         width: 100%;
+        min-height: 42px;
     }
 }
 
@@ -2697,9 +2780,9 @@ dialog.cf-submit-dialog[open]::backdrop {
 }
 
 .cf-submit-close {
-    width: 34px;
-    height: 34px;
-    flex: 0 0 34px;
+    width: 40px;
+    height: 40px;
+    flex: 0 0 40px;
     border: 1px solid transparent;
     border-radius: 50%;
     background: transparent;
@@ -2761,7 +2844,7 @@ dialog.cf-submit-dialog[open]::backdrop {
     display: flex;
     align-items: center;
     justify-content: center;
-    height: 36px;
+    min-height: 40px;
     border-radius: 10px;
     border: 1px solid var(--campus-input-border);
     background-color: var(--campus-input-bg);
@@ -2930,9 +3013,9 @@ dialog.cf-submit-dialog[open]::backdrop {
 }
 
 .cf-photo-remove {
-    width: 26px;
-    height: 26px;
-    flex: 0 0 26px;
+    width: 36px;
+    height: 36px;
+    flex: 0 0 36px;
     border: 0;
     border-radius: 50%;
     background: transparent;
@@ -2940,7 +3023,7 @@ dialog.cf-submit-dialog[open]::backdrop {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 0.82rem;
+    font-size: 0.86rem;
     cursor: pointer;
     transition: background-color 0.16s ease, color 0.16s ease;
 }
@@ -2958,12 +3041,13 @@ dialog.cf-submit-dialog[open]::backdrop {
 
 .cf-photo-toggle {
     flex: 0 0 auto;
-    padding: 0.22rem 0.58rem;
+    min-height: 34px;
+    padding: 0.3rem 0.7rem;
     border-radius: 999px;
     border: 1px solid rgba(220, 38, 38, 0.32);
     background-color: rgba(220, 38, 38, 0.06);
     color: #b91c1c;
-    font-size: 0.72rem;
+    font-size: 0.74rem;
     font-weight: 600;
     line-height: 1.2;
     cursor: pointer;
@@ -3297,6 +3381,17 @@ dialog.cf-submit-dialog[open]::backdrop {
         grid-template-columns: 1fr;
     }
 
+    .cf-photo-remove {
+        width: 40px;
+        height: 40px;
+        flex-basis: 40px;
+    }
+
+    .cf-photo-toggle {
+        min-height: 38px;
+        padding: 0.35rem 0.8rem;
+    }
+
     .cf-submit-footer {
         flex-direction: column;
         align-items: stretch;
@@ -3308,6 +3403,15 @@ dialog.cf-submit-dialog[open]::backdrop {
 
     .cf-submit-footer .btn {
         flex: 1 1 auto;
+        min-height: 42px;
+    }
+
+    .modal-footer {
+        gap: 0.5rem;
+    }
+
+    .modal-footer .btn {
+        min-height: 40px;
     }
 }
 
@@ -3520,6 +3624,30 @@ dialog.cf-submit-dialog[open]::backdrop {
     }
 }
 
+@media (max-width: 575.98px) {
+    .cf-kpi-card {
+        padding: 1.1rem 0.75rem;
+        border-radius: 15px;
+    }
+
+    .cf-kpi-value {
+        font-size: clamp(1.65rem, 6vw, 2rem);
+        margin-bottom: 0.3rem;
+    }
+
+    .cf-kpi-label {
+        font-size: 0.7rem;
+        letter-spacing: 0.05em;
+        gap: 0.32rem;
+        flex-wrap: wrap;
+        line-height: 1.3;
+    }
+
+    .cf-kpi-sub {
+        font-size: 0.72rem;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .cf-kpi-card {
         transition: none;
@@ -3635,6 +3763,33 @@ dialog.cf-submit-dialog[open]::backdrop {
 @media (max-width: 575.98px) {
     .cf-meta-grid {
         grid-template-columns: 1fr;
+    }
+
+    .cf-description-box {
+        text-align: left;
+        padding: 0.9rem 1rem;
+    }
+
+    .cf-timeline {
+        padding-left: 1.25rem;
+    }
+
+    .cf-timeline::before {
+        left: 0.3rem;
+    }
+
+    .cf-timeline-item {
+        padding: 0.8rem 0.85rem;
+    }
+
+    .cf-timeline-item::before {
+        left: calc(-0.95rem - 5px);
+    }
+}
+
+@media (max-width: 420px) {
+    .cf-timeline-time {
+        white-space: normal;
     }
 }
 
@@ -4148,6 +4303,24 @@ dialog.cf-submit-dialog[open]::backdrop {
     }
 }
 
+.cf-glass-panel > .table-responsive {
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+}
+
+.cf-col-notes {
+    min-width: 180px;
+    max-width: 320px;
+}
+
+.cf-col-category {
+    min-width: 150px;
+}
+
+.cf-col-email {
+    min-width: 180px;
+}
+
 @media (max-width: 575.98px) {
     .cf-glass-panel .cf-table-centered thead th,
     .cf-glass-panel .cf-table-centered tbody td {
@@ -4171,6 +4344,28 @@ dialog.cf-submit-dialog[open]::backdrop {
 
     .cf-glass-panel-footer {
         padding: 0.85rem 1rem;
+        justify-content: center;
+        text-align: center;
+    }
+
+    .cf-table-action-btn {
+        min-height: 36px;
+        padding: 0.4rem 0.9rem;
+    }
+
+    .cf-notif-item .btn-sm {
+        min-height: 36px;
+        display: inline-flex;
+        align-items: center;
+    }
+
+    .pagination {
+        row-gap: 0.35rem;
+    }
+
+    .pagination-sm .page-link {
+        padding: 0.4rem 0.65rem;
+        font-size: 0.85rem;
     }
 }
 
@@ -4574,13 +4769,13 @@ dialog.cf-submit-dialog[open]::backdrop {
     }
 
     .cf-filter-row {
-        flex-wrap: nowrap;
-        gap: 0.4rem;
+        flex-wrap: wrap;
+        gap: 0.45rem;
     }
 
     .cf-search-field {
-        flex: 1 1 135px;
-        min-width: 90px;
+        flex: 1 1 170px;
+        min-width: 140px;
     }
 
     .cf-search-input {
@@ -4723,9 +4918,10 @@ dialog.cf-submit-dialog[open]::backdrop {
 
 .cf-glass-panel-header {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 0.75rem;
+    gap: 0.5rem 0.75rem;
     padding: 1rem 1.35rem;
     background: rgba(248, 251, 255, 0.48);
     border-bottom: 1px solid rgba(0, 120, 215, 0.11);
@@ -5367,6 +5563,10 @@ dialog.cf-submit-dialog[open]::backdrop {
         gap: 0.72rem;
     }
 
+    .cf-notif-open {
+        min-height: 36px;
+    }
+
     .cf-quick-actions-body {
         padding: 1rem;
     }
@@ -5445,6 +5645,7 @@ dialog.cf-submit-dialog[open]::backdrop {
 
 .cf-profile-meta-value {
     display: inline-flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 0.45rem;
     font-size: 0.94rem;
@@ -5470,15 +5671,15 @@ dialog.cf-submit-dialog[open]::backdrop {
 }
 
 .cf-id-copy-btn {
-    width: 28px;
-    height: 28px;
-    flex: 0 0 28px;
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
     padding: 0;
     border-radius: 8px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 0.78rem;
+    font-size: 0.82rem;
     cursor: pointer;
     background: rgba(255, 255, 255, 0.88);
     color: var(--campus-muted);
@@ -5619,6 +5820,12 @@ dialog.cf-submit-dialog[open]::backdrop {
 
     .cf-account-id-code {
         font-size: 0.82rem;
+    }
+
+    .cf-id-copy-btn {
+        width: 38px;
+        height: 38px;
+        flex-basis: 38px;
     }
 
     .cf-profile-card-footer .btn {
@@ -6062,6 +6269,19 @@ dialog.cf-submit-dialog[open]::backdrop {
         padding: 1rem 1.05rem;
     }
 
+    .cf-workload-main {
+        align-items: flex-start;
+        gap: 0.75rem;
+    }
+
+    .cf-workload-icon {
+        width: 38px;
+        height: 38px;
+        flex: 0 0 38px;
+        border-radius: 10px;
+        font-size: 0.95rem;
+    }
+
     .cf-glass-panel.cf-admin-module-card,
     .cf-admin-module-card {
         padding: 1rem 1.05rem;
@@ -6304,6 +6524,19 @@ dialog.cf-submit-dialog[open]::backdrop {
     justify-content: center;
 }
 
+@media (max-width: 575.98px) {
+    .cf-cat-desc-body {
+        text-align: left;
+    }
+
+    .cf-table-action-icon {
+        width: 36px;
+        min-width: 36px;
+        height: 36px;
+        padding: 0;
+    }
+}
+
 .cf-table-action-warning {
     color: #b45309;
     background-color: rgba(245, 158, 11, 0.1);
@@ -6466,7 +6699,7 @@ dialog.cf-submit-dialog[open]::backdrop {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    height: 36px;
+    min-height: 38px;
     padding: 0 0.85rem;
     border-radius: 999px;
     font-size: 0.8rem;
@@ -6538,7 +6771,7 @@ dialog.cf-submit-dialog[open]::backdrop {
     gap: 0.75rem;
     align-items: end;
     min-height: 210px;
-    padding-top: 0.75rem;
+    padding-top: 1.15rem;
 }
 
 .cf-trend-col {
@@ -7020,12 +7253,55 @@ dialog.cf-submit-dialog[open]::backdrop {
     display: none !important;
 }
 
+@media (max-width: 991.98px) {
+    .cf-report-date-controls {
+        width: 100%;
+    }
+}
+
 @media (max-width: 575.98px) {
-    .cf-trend-chart {
+    .cf-report-presets {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        width: 100%;
         gap: 0.4rem;
     }
 
+    .cf-report-preset-pill {
+        min-height: 40px;
+        width: 100%;
+    }
+
+    .cf-trend-chart {
+        gap: 0.35rem;
+    }
+
+    .cf-trend-bars {
+        gap: 0.22rem;
+        height: 135px;
+    }
+
     .cf-trend-bar-track {
-        width: 12px;
+        width: 14px;
+    }
+
+    .cf-trend-bar-val {
+        font-size: 0.66rem;
+    }
+
+    .cf-trend-month-name {
+        font-size: 0.72rem;
+    }
+
+    .cf-trend-month-year {
+        font-size: 0.64rem;
+    }
+
+    .cf-report-loc-item {
+        padding: 0.68rem 0.75rem;
+    }
+
+    .cf-report-loc-top {
+        gap: 0.5rem;
     }
 }

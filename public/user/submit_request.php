@@ -46,7 +46,7 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
                     </div>
                     <span class="cf-panel-count-pill">Max <?= $dailyLimit ?>/day</span>
                 </div>
-                <div class="p-4">
+                <div class="p-3 p-sm-4">
                     <?php if ($categories === []): ?>
                         <div class="alert alert-warning mb-0" role="alert">
                             <i class="fa-solid fa-triangle-exclamation me-2" aria-hidden="true"></i>
@@ -174,11 +174,11 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
                                 <div id="pageSubmitPhotoList" class="cf-photo-list" aria-live="polite" hidden></div>
                             </div>
 
-                            <div class="d-flex justify-content-between align-items-center gap-3 pt-3 border-top" style="border-color: var(--campus-border) !important;">
+                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 pt-3 border-top" style="border-color: var(--campus-border) !important;">
                                 <span class="cf-submit-limit">Max <?= $dailyLimit ?>/day</span>
-                                <div class="d-flex gap-2 justify-content-end">
-                                    <a href="dashboard.php" class="btn btn-outline-secondary rounded-pill px-4">Cancel</a>
-                                    <button type="submit" class="btn btn-primary rounded-pill px-4 shadow-sm">Submit</button>
+                                <div class="d-flex flex-wrap gap-2 justify-content-end flex-grow-1 flex-sm-grow-0">
+                                    <a href="dashboard.php" class="btn btn-outline-secondary rounded-pill px-4 flex-grow-1 flex-sm-grow-0">Cancel</a>
+                                    <button type="submit" class="btn btn-primary rounded-pill px-4 shadow-sm flex-grow-1 flex-sm-grow-0">Submit</button>
                                 </div>
                             </div>
                         </form>

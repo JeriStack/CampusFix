@@ -183,7 +183,7 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
                                         <?php endif; ?>
                                     </div>
                                 </td>
-                                <td style="max-width: 320px;">
+                                <td class="cf-col-notes">
                                     <?php if ($isInternal): ?>
                                         <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle me-1">
                                             <i class="fa-solid fa-lock me-1" aria-hidden="true"></i>Internal

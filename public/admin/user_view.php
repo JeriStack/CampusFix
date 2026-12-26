@@ -103,11 +103,11 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
             <section class="cf-glass-panel">
                 <div class="admin-profile-hero">
                     <div class="d-flex flex-wrap align-items-start justify-content-between gap-3">
-                        <div class="d-flex align-items-center gap-3 gap-sm-4">
+                        <div class="d-flex align-items-center gap-3 gap-sm-4 min-w-0 flex-grow-1">
                             <div class="admin-avatar" aria-hidden="true"><?= Security::e($initials) ?></div>
                             <div class="min-w-0">
                                 <div class="d-flex align-items-center flex-wrap gap-2 mb-1">
-                                    <h2 class="admin-profile-name mb-0"><?= Security::e($fullName) ?></h2>
+                                    <h2 class="admin-profile-name mb-0 text-break"><?= Security::e($fullName) ?></h2>
                                     <?php if ($isSelf): ?>
                                         <span class="admin-self-badge">You</span>
                                     <?php endif; ?>
@@ -117,7 +117,7 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
                                 </a>
                             </div>
                         </div>
-                        <div class="d-flex flex-wrap align-items-center justify-content-end gap-2">
+                        <div class="d-flex flex-wrap align-items-center justify-content-start justify-content-sm-end gap-2">
                             <?= Badges::accountStatusBadge($userStatus) ?>
                             <span class="admin-role-badge role-<?= Security::e($userRole) ?>">
                                 <?= Security::e($roleLabel) ?>
@@ -138,7 +138,7 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
                     </div>
 
                     <div class="row g-3 mt-1">
-                        <div class="col-6 col-sm-3">
+                        <div class="col-6 col-xl-3">
                             <div class="admin-stat-card">
                                 <div class="admin-stat-icon admin-stat-icon-total"><i class="fa-solid fa-layer-group" aria-hidden="true"></i></div>
                                 <div>
@@ -147,7 +147,7 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
                                 </div>
                             </div>
                         </div>
-                        <div class="col-6 col-sm-3">
+                        <div class="col-6 col-xl-3">
                             <div class="admin-stat-card">
                                 <div class="admin-stat-icon admin-stat-icon-pending"><i class="fa-solid fa-clock" aria-hidden="true"></i></div>
                                 <div>
@@ -156,7 +156,7 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
                                 </div>
                             </div>
                         </div>
-                        <div class="col-6 col-sm-3">
+                        <div class="col-6 col-xl-3">
                             <div class="admin-stat-card">
                                 <div class="admin-stat-icon admin-stat-icon-total"><i class="fa-solid fa-wrench" aria-hidden="true"></i></div>
                                 <div>
@@ -165,7 +165,7 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
                                 </div>
                             </div>
                         </div>
-                        <div class="col-6 col-sm-3">
+                        <div class="col-6 col-xl-3">
                             <div class="admin-stat-card">
                                 <div class="admin-stat-icon admin-stat-icon-complete"><i class="fa-solid fa-circle-check" aria-hidden="true"></i></div>
                                 <div>
@@ -179,7 +179,7 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
                     <div class="admin-account-meta">
                         <div>
                             <span>Account ID</span>
-                            <div class="d-inline-flex align-items-center gap-2">
+                            <div class="d-inline-flex flex-wrap align-items-center gap-2">
                                 <code class="cf-account-id-code"><?= Security::e($formattedAccountId) ?></code>
                                 <button
                                     type="button"
@@ -226,7 +226,7 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
                                         ?>
                                         <article class="admin-work-item">
                                             <div class="d-flex justify-content-between align-items-start gap-3">
-                                                <div>
+                                                <div class="min-w-0 text-break">
                                                     <h4>
                                                         <a href="request_view.php?id=<?= $workId ?>" class="text-decoration-none">
                                                             <?= Security::e($workTitle) ?>
@@ -264,7 +264,7 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
                         <h3 class="cf-glass-panel-heading">System Role</h3>
                     </div>
                 </div>
-                <div class="p-4">
+                <div class="p-3 p-sm-4">
                     <form method="POST" action="../actions/update_user_role.php">
                         <input type="hidden" name="csrf_token" value="<?= Security::e($csrfToken) ?>">
                         <input type="hidden" name="id" value="<?= $userId ?>">
@@ -300,7 +300,7 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
                         <h3 class="cf-glass-panel-heading"><?= $isActive ? 'Deactivate Account' : 'Reactivate Account' ?></h3>
                     </div>
                 </div>
-                <div class="p-4">
+                <div class="p-3 p-sm-4">
                     <p class="admin-danger-copy">
                         <?php if ($isActive): ?>
                             Deactivating immediately blocks sign-in while preserving all historical maintenance tickets and audit records.
@@ -346,7 +346,7 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
                         <h3 class="cf-glass-panel-heading">Delete Account</h3>
                     </div>
                 </div>
-                <div class="p-4">
+                <div class="p-3 p-sm-4">
                     <p class="admin-danger-copy">
                         Only accounts with no maintenance requests or work history can be permanently deleted. Accounts with existing history should be deactivated above instead.
                     </p>

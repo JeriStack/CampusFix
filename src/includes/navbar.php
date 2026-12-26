@@ -94,6 +94,7 @@ $navCsrfToken = $navIsAuthenticated ? Security::csrfToken() : '';
                                     <rect width="7" height="9" x="14" y="12" rx="1.5"></rect>
                                     <rect width="7" height="5" x="3" y="16" rx="1.5"></rect>
                                 </svg>
+                                <span class="d-lg-none ms-2">Dashboard</span>
                             </a>
                         </li>
                     <?php elseif ($navUserRole === 'maintenance'): ?>
@@ -111,6 +112,7 @@ $navCsrfToken = $navIsAuthenticated ? Security::csrfToken() : '';
                                     <rect width="7" height="9" x="14" y="12" rx="1.5"></rect>
                                     <rect width="7" height="5" x="3" y="16" rx="1.5"></rect>
                                 </svg>
+                                <span class="d-lg-none ms-2">Dashboard</span>
                             </a>
                         </li>
                     <?php elseif ($navUserRole === 'admin'): ?>
@@ -128,12 +130,14 @@ $navCsrfToken = $navIsAuthenticated ? Security::csrfToken() : '';
                                     <rect width="7" height="9" x="14" y="12" rx="1.5"></rect>
                                     <rect width="7" height="5" x="3" y="16" rx="1.5"></rect>
                                 </svg>
+                                <span class="d-lg-none ms-2">Dashboard</span>
                             </a>
                         </li>
                     <?php else: ?>
                         <li class="nav-item">
-                            <a class="nav-link <?= $navIsActive('/index.php') ? 'active' : '' ?>" href="<?= BASE_URL ?>/index.php" aria-label="Home" <?= $navIsActive('/index.php') ? 'aria-current="page"' : '' ?>>
+                            <a class="nav-link nav-icon-btn d-inline-flex align-items-center justify-content-center <?= $navIsActive('/index.php') ? 'active' : '' ?>" href="<?= BASE_URL ?>/index.php" aria-label="Home" title="Home" <?= $navIsActive('/index.php') ? 'aria-current="page"' : '' ?>>
                                 <i class="fa-solid fa-house" aria-hidden="true"></i>
+                                <span class="d-lg-none ms-2">Home</span>
                             </a>
                         </li>
                     <?php endif; ?>

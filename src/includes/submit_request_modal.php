@@ -164,7 +164,7 @@ $submitModalDailyLimit = defined('DAILY_REQUEST_LIMIT') ? (int) DAILY_REQUEST_LI
                     </div>
 
                     <div>
-                        <div class="d-flex justify-content-between align-items-baseline mb-1 gap-2">
+                        <div class="d-flex justify-content-between align-items-baseline mb-1 gap-2 flex-wrap">
                             <label for="submitModalImage" class="form-label cf-field-label mb-0">
                                 Photos <span class="cf-photo-count" id="submitModalPhotoCount">· 0/2</span>
                             </label>

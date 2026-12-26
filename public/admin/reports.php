@@ -352,7 +352,7 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
                                     <div class="cf-report-loc-top">
                                         <div class="cf-report-loc-name-wrap">
                                             <span class="cf-report-rank">#<?= $idx + 1 ?></span>
-                                            <span class="cf-report-loc-name"><?= Security::e($loc['location']) ?></span>
+                                            <span class="cf-report-loc-name" title="<?= Security::e($loc['location']) ?>"><?= Security::e($loc['location']) ?></span>
                                         </div>
                                         <div class="cf-report-loc-metrics">
                                             <span class="cf-report-loc-total" title="Total requests"><?= $loc['total'] ?></span>
@@ -419,7 +419,7 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
                                     $pctBar = (int) min(100, round($pct));
                                     ?>
                                     <tr>
-                                        <td class="fw-semibold"><?= Security::e($cat['category_name']) ?></td>
+                                        <td class="fw-semibold cf-col-category"><?= Security::e($cat['category_name']) ?></td>
                                         <td class="text-center fw-bold"><?= $cat['total'] ?></td>
                                         <td class="text-center <?= $cat['pending'] > 0 ? 'cf-num-pending' : 'cf-num-zero' ?>"><?= $cat['pending'] ?></td>
                                         <td class="text-center <?= $cat['in_progress'] > 0 ? 'cf-num-progress' : 'cf-num-zero' ?>"><?= $cat['in_progress'] ?></td>

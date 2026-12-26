@@ -159,13 +159,13 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
                                 <td class="text-nowrap">
                                     <code class="cf-account-id-code"><?= Security::e($formattedAccountId) ?></code>
                                 </td>
-                                <td class="fw-semibold">
+                                <td class="fw-semibold text-nowrap">
                                     <?= Security::e($fullName) ?>
                                     <?php if ($uid === $currentUserId): ?>
                                         <span class="badge bg-primary ms-1">You</span>
                                     <?php endif; ?>
                                 </td>
-                                <td class="text-break">
+                                <td class="text-break cf-col-email">
                                     <a href="mailto:<?= Security::e($email) ?>" class="text-decoration-none">
                                         <?= Security::e($email) ?>
                                     </a>

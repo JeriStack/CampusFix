@@ -173,7 +173,7 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
                         <h2 class="cf-glass-panel-heading">Request Details</h2>
                     </div>
                 </div>
-                <div class="p-4">
+                <div class="p-3 p-sm-4">
                     <div class="cf-meta-grid">
                         <div class="cf-meta-item">
                             <span class="cf-meta-label"><i class="fa-solid fa-location-dot" aria-hidden="true"></i>Location</span>
@@ -245,7 +245,7 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
                                                 </a>
                                             <?php endif; ?>
                                             <div class="d-flex justify-content-between align-items-center gap-2 pt-2 border-top">
-                                                <div class="small text-truncate" title="<?= Security::e($attName) ?>">
+                                                <div class="small text-truncate min-w-0" title="<?= Security::e($attName) ?>">
                                                     <i class="fa-solid fa-paperclip me-1 text-primary" aria-hidden="true"></i>
                                                     <?= Security::e($attName) ?>
                                                     <span class="text-muted ms-1">(<?= Security::e($formatFileSize($attSize)) ?>)</span>
@@ -276,7 +276,7 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
                         <?= count($history) ?> entr<?= count($history) === 1 ? 'y' : 'ies' ?>
                     </span>
                 </div>
-                <div class="p-4">
+                <div class="p-3 p-sm-4">
                     <?php if ($history === []): ?>
                         <p class="text-muted small mb-0">No history entries recorded for this request yet.</p>
                     <?php else: ?>
@@ -348,7 +348,7 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
                         <h2 class="cf-glass-panel-heading">Assignment</h2>
                     </div>
                 </div>
-                <div class="p-4">
+                <div class="p-3 p-sm-4">
                     <div class="mb-3">
                         <span class="cf-sidebar-meta-label mb-2">Current Assignee</span>
                         <?php if ($assignedTo !== null && $assigneeName !== ''): ?>
@@ -428,7 +428,7 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
                         <h2 class="cf-glass-panel-heading">Status &amp; Remarks</h2>
                     </div>
                 </div>
-                <div class="p-4">
+                <div class="p-3 p-sm-4">
                     <?php if ($isCompleted): ?>
                         <div class="cf-status-locked" role="status">
                             <span class="cf-status-locked-icon" aria-hidden="true">
@@ -497,7 +497,7 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
                         <h2 class="cf-glass-panel-heading">Reporter Information</h2>
                     </div>
                 </div>
-                <div class="p-4">
+                <div class="p-3 p-sm-4">
                     <div class="d-flex align-items-center gap-3">
                         <div class="cf-sidebar-avatar" aria-hidden="true"><?= Security::e($reporterInitials) ?></div>
                         <div class="min-w-0">

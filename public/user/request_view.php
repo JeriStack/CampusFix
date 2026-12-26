@@ -159,7 +159,7 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
                     <?php endif; ?>
                 </div>
 
-                <div class="p-4">
+                <div class="p-3 p-sm-4">
                     <div class="cf-meta-grid">
                         <div class="cf-meta-item">
                             <span class="cf-meta-label"><i class="fa-solid fa-tag" aria-hidden="true"></i>Category</span>
@@ -237,7 +237,7 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
                                                 >
                                             </a>
                                             <div class="d-flex justify-content-between align-items-center gap-2 px-1 small">
-                                                <span class="text-truncate fw-medium" title="<?= Security::e($attName) ?>"><?= Security::e($attName) ?></span>
+                                                <span class="text-truncate fw-medium min-w-0" title="<?= Security::e($attName) ?>"><?= Security::e($attName) ?></span>
                                                 <span class="text-muted text-nowrap"><?= Security::e($attSizeLabel) ?></span>
                                             </div>
                                         </div>
@@ -264,7 +264,7 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
                         <?= count($history) ?> entr<?= count($history) === 1 ? 'y' : 'ies' ?>
                     </span>
                 </div>
-                <div class="p-4">
+                <div class="p-3 p-sm-4">
                     <?php if ($history === []): ?>
                         <p class="text-muted small mb-0">No status updates recorded yet.</p>
                     <?php else: ?>
@@ -440,7 +440,7 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
                     </div>
 
                     <div>
-                        <div class="d-flex justify-content-between align-items-baseline mb-1 gap-2">
+                        <div class="d-flex justify-content-between align-items-baseline mb-1 gap-2 flex-wrap">
                             <label for="editModalImages" class="form-label cf-field-label mb-0">
                                 Photos <span class="cf-photo-count" id="editModalPhotoCount">· <?= $existingPhotoCount ?>/2</span>
                             </label>
