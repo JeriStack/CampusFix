@@ -9,13 +9,22 @@ $footerUserRole = isset($_SESSION['user_role']) && is_string($_SESSION['user_rol
     ? $_SESSION['user_role']
     : '';
 $isReporterSession = !$isGuest && in_array($footerUserRole, ['student', 'teacher', 'staff'], true);
+$isAdminSession = !$isGuest && $footerUserRole === 'admin';
+$allowPublicReg = defined('ALLOW_PUBLIC_REGISTRATION') && (bool) constant('ALLOW_PUBLIC_REGISTRATION');
+$shouldRenderRegisterModal = $isAdminSession
+    || ($isGuest && $allowPublicReg)
+    || (isset($forceRenderRegisterModal) && $forceRenderRegisterModal === true);
 $loginModalPath = dirname(__DIR__) . '/includes/login_modal.php';
+$registerModalPath = dirname(__DIR__) . '/includes/register_modal.php';
 $submitRequestModalPath = dirname(__DIR__) . '/includes/submit_request_modal.php';
 $themeJsPath = PUBLIC_ROOT . '/assets/js/theme.js';
 $themeJsVersion = is_file($themeJsPath) ? (string) filemtime($themeJsPath) : '1';
 $loginModalJsPath = PUBLIC_ROOT . '/assets/js/login-modal.js';
 $hasLoginModalJs = $isGuest && is_file($loginModalJsPath);
 $loginModalJsVersion = $hasLoginModalJs ? (string) filemtime($loginModalJsPath) : '1';
+$registerModalJsPath = PUBLIC_ROOT . '/assets/js/register-modal.js';
+$hasRegisterModalJs = $shouldRenderRegisterModal && is_file($registerModalJsPath);
+$registerModalJsVersion = $hasRegisterModalJs ? (string) filemtime($registerModalJsPath) : '1';
 $submitModalJsPath = PUBLIC_ROOT . '/assets/js/submit-request-modal.js';
 $hasSubmitModalJs = $isReporterSession && is_file($submitModalJsPath);
 $submitModalJsVersion = $hasSubmitModalJs ? (string) filemtime($submitModalJsPath) : '1';
@@ -30,6 +39,10 @@ $appJsVersion = $hasAppJs ? (string) filemtime($appJsPath) : '1';
 
     <?php if ($isGuest && is_file($loginModalPath)): ?>
         <?php require_once $loginModalPath; ?>
+    <?php endif; ?>
+
+    <?php if ($shouldRenderRegisterModal && is_file($registerModalPath)): ?>
+        <?php require_once $registerModalPath; ?>
     <?php endif; ?>
 
     <?php if ($isReporterSession && is_file($submitRequestModalPath)): ?>
@@ -66,6 +79,9 @@ $appJsVersion = $hasAppJs ? (string) filemtime($appJsPath) : '1';
     <script src="<?= BASE_URL ?>/assets/js/theme.js?v=<?= $themeJsVersion ?>"></script>
     <?php if ($hasLoginModalJs): ?>
     <script src="<?= BASE_URL ?>/assets/js/login-modal.js?v=<?= $loginModalJsVersion ?>"></script>
+    <?php endif; ?>
+    <?php if ($hasRegisterModalJs): ?>
+    <script src="<?= BASE_URL ?>/assets/js/register-modal.js?v=<?= $registerModalJsVersion ?>"></script>
     <?php endif; ?>
     <?php if ($hasSubmitModalJs): ?>
     <script src="<?= BASE_URL ?>/assets/js/submit-request-modal.js?v=<?= $submitModalJsVersion ?>"></script>

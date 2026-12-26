@@ -66,6 +66,10 @@
     }
 
     function openModal(trigger, preserveError) {
+        const registerDialog = document.getElementById('registerModal');
+        if (registerDialog instanceof HTMLDialogElement && registerDialog.open) {
+            registerDialog.close();
+        }
         if (trigger instanceof HTMLElement) {
             lastTrigger = trigger;
         }

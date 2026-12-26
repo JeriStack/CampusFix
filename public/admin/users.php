@@ -63,7 +63,7 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
             </p>
         </div>
         <div class="d-flex flex-wrap gap-2">
-            <a href="../auth/register.php" class="btn btn-primary shadow-sm rounded-pill px-4">
+            <a href="../auth/register.php" class="btn btn-primary shadow-sm rounded-pill px-4" data-open-register-modal aria-haspopup="dialog" aria-controls="registerModal">
                 <i class="fa-solid fa-user-plus me-2" aria-hidden="true"></i>Register User
             </a>
             <a href="dashboard.php" class="btn btn-outline-secondary rounded-pill px-4">

@@ -8,10 +8,46 @@ use CampusFix\Helpers\Security;
 use CampusFix\Helpers\Validator;
 use CampusFix\Services\AuthService;
 
+$acceptHeader = isset($_SERVER['HTTP_ACCEPT']) && is_string($_SERVER['HTTP_ACCEPT'])
+    ? $_SERVER['HTTP_ACCEPT']
+    : '';
+$requestedWith = isset($_SERVER['HTTP_X_REQUESTED_WITH']) && is_string($_SERVER['HTTP_X_REQUESTED_WITH'])
+    ? $_SERVER['HTTP_X_REQUESTED_WITH']
+    : '';
+$isJsonRequest = str_contains(strtolower($acceptHeader), 'application/json')
+    || strtolower($requestedWith) === 'xmlhttprequest';
+
+/**
+ * @param array<string, mixed> $payload
+ */
+$sendJson = static function (int $statusCode, array $payload): never {
+    http_response_code($statusCode);
+    header('Content-Type: application/json; charset=UTF-8');
+    header('Cache-Control: no-store');
+    echo json_encode($payload, JSON_UNESCAPED_SLASHES);
+    exit();
+};
+
 $isAdminProvisioning = false;
 $allowPublicRegistration = (bool) constant('ALLOW_PUBLIC_REGISTRATION');
 
 if (!$allowPublicRegistration) {
+    if ($isJsonRequest) {
+        $authService = new AuthService($pdo);
+        $activeUser = isset($_SESSION['user_id']) ? $authService->validateActiveSession() : null;
+        if ($activeUser === null) {
+            $sendJson(401, [
+                'ok' => false,
+                'error' => 'Your session has expired. Please sign in again.',
+            ]);
+        }
+        if ((string) $activeUser['role'] !== 'admin') {
+            $sendJson(403, [
+                'ok' => false,
+                'error' => 'Administrator access is required to register users.',
+            ]);
+        }
+    }
     require_once dirname(__DIR__, 2) . '/src/includes/auth.php';
     requireSuperAdmin();
     $isAdminProvisioning = true;
@@ -23,7 +59,15 @@ if (!$allowPublicRegistration) {
         if ((string) $activeUser['role'] === 'admin') {
             $isAdminProvisioning = true;
         } else {
-            Security::safeRedirect(Security::roleDashboardPath((string) $activeUser['role']));
+            $dashboardPath = Security::roleDashboardPath((string) $activeUser['role']);
+            if ($isJsonRequest) {
+                $sendJson(403, [
+                    'ok' => false,
+                    'error' => 'You are already signed in.',
+                    'redirect' => $dashboardPath,
+                ]);
+            }
+            Security::safeRedirect($dashboardPath);
         }
     } else {
         $authService->logout();
@@ -70,23 +114,30 @@ if (Security::isPost()) {
     $fullName = Validator::requiredString($rawFullName, 2, 255);
     $email = Validator::email($rawEmail);
     $role = Validator::inAllowlist($rawRole, $allowedRoles);
+    $statusCode = 200;
 
     if (!hash_equals(Security::csrfToken(), $csrf)) {
         $error = 'Invalid CSRF token.';
+        $statusCode = 403;
     } elseif ($fullName === null) {
         $error = 'Please enter a valid full name (2 to 255 characters).';
+        $statusCode = 400;
     } elseif ($email === null) {
         $error = 'Please enter a valid email address.';
+        $statusCode = 400;
     } elseif (!Validator::password($rawPassword, 8, 128)) {
         $error = 'Password must be between 8 and 128 characters.';
+        $statusCode = 400;
     } elseif ($role === null) {
         $error = 'Invalid role selected.';
+        $statusCode = 400;
     } else {
         $stmt = $pdo->prepare('SELECT id FROM users WHERE email = ? LIMIT 1');
         $stmt->execute([$email]);
 
         if ($stmt->fetch() !== false) {
             $error = 'Email is already registered.';
+            $statusCode = 409;
         } else {
             $hashedPassword = password_hash($rawPassword, PASSWORD_DEFAULT);
 
@@ -101,12 +152,28 @@ if (Security::isPost()) {
                     $fullNameValue = '';
                     $emailValue = '';
                     $selectedRole = 'student';
+
+                    if ($isJsonRequest) {
+                        $_SESSION['flash_success'] = $isAdminProvisioning
+                            ? sprintf('User "%s" registered successfully.', $fullName)
+                            : 'Account created! You can now sign in.';
+                        $sendJson(201, [
+                            'ok' => true,
+                            'message' => $success,
+                            'redirect' => $isAdminProvisioning
+                                ? BASE_URL . '/admin/users.php'
+                                : BASE_URL . '/auth/login.php',
+                            'csrf_token' => Security::csrfToken(),
+                        ]);
+                    }
                 } else {
                     $error = 'Something went wrong. Please try again.';
+                    $statusCode = 500;
                 }
             } catch (\PDOException $e) {
                 if ((string) $e->getCode() === '23000') {
                     $error = 'Email is already registered.';
+                    $statusCode = 409;
                 } else {
                     throw $e;
                 }
@@ -116,81 +183,64 @@ if (Security::isPost()) {
 
     if ($error !== '') {
         Security::flashOldInput($_POST);
+        if ($isJsonRequest) {
+            $sendJson($statusCode, [
+                'ok' => false,
+                'error' => $error,
+                'csrf_token' => Security::csrfToken(),
+            ]);
+        }
+        http_response_code($statusCode);
     }
 }
 
 $pageTitle = $isAdminProvisioning ? 'Register User' : 'Register';
-$csrfToken = Security::csrfToken();
+$registerModalAutoOpen = true;
+$registerModalError = $error;
+$registerModalSuccess = $success;
+$registerModalFullName = $fullNameValue;
+$registerModalEmail = $emailValue;
+$registerModalRole = $selectedRole;
+$forceRenderRegisterModal = true;
 
 require_once dirname(__DIR__, 2) . '/src/includes/header.php';
 ?>
 
-<div class="container mt-5">
-    <div class="row justify-content-center">
-        <div class="col-md-6">
-            <div class="text-center mb-4">
-                <span class="brand-logo-switch">
-                    <img src="../assets/images/logo.png" alt="CampusFix Maintenance Request System" width="180" height="162" fetchpriority="high" class="theme-logo-light brand-logo-auth">
-                    <img src="../assets/images/logo-dark.png" alt="CampusFix Maintenance Request System" width="180" height="162" fetchpriority="high" class="theme-logo-dark brand-logo-auth">
-                </span>
-            </div>
-            <div class="card shadow-sm border-0">
-                <div class="card-header bg-primary text-white">
-                    <h4 class="mb-0"><i class="fa-solid fa-user-plus me-2" aria-hidden="true"></i>Register</h4>
-                </div>
-                <div class="card-body p-4">
-                    <?php if ($error !== ''): ?>
-                        <div class="alert alert-danger" role="alert"><?= Security::e($error) ?></div>
-                    <?php endif; ?>
-                    <?php if ($success !== ''): ?>
-                        <div class="alert alert-success" role="status">
-                            <?= Security::e($success) ?>
-                            <?php if ($isAdminProvisioning): ?>
-                                <a href="<?= Security::e(BASE_URL . '/admin/users.php') ?>" class="alert-link">Back to Manage Users</a>.
-                            <?php else: ?>
-                                <a href="<?= Security::e(BASE_URL . '/auth/login.php') ?>" class="alert-link" data-open-login-modal>Proceed to Login</a>.
-                            <?php endif; ?>
-                        </div>
-                    <?php else: ?>
-                    <form method="POST" action="">
-                        <input type="hidden" name="csrf_token" value="<?= Security::e($csrfToken) ?>">
-                        <div class="mb-3">
-                            <label for="full_name" class="form-label">Full Name</label>
-                            <input type="text" class="form-control" id="full_name" name="full_name" minlength="2" maxlength="255" autocomplete="name" value="<?= Security::e($fullNameValue) ?>" required>
-                        </div>
-                        <div class="mb-3">
-                            <label for="email" class="form-label">Email address</label>
-                            <input type="email" class="form-control" id="email" name="email" maxlength="255" autocomplete="email" value="<?= Security::e($emailValue) ?>" required>
-                        </div>
-                        <div class="mb-3">
-                            <label for="password" class="form-label">Password</label>
-                            <input type="password" class="form-control" id="password" name="password" minlength="8" maxlength="128" autocomplete="new-password" required>
-                            <div class="form-text">Must be at least 8 characters.</div>
-                        </div>
-                        <div class="mb-4">
-                            <label for="role" class="form-label">Role</label>
-                            <select class="form-select" id="role" name="role" required>
-                                <?php foreach ($roleLabels as $roleKey => $roleLabel): ?>
-                                    <option value="<?= Security::e($roleKey) ?>" <?= $selectedRole === $roleKey ? 'selected' : '' ?>>
-                                        <?= Security::e($roleLabel) ?>
-                                    </option>
-                                <?php endforeach; ?>
-                            </select>
-                        </div>
-                        <button type="submit" class="btn btn-primary w-100 py-2">Register</button>
-                    </form>
-                    <div class="mt-4 text-center">
-                        <?php if ($isAdminProvisioning): ?>
-                            <p class="mb-0"><a href="<?= Security::e(BASE_URL . '/admin/users.php') ?>">Back to Manage Users</a></p>
-                        <?php else: ?>
-                            <p class="mb-0">Already have an account? <a href="login.php">Login here</a>.</p>
-                        <?php endif; ?>
-                    </div>
-                    <?php endif; ?>
-                </div>
+<main class="container landing-viewport text-center">
+    <div class="row justify-content-center w-100 mx-0">
+        <div class="col-12 col-sm-10 col-md-8 col-lg-7 landing-content landing-hero-card">
+            <span class="brand-logo-switch">
+                <img src="<?= BASE_URL ?>/assets/images/logo.png" alt="CampusFix Maintenance Request System" width="220" height="197" fetchpriority="high" class="theme-logo-light brand-logo-hero landing-logo">
+                <img src="<?= BASE_URL ?>/assets/images/logo-dark.png" alt="CampusFix Maintenance Request System" width="220" height="197" fetchpriority="high" class="theme-logo-dark brand-logo-hero landing-logo">
+            </span>
+            <p class="lead landing-tagline text-muted">
+                <?= $isAdminProvisioning
+                    ? 'Provision a new CampusFix user account with an assigned campus role.'
+                    : 'Create your CampusFix account to submit and track campus maintenance requests.' ?>
+            </p>
+
+            <div class="d-grid gap-3 d-sm-flex justify-content-sm-center">
+                <button
+                    type="button"
+                    class="btn btn-primary btn-lg px-5 shadow-sm rounded-pill landing-login-btn"
+                    data-open-register-modal
+                    aria-haspopup="dialog"
+                    aria-controls="registerModal"
+                >
+                    <i class="fa-solid fa-user-plus me-2" aria-hidden="true"></i><?= $isAdminProvisioning ? 'Register User' : 'Create Account' ?>
+                </button>
+                <?php if ($isAdminProvisioning): ?>
+                    <a href="<?= Security::e(BASE_URL . '/admin/users.php') ?>" class="btn btn-outline-secondary btn-lg px-4 rounded-pill">
+                        <i class="fa-solid fa-arrow-left me-2" aria-hidden="true"></i>Manage Users
+                    </a>
+                <?php else: ?>
+                    <a href="<?= Security::e(BASE_URL . '/auth/login.php') ?>" class="btn btn-outline-secondary btn-lg px-4 rounded-pill" data-open-login-modal>
+                        <i class="fa-solid fa-right-to-bracket me-2" aria-hidden="true"></i>Sign In
+                    </a>
+                <?php endif; ?>
             </div>
         </div>
     </div>
-</div>
+</main>
 
 <?php require_once dirname(__DIR__, 2) . '/src/includes/footer.php'; ?>

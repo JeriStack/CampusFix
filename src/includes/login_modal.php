@@ -87,7 +87,7 @@ $allowPublicRegistration = defined('ALLOW_PUBLIC_REGISTRATION') && (bool) consta
         </form>
         <?php if ($allowPublicRegistration): ?>
             <p class="text-center small text-muted mt-3 mb-0">
-                Need an account? <a href="<?= BASE_URL ?>/auth/register.php" class="text-decoration-none fw-semibold">Register here</a>
+                Need an account? <a href="<?= BASE_URL ?>/auth/register.php" class="text-decoration-none fw-semibold" data-open-register-modal aria-haspopup="dialog" aria-controls="registerModal">Register here</a>
             </p>
         <?php endif; ?>
     </div>

@@ -53,9 +53,9 @@
     box-shadow: 0 12px 26px rgba(0, 120, 215, 0.36) !important;
 }
 
-/* Prevent background scroll while login dialog is open */
-body:has(dialog.cf-login-dialog[open]) {
-    overflow: hidden;
+/* Contain modal scroll without locking body overflow */
+dialog.cf-login-dialog:modal {
+    overscroll-behavior: contain;
 }
 
 /* Native Top-Layer Pop-Up Login Modal */
@@ -93,6 +93,8 @@ dialog.cf-login-dialog::backdrop {
     background: rgba(8, 17, 32, 0.56);
     backdrop-filter: blur(6px);
     -webkit-backdrop-filter: blur(6px);
+    overflow: hidden;
+    overscroll-behavior: contain;
     opacity: 0;
     transition:
         opacity 0.22s ease,
@@ -382,5 +384,155 @@ dialog.cf-login-dialog[open]::backdrop {
     .landing-login-btn:focus-visible,
     .cf-login-submit:hover:not(:disabled) {
         transform: none !important;
+    }
+}
+
+/* ==========================================================================
+   Pop-Up Register Modal Extensions
+   ========================================================================== */
+dialog.cf-register-dialog {
+    width: min(468px, calc(100vw - 2rem));
+}
+
+.cf-register-card {
+    padding: clamp(1.35rem, 3.2vw, 1.85rem);
+}
+
+.cf-register-header {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding-right: 2.5rem;
+    padding-bottom: 1rem;
+    margin-bottom: 1.15rem;
+    border-bottom: 1px solid var(--campus-border);
+}
+
+.cf-register-title {
+    font-family: "Inter", "Segoe UI", Arial, sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: var(--campus-ink);
+    margin: 0;
+    line-height: 1.25;
+}
+
+.cf-register-label-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.4rem;
+}
+
+.cf-register-hint {
+    font-size: 0.76rem;
+    font-weight: 500;
+    color: var(--campus-muted);
+}
+
+.cf-register-select {
+    padding-right: 2.35rem;
+    cursor: pointer;
+}
+
+.cf-register-field-error {
+    display: none;
+    margin-top: 0.32rem;
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: #b42318;
+}
+
+.cf-register-field:has(:is(:user-invalid, .cf-user-invalid)) .cf-register-field-error {
+    display: block;
+}
+
+.cf-register-field :is(input, select):is(:user-invalid, .cf-user-invalid) {
+    border-color: #dc2626;
+    box-shadow: 0 0 0 0.18rem rgba(220, 38, 38, 0.14);
+}
+
+.cf-register-success {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    padding: 0.78rem 0.95rem;
+    margin-bottom: 1.15rem;
+    border-radius: 12px;
+    font-family: "Inter", "Segoe UI", Arial, sans-serif;
+    font-size: 0.88rem;
+    line-height: 1.45;
+    font-weight: 500;
+    background-color: #ecfdf3;
+    color: #067647;
+    border: 1px solid #abefc6;
+}
+
+.cf-register-success[hidden] {
+    display: none !important;
+}
+
+:root[data-theme="dark"] .cf-register-header {
+    border-bottom-color: rgba(148, 163, 184, 0.18);
+}
+
+:root[data-theme="dark"] .cf-register-field-error {
+    color: #fca5a5;
+}
+
+:root[data-theme="dark"] .cf-register-field :is(input, select):is(:user-invalid, .cf-user-invalid) {
+    border-color: rgba(248, 113, 113, 0.65);
+    box-shadow: 0 0 0 0.18rem rgba(248, 113, 113, 0.18);
+}
+
+:root[data-theme="dark"] .cf-register-success {
+    background-color: rgba(16, 185, 129, 0.16);
+    color: #6ee7b7;
+    border-color: rgba(52, 211, 153, 0.35);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) dialog.cf-login-dialog::backdrop {
+        background: rgba(2, 8, 20, 0.74);
+    }
+
+    :root:not([data-theme="light"]) .cf-login-card {
+        background-color: var(--campus-landing-bg, var(--campus-surface));
+        border-color: rgba(148, 163, 184, 0.24);
+        box-shadow:
+            0 28px 70px rgba(0, 0, 0, 0.58),
+            0 0 0 1px rgba(56, 189, 248, 0.14);
+    }
+
+    :root:not([data-theme="light"]) .cf-login-error {
+        background-color: rgba(220, 38, 38, 0.16);
+        color: #fca5a5;
+        border-color: rgba(248, 113, 113, 0.35);
+    }
+
+    :root:not([data-theme="light"]) .cf-login-input:focus {
+        border-color: #38bdf8;
+        box-shadow: 0 0 0 0.22rem rgba(56, 189, 248, 0.22);
+    }
+
+    :root:not([data-theme="light"]) .cf-register-header {
+        border-bottom-color: rgba(148, 163, 184, 0.18);
+    }
+
+    :root:not([data-theme="light"]) .cf-register-field-error {
+        color: #fca5a5;
+    }
+
+    :root:not([data-theme="light"]) .cf-register-field :is(input, select):is(:user-invalid, .cf-user-invalid) {
+        border-color: rgba(248, 113, 113, 0.65);
+        box-shadow: 0 0 0 0.18rem rgba(248, 113, 113, 0.18);
+    }
+
+    :root:not([data-theme="light"]) .cf-register-success {
+        background-color: rgba(16, 185, 129, 0.16);
+        color: #6ee7b7;
+        border-color: rgba(52, 211, 153, 0.35);
     }
 }
