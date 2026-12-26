@@ -6130,3 +6130,252 @@ dialog.cf-submit-dialog[open]::backdrop {
         box-shadow: 0 4px 14px rgba(220, 38, 38, 0.32);
     }
 }
+
+/* ==========================================================================
+   Category Management: Collapsible Description Dropdowns & Action Variants
+   ========================================================================== */
+@media (min-width: 992px) {
+    .cf-sticky-panel {
+        position: sticky;
+        top: 5.75rem;
+    }
+}
+
+/* Collapsible Description Dropdown in Add Category Form */
+.cf-desc-dropdown {
+    border: 1px solid var(--campus-input-border);
+    border-radius: 12px;
+    background-color: var(--campus-input-bg);
+    overflow: hidden;
+    transition: border-color 0.18s ease;
+}
+
+.cf-desc-dropdown[open] {
+    border-color: rgba(0, 120, 215, 0.36);
+}
+
+.cf-desc-dropdown-toggle {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.65rem 0.85rem;
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--campus-ink);
+    cursor: pointer;
+    user-select: none;
+}
+
+.cf-desc-dropdown-toggle::-webkit-details-marker {
+    display: none;
+}
+
+.cf-desc-chevron,
+.cf-cat-chevron {
+    font-size: 0.72rem;
+    color: var(--campus-muted);
+    transition: transform 0.2s ease, color 0.18s ease;
+}
+
+.cf-desc-dropdown[open] .cf-desc-chevron,
+.cf-cat-desc[open] .cf-cat-chevron {
+    transform: rotate(180deg);
+    color: var(--campus-link);
+}
+
+.cf-desc-dropdown-body {
+    padding: 0 0.75rem 0.75rem;
+}
+
+/* Collapsible Description Dropdown inside Categories Table */
+.cf-cat-desc {
+    display: block;
+}
+
+.cf-cat-summary {
+    list-style: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    cursor: pointer;
+    user-select: none;
+    color: var(--campus-ink);
+    transition: color 0.16s ease;
+}
+
+.cf-cat-summary::-webkit-details-marker {
+    display: none;
+}
+
+.cf-cat-summary:hover {
+    color: var(--campus-link);
+}
+
+.cf-cat-summary:focus-visible {
+    outline: 2px solid var(--campus-link);
+    outline-offset: 2px;
+    border-radius: 6px;
+}
+
+.cf-cat-desc-body {
+    margin-top: 0.45rem;
+    padding: 0.45rem 0.75rem;
+    border-left: 2px solid var(--campus-link);
+    border-radius: 0 8px 8px 0;
+    background-color: var(--campus-surface-subtle);
+    color: var(--campus-muted);
+    font-size: 0.83rem;
+    line-height: 1.5;
+    text-align: justify;
+}
+
+/* Cohesive Frosted-Glass Semantic Action Variants */
+.cf-table-action-icon {
+    width: 32px;
+    min-width: 32px;
+    height: 32px;
+    padding: 0;
+    justify-content: center;
+}
+
+.cf-table-action-warning {
+    color: #b45309;
+    background-color: rgba(245, 158, 11, 0.1);
+    border-color: rgba(217, 119, 6, 0.28);
+}
+
+.cf-table-action-warning:hover,
+.cf-table-action-warning:focus-visible {
+    color: #92400e;
+    background-color: rgba(245, 158, 11, 0.2);
+    border-color: rgba(217, 119, 6, 0.48);
+}
+
+.cf-table-action-success {
+    color: #047857;
+    background-color: rgba(16, 185, 129, 0.1);
+    border-color: rgba(5, 150, 105, 0.28);
+}
+
+.cf-table-action-success:hover,
+.cf-table-action-success:focus-visible {
+    color: #065f46;
+    background-color: rgba(16, 185, 129, 0.2);
+    border-color: rgba(5, 150, 105, 0.48);
+}
+
+.cf-table-action-danger {
+    color: #b91c1c;
+    background-color: rgba(239, 68, 68, 0.09);
+    border-color: rgba(220, 38, 38, 0.26);
+}
+
+.cf-table-action-danger:hover:not(:disabled),
+.cf-table-action-danger:focus-visible:not(:disabled) {
+    color: #ffffff;
+    background-color: #dc2626;
+    border-color: #dc2626;
+}
+
+.cf-table-action-btn:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+    transform: none;
+}
+
+:root[data-theme="dark"] .cf-desc-dropdown[open] {
+    border-color: rgba(56, 189, 248, 0.42);
+}
+
+:root[data-theme="dark"] .cf-table-action-warning {
+    color: #fcd34d;
+    background-color: rgba(245, 158, 11, 0.14);
+    border-color: rgba(251, 191, 36, 0.3);
+}
+
+:root[data-theme="dark"] .cf-table-action-warning:hover,
+:root[data-theme="dark"] .cf-table-action-warning:focus-visible {
+    color: #fef3c7;
+    background-color: rgba(245, 158, 11, 0.24);
+    border-color: rgba(251, 191, 36, 0.5);
+}
+
+:root[data-theme="dark"] .cf-table-action-success {
+    color: #6ee7b7;
+    background-color: rgba(16, 185, 129, 0.14);
+    border-color: rgba(52, 211, 153, 0.3);
+}
+
+:root[data-theme="dark"] .cf-table-action-success:hover,
+:root[data-theme="dark"] .cf-table-action-success:focus-visible {
+    color: #d1fae5;
+    background-color: rgba(16, 185, 129, 0.24);
+    border-color: rgba(52, 211, 153, 0.5);
+}
+
+:root[data-theme="dark"] .cf-table-action-danger {
+    color: #fca5a5;
+    background-color: rgba(239, 68, 68, 0.13);
+    border-color: rgba(248, 113, 113, 0.32);
+}
+
+:root[data-theme="dark"] .cf-table-action-danger:hover:not(:disabled),
+:root[data-theme="dark"] .cf-table-action-danger:focus-visible:not(:disabled) {
+    color: #ffffff;
+    background-color: #dc2626;
+    border-color: #ef4444;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .cf-desc-dropdown[open] {
+        border-color: rgba(56, 189, 248, 0.42);
+    }
+
+    :root:not([data-theme="light"]) .cf-table-action-warning {
+        color: #fcd34d;
+        background-color: rgba(245, 158, 11, 0.14);
+        border-color: rgba(251, 191, 36, 0.3);
+    }
+
+    :root:not([data-theme="light"]) .cf-table-action-warning:hover,
+    :root:not([data-theme="light"]) .cf-table-action-warning:focus-visible {
+        color: #fef3c7;
+        background-color: rgba(245, 158, 11, 0.24);
+        border-color: rgba(251, 191, 36, 0.5);
+    }
+
+    :root:not([data-theme="light"]) .cf-table-action-success {
+        color: #6ee7b7;
+        background-color: rgba(16, 185, 129, 0.14);
+        border-color: rgba(52, 211, 153, 0.3);
+    }
+
+    :root:not([data-theme="light"]) .cf-table-action-success:hover,
+    :root:not([data-theme="light"]) .cf-table-action-success:focus-visible {
+        color: #d1fae5;
+        background-color: rgba(16, 185, 129, 0.24);
+        border-color: rgba(52, 211, 153, 0.5);
+    }
+
+    :root:not([data-theme="light"]) .cf-table-action-danger {
+        color: #fca5a5;
+        background-color: rgba(239, 68, 68, 0.13);
+        border-color: rgba(248, 113, 113, 0.32);
+    }
+
+    :root:not([data-theme="light"]) .cf-table-action-danger:hover:not(:disabled),
+    :root:not([data-theme="light"]) .cf-table-action-danger:focus-visible:not(:disabled) {
+        color: #ffffff;
+        background-color: #dc2626;
+        border-color: #ef4444;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cf-desc-chevron,
+    .cf-cat-chevron {
+        transition: none;
+    }
+}

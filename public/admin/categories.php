@@ -43,14 +43,14 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
         </a>
     </div>
 
-    <div class="row g-4">
+    <div class="row g-4 align-items-start">
         <!-- Add Category Form -->
         <div class="col-lg-4">
-            <div class="cf-glass-panel">
+            <div class="cf-glass-panel cf-sticky-panel">
                 <div class="cf-glass-panel-header">
                     <div class="cf-glass-panel-title">
                         <span class="cf-panel-icon" aria-hidden="true">
-                            <i class="fa-solid fa-circle-plus"></i>
+                            <i class="fa-solid fa-plus"></i>
                         </span>
                         <h2 class="cf-glass-panel-heading">Add Category</h2>
                     </div>
@@ -61,7 +61,7 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
                         <input type="hidden" name="action" value="create">
 
                         <div class="mb-3">
-                            <label for="cat_name" class="form-label small fw-semibold text-muted">
+                            <label for="cat_name" class="form-label cf-field-label">
                                 Category Name <span class="text-danger">*</span>
                             </label>
                             <input
@@ -72,23 +72,30 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
                                 maxlength="100"
                                 value="<?= Security::e($oldCatName) ?>"
                                 required
-                                placeholder="e.g., HVAC / Air Conditioning"
+                                placeholder="e.g., Laboratory Equipment"
                             >
                         </div>
 
-                        <div class="mb-4">
-                            <label for="cat_description" class="form-label small fw-semibold text-muted">
-                                Description <span class="text-muted fw-normal">(optional)</span>
-                            </label>
-                            <textarea
-                                class="form-control"
-                                id="cat_description"
-                                name="description"
-                                rows="3"
-                                maxlength="255"
-                                placeholder="Brief scope of issues covered by this category..."
-                            ><?= Security::e($oldCatDesc) ?></textarea>
-                        </div>
+                        <details class="cf-desc-dropdown mb-4"<?= $oldCatDesc !== '' ? ' open' : '' ?>>
+                            <summary class="cf-desc-dropdown-toggle">
+                                <span class="d-inline-flex align-items-center gap-2">
+                                    <span>Description</span>
+                                    <span class="cf-field-hint">Optional</span>
+                                </span>
+                                <i class="fa-solid fa-chevron-down cf-desc-chevron" aria-hidden="true"></i>
+                            </summary>
+                            <div class="cf-desc-dropdown-body">
+                                <label for="cat_description" class="visually-hidden">Category Description</label>
+                                <textarea
+                                    class="form-control"
+                                    id="cat_description"
+                                    name="description"
+                                    rows="3"
+                                    maxlength="255"
+                                    placeholder="Briefly describe issues covered..."
+                                ><?= Security::e($oldCatDesc) ?></textarea>
+                            </div>
+                        </details>
 
                         <button type="submit" class="btn btn-primary w-100 rounded-pill shadow-sm">
                             <i class="fa-solid fa-plus me-2" aria-hidden="true"></i>Create Category
@@ -108,7 +115,7 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
                         </span>
                         <h2 class="cf-glass-panel-heading">All Categories</h2>
                     </div>
-                    <span class="badge bg-primary-subtle text-primary-emphasis rounded-pill px-3">
+                    <span class="cf-panel-count-pill">
                         <?= count($categories) ?> total
                     </span>
                 </div>
@@ -118,7 +125,7 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
                             <tr>
                                 <th scope="col">Category</th>
                                 <th scope="col" class="text-center">Requests</th>
-                                <th scope="col">Status</th>
+                                <th scope="col" class="text-center">Status</th>
                                 <th scope="col" class="text-end">Actions</th>
                             </tr>
                         </thead>
@@ -143,11 +150,16 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
                                     ?>
                                     <tr>
                                         <td>
-                                            <div class="fw-bold"><?= Security::e($catName) ?></div>
                                             <?php if ($catDesc !== ''): ?>
-                                                <div class="small text-muted"><?= Security::e($catDesc) ?></div>
+                                                <details class="cf-cat-desc">
+                                                    <summary class="cf-cat-summary">
+                                                        <span class="fw-semibold"><?= Security::e($catName) ?></span>
+                                                        <i class="fa-solid fa-chevron-down cf-cat-chevron" aria-hidden="true"></i>
+                                                    </summary>
+                                                    <p class="cf-cat-desc-body mb-0"><?= Security::e($catDesc) ?></p>
+                                                </details>
                                             <?php else: ?>
-                                                <div class="small text-muted fst-italic">No description</div>
+                                                <span class="fw-semibold"><?= Security::e($catName) ?></span>
                                             <?php endif; ?>
                                         </td>
                                         <td class="text-center">
@@ -155,7 +167,7 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
                                                 <?= $reqCount ?>
                                             </span>
                                         </td>
-                                        <td class="text-nowrap"><?= Badges::accountStatusBadge($catStatus) ?></td>
+                                        <td class="text-center text-nowrap"><?= Badges::accountStatusBadge($catStatus) ?></td>
                                         <td class="text-end text-nowrap">
                                             <div class="d-inline-flex align-items-center gap-1">
                                                 <button
@@ -176,11 +188,11 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
                                                     <input type="hidden" name="status" value="<?= Security::e($nextStatus) ?>">
                                                     <button
                                                         type="submit"
-                                                        class="btn btn-sm rounded-pill <?= $isActive ? 'btn-outline-warning' : 'btn-outline-success' ?>"
+                                                        class="cf-table-action-btn <?= $isActive ? 'cf-table-action-warning' : 'cf-table-action-success' ?>"
                                                         title="<?= $isActive ? 'Deactivate category' : 'Activate category' ?>"
                                                     >
                                                         <i class="fa-solid <?= $isActive ? 'fa-ban' : 'fa-circle-check' ?>" aria-hidden="true"></i>
-                                                        <span class="d-none d-md-inline ms-1"><?= $isActive ? 'Deactivate' : 'Activate' ?></span>
+                                                        <span class="d-none d-md-inline"><?= $isActive ? 'Deactivate' : 'Activate' ?></span>
                                                     </button>
                                                 </form>
 
@@ -190,7 +202,7 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
                                                         tabindex="0"
                                                         title="Cannot delete: referenced by <?= $reqCount ?> existing maintenance request<?= $reqCount === 1 ? '' : 's' ?>. Deactivate instead."
                                                     >
-                                                        <button type="button" class="btn btn-sm rounded-pill btn-outline-danger" disabled aria-label="Delete disabled for category in use">
+                                                        <button type="button" class="cf-table-action-btn cf-table-action-danger cf-table-action-icon" disabled aria-label="Delete disabled for category in use">
                                                             <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
                                                         </button>
                                                     </span>
@@ -204,7 +216,7 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
                                                         <input type="hidden" name="csrf_token" value="<?= Security::e($csrfToken) ?>">
                                                         <input type="hidden" name="action" value="delete">
                                                         <input type="hidden" name="id" value="<?= $catId ?>">
-                                                        <button type="submit" class="btn btn-sm rounded-pill btn-outline-danger" title="Delete unused category" aria-label="Delete <?= Security::e($catName) ?>">
+                                                        <button type="submit" class="cf-table-action-btn cf-table-action-danger cf-table-action-icon" title="Delete unused category" aria-label="Delete <?= Security::e($catName) ?>">
                                                             <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
                                                         </button>
                                                     </form>
@@ -237,15 +249,13 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
                         <input type="hidden" name="id" value="<?= $catId ?>">
 
                         <div class="modal-header">
-                            <h3 class="modal-title h5 fw-bold" id="editCategoryLabel<?= $catId ?>">
-                                <i class="fa-solid fa-pen-to-square me-2 text-primary" aria-hidden="true"></i>Edit Category
-                            </h3>
+                            <h3 class="modal-title h5 fw-bold" id="editCategoryLabel<?= $catId ?>">Edit Category</h3>
                             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                         </div>
 
                         <div class="modal-body">
                             <div class="mb-3">
-                                <label for="edit_name_<?= $catId ?>" class="form-label small fw-semibold text-muted">
+                                <label for="edit_name_<?= $catId ?>" class="form-label cf-field-label">
                                     Category Name <span class="text-danger">*</span>
                                 </label>
                                 <input
@@ -260,7 +270,7 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
                             </div>
 
                             <div class="mb-0">
-                                <label for="edit_desc_<?= $catId ?>" class="form-label small fw-semibold text-muted">
+                                <label for="edit_desc_<?= $catId ?>" class="form-label cf-field-label">
                                     Description
                                 </label>
                                 <textarea
@@ -269,13 +279,14 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
                                     name="description"
                                     rows="3"
                                     maxlength="255"
+                                    placeholder="Optional description..."
                                 ><?= Security::e($catDesc) ?></textarea>
                             </div>
                         </div>
 
                         <div class="modal-footer">
-                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-                            <button type="submit" class="btn btn-primary">
+                            <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">Cancel</button>
+                            <button type="submit" class="btn btn-primary rounded-pill px-4">
                                 <i class="fa-solid fa-check me-1" aria-hidden="true"></i>Save Changes
                             </button>
                         </div>
