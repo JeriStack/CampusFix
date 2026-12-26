@@ -14,14 +14,48 @@
     var locationInput = document.getElementById('submitModalLocation');
     var categorySelect = document.getElementById('submitModalCategory');
     var descriptionInput = document.getElementById('submitModalDescription');
+    var fileInput = document.getElementById('submitModalImage');
+    var fileNameEl = document.getElementById('submitModalFileName');
+    var fileClearBtn = document.getElementById('submitModalFileClear');
+    var filePreviewEl = document.getElementById('submitModalImagePreview');
     var submitButton = dialog.querySelector('[data-submit-request-btn]');
     var submitLabel = dialog.querySelector('.cf-submit-btn-label');
     var submitLoading = dialog.querySelector('.cf-submit-btn-loading');
     var csrfInput = form ? form.querySelector('input[name="csrf_token"]') : null;
 
+    var defaultFileLabel = 'Choose photo (JPG, PNG, WebP)';
     var isSubmitting = false;
     var pointerDownOnBackdrop = false;
     var lastTrigger = null;
+
+    function syncFilePickerUi() {
+        if (!(fileInput instanceof HTMLInputElement)) {
+            return;
+        }
+        var selected = fileInput.files && fileInput.files.length > 0 ? fileInput.files[0] : null;
+        if (fileNameEl) {
+            fileNameEl.textContent = selected ? selected.name : defaultFileLabel;
+            fileNameEl.classList.toggle('is-selected', Boolean(selected));
+        }
+        if (fileClearBtn instanceof HTMLButtonElement) {
+            fileClearBtn.hidden = !selected;
+        }
+    }
+
+    if (fileInput instanceof HTMLInputElement) {
+        fileInput.addEventListener('change', syncFilePickerUi);
+    }
+
+    if (fileClearBtn instanceof HTMLButtonElement && fileInput instanceof HTMLInputElement) {
+        fileClearBtn.addEventListener('click', function () {
+            fileInput.value = '';
+            syncFilePickerUi();
+            if (filePreviewEl) {
+                filePreviewEl.innerHTML = '';
+                filePreviewEl.classList.add('d-none');
+            }
+        });
+    }
 
     function showError(message) {
         if (!errorBox || !errorText) {
