@@ -24,7 +24,7 @@ final class CategoryService
             "SELECT id, name, description, status, created_at, updated_at
              FROM categories
              WHERE status = 'active'
-             ORDER BY name ASC"
+             ORDER BY (LOWER(name) = 'other') ASC, name ASC"
         );
 
         if ($stmt === false) {
@@ -43,7 +43,7 @@ final class CategoryService
     public function listAllWithCounts(): array
     {
         $stmt = $this->pdo->query(
-            'SELECT
+            "SELECT
                 c.id,
                 c.name,
                 c.description,
@@ -54,7 +54,7 @@ final class CategoryService
              FROM categories c
              LEFT JOIN maintenance_requests mr ON mr.category_id = c.id
              GROUP BY c.id, c.name, c.description, c.status, c.created_at, c.updated_at
-             ORDER BY c.name ASC'
+             ORDER BY (LOWER(c.name) = 'other') ASC, c.name ASC"
         );
 
         if ($stmt === false) {

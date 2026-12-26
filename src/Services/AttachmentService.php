@@ -11,6 +11,8 @@ use Throwable;
 
 final class AttachmentService
 {
+    public const MAX_FILES_PER_REQUEST = 2;
+
     private readonly string $uploadRoot;
 
     public function __construct(
@@ -21,6 +23,89 @@ final class AttachmentService
             ? (string) \UPLOAD_ROOT
             : dirname(__DIR__, 2) . '/storage/uploads/requests';
         $this->uploadRoot = rtrim($uploadRoot ?? $defaultRoot, '/\\');
+    }
+
+    /**
+     * Normalize PHP multi-file ($_FILES['images']) and legacy single-file ($_FILES['image'])
+     * payloads into a flat list of standard single-file upload arrays.
+     * Skips UPLOAD_ERR_NO_FILE slots while preserving real upload errors.
+     *
+     * @param array<string, mixed>|null $multiFile
+     * @param array<string, mixed>|null $singleFile
+     * @return list<array<string, mixed>>
+     */
+    public static function normalizeUploadedFiles(?array $multiFile, ?array $singleFile = null): array
+    {
+        return array_values(array_merge(
+            self::extractFileEntries($multiFile),
+            self::extractFileEntries($singleFile)
+        ));
+    }
+
+    /**
+     * @param array<string, mixed>|null $input
+     * @return list<array<string, mixed>>
+     */
+    private static function extractFileEntries(?array $input): array
+    {
+        if ($input === null || $input === []) {
+            return [];
+        }
+
+        if (isset($input['error']) && is_array($input['error'])) {
+            $entries = [];
+            $names = isset($input['name']) && is_array($input['name']) ? $input['name'] : [];
+            $types = isset($input['type']) && is_array($input['type']) ? $input['type'] : [];
+            $tmpNames = isset($input['tmp_name']) && is_array($input['tmp_name']) ? $input['tmp_name'] : [];
+            $sizes = isset($input['size']) && is_array($input['size']) ? $input['size'] : [];
+
+            foreach ($input['error'] as $index => $rawError) {
+                $errorCode = is_int($rawError)
+                    ? $rawError
+                    : (is_numeric($rawError) ? (int) $rawError : $rawError);
+
+                if ($errorCode === \UPLOAD_ERR_NO_FILE) {
+                    continue;
+                }
+
+                $entries[] = [
+                    'name'     => $names[$index] ?? '',
+                    'type'     => $types[$index] ?? '',
+                    'tmp_name' => $tmpNames[$index] ?? '',
+                    'error'    => $errorCode,
+                    'size'     => $sizes[$index] ?? 0,
+                ];
+            }
+
+            return $entries;
+        }
+
+        if (array_key_exists('error', $input)) {
+            $rawError = $input['error'];
+            $errorCode = is_int($rawError)
+                ? $rawError
+                : (is_numeric($rawError) ? (int) $rawError : $rawError);
+
+            if ($errorCode === \UPLOAD_ERR_NO_FILE) {
+                return [];
+            }
+
+            return [[
+                'name'     => $input['name'] ?? '',
+                'type'     => $input['type'] ?? '',
+                'tmp_name' => $input['tmp_name'] ?? '',
+                'error'    => $errorCode,
+                'size'     => $input['size'] ?? 0,
+            ]];
+        }
+
+        return [[
+            'name'     => $input['name'] ?? '',
+            'type'     => $input['type'] ?? '',
+            'tmp_name' => $input['tmp_name'] ?? '',
+            'error'    => null,
+            'size'     => $input['size'] ?? 0,
+        ]];
     }
 
     /**
@@ -206,6 +291,75 @@ final class AttachmentService
             $candidate = $this->uploadRoot . DIRECTORY_SEPARATOR . $fileName;
             $this->safeUnlinkPath($candidate);
         }
+    }
+
+    /**
+     * Delete only selected attachment rows belonging to the given request and return
+     * their disk file paths so the caller can safely unlink them after commit.
+     *
+     * @param list<int> $attachmentIds
+     * @return list<string>
+     */
+    public function deleteSelectedForRequest(int $requestId, array $attachmentIds): array
+    {
+        if ($requestId <= 0 || $attachmentIds === []) {
+            return [];
+        }
+
+        $cleanIds = [];
+        foreach ($attachmentIds as $rawId) {
+            if (is_int($rawId) && $rawId > 0) {
+                $cleanIds[$rawId] = $rawId;
+            }
+        }
+        $cleanIds = array_values($cleanIds);
+
+        if ($cleanIds === []) {
+            return [];
+        }
+
+        $placeholders = [];
+        foreach ($cleanIds as $index => $id) {
+            $placeholders[] = ':id_' . $index;
+        }
+        $inClause = implode(', ', $placeholders);
+
+        $selectStmt = $this->pdo->prepare(
+            "SELECT file_name FROM attachments WHERE request_id = :request_id AND id IN ({$inClause})"
+        );
+        $selectStmt->bindValue(':request_id', $requestId, PDO::PARAM_INT);
+        foreach ($cleanIds as $index => $id) {
+            $selectStmt->bindValue(':id_' . $index, $id, PDO::PARAM_INT);
+        }
+        $selectStmt->execute();
+
+        /** @var list<array<string, mixed>> $rows */
+        $rows = $selectStmt->fetchAll(PDO::FETCH_ASSOC);
+
+        $filePaths = [];
+        foreach ($rows as $row) {
+            $rawName = (string) ($row['file_name'] ?? '');
+            $resolved = $this->resolveSafePath($rawName);
+            if ($resolved !== null) {
+                $filePaths[] = $resolved;
+                continue;
+            }
+            $cleanName = basename($rawName);
+            if ($cleanName !== '' && $cleanName === $rawName) {
+                $filePaths[] = $this->uploadRoot . DIRECTORY_SEPARATOR . $cleanName;
+            }
+        }
+
+        $deleteStmt = $this->pdo->prepare(
+            "DELETE FROM attachments WHERE request_id = :request_id AND id IN ({$inClause})"
+        );
+        $deleteStmt->bindValue(':request_id', $requestId, PDO::PARAM_INT);
+        foreach ($cleanIds as $index => $id) {
+            $deleteStmt->bindValue(':id_' . $index, $id, PDO::PARAM_INT);
+        }
+        $deleteStmt->execute();
+
+        return $filePaths;
     }
 
     /**

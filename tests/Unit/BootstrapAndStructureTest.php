@@ -37,6 +37,7 @@ final class BootstrapAndStructureTest extends TestCase
             'database/init.sql',
             'database/seed.sql',
             'database/migrations/002_v2_schema.sql',
+            'database/migrations/003_expand_categories.sql',
             'storage/uploads/requests/.gitkeep',
             'storage/logs/.gitkeep',
             'docker/apache/000-default.conf',
@@ -46,6 +47,8 @@ final class BootstrapAndStructureTest extends TestCase
             'public/assets/css/style.css',
             'public/assets/js/theme.js',
             'public/assets/js/login-modal.js',
+            'public/assets/js/submit-request-modal.js',
+            'public/assets/js/edit-request-modal.js',
             'public/assets/js/app.js',
             'public/notifications.php',
             'public/profile.php',
@@ -167,5 +170,37 @@ final class BootstrapAndStructureTest extends TestCase
         $this->assertStringContainsString('verifyCsrfToken(', $updateProfile);
         $this->assertStringContainsString('->updateProfile(', $updateProfile);
         $this->assertStringContainsString('->changePassword(', $updateProfile);
+    }
+
+    public function testCategoryExpansionMigrationAndEditRequestModalStructure(): void
+    {
+        $migration = file_get_contents($this->projectRoot . '/database/migrations/003_expand_categories.sql');
+        $this->assertIsString($migration);
+        $this->assertStringContainsString('INSERT IGNORE INTO categories', $migration);
+        foreach ([
+            'Audio / Visual',
+            'Doors, Locks & Windows',
+            'Grounds & Exterior',
+            'HVAC / Air Conditioning',
+            'Janitorial & Sanitation',
+            'Lighting',
+            'Network & Wi-Fi',
+            'Pest Control',
+            'Safety & Security',
+        ] as $newCategory) {
+            $this->assertStringContainsString($newCategory, $migration);
+        }
+
+        $requestView = file_get_contents($this->projectRoot . '/public/user/request_view.php');
+        $this->assertIsString($requestView);
+        $this->assertStringContainsString('id="editRequestModal"', $requestView);
+        $this->assertStringContainsString('data-open-edit-modal', $requestView);
+        $this->assertStringNotContainsString('editRequestCollapse', $requestView);
+
+        $editModalJs = file_get_contents($this->projectRoot . '/public/assets/js/edit-request-modal.js');
+        $this->assertIsString($editModalJs);
+        $this->assertStringContainsString('editRequestModal', $editModalJs);
+        $this->assertStringContainsString('DataTransfer', $editModalJs);
+        $this->assertStringContainsString('application/json', $editModalJs);
     }
 }

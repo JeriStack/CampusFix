@@ -7,6 +7,7 @@ require_once dirname(__DIR__, 2) . '/src/includes/auth.php';
 use CampusFix\Helpers\Logger;
 use CampusFix\Helpers\Security;
 use CampusFix\Helpers\Validator;
+use CampusFix\Services\AttachmentService;
 use CampusFix\Services\RequestService;
 
 requireReporter();
@@ -50,7 +51,7 @@ $contentLength = isset($_SERVER['CONTENT_LENGTH']) && is_numeric($_SERVER['CONTE
     ? (int) $_SERVER['CONTENT_LENGTH']
     : 0;
 if ($contentLength > 0 && $_POST === [] && $_FILES === []) {
-    $oversizeError = 'Uploaded file exceeds maximum allowed size (5 MB).';
+    $oversizeError = 'Uploaded photos exceed the maximum allowed size.';
     if ($isJsonRequest) {
         $sendJson(413, [
             'ok' => false,
@@ -84,7 +85,9 @@ $description = isset($_POST['description']) && is_string($_POST['description']) 
 $priority = isset($_POST['priority']) && is_string($_POST['priority']) && trim($_POST['priority']) !== ''
     ? trim($_POST['priority'])
     : 'Medium';
-$uploadedFile = isset($_FILES['image']) && is_array($_FILES['image']) ? $_FILES['image'] : null;
+$multiFiles = isset($_FILES['images']) && is_array($_FILES['images']) ? $_FILES['images'] : null;
+$singleFile = isset($_FILES['image']) && is_array($_FILES['image']) ? $_FILES['image'] : null;
+$uploadedFiles = AttachmentService::normalizeUploadedFiles($multiFiles, $singleFile);
 
 if ($categoryId === null) {
     $categoryError = 'Please select a valid maintenance category.';
@@ -100,6 +103,20 @@ if ($categoryId === null) {
     Security::safeRedirect($formUrl);
 }
 
+if (count($uploadedFiles) > RequestService::MAX_ATTACHMENTS) {
+    $maxPhotosError = sprintf('You can upload a maximum of %d photos per request.', RequestService::MAX_ATTACHMENTS);
+    if ($isJsonRequest) {
+        $sendJson(422, [
+            'ok' => false,
+            'error' => $maxPhotosError,
+            'csrf_token' => Security::csrfToken(),
+        ]);
+    }
+    Security::flashOldInput($_POST);
+    $_SESSION['flash_error'] = $maxPhotosError;
+    Security::safeRedirect($formUrl);
+}
+
 try {
     $requestService = new RequestService($pdo);
     $res = $requestService->create(
@@ -109,7 +126,7 @@ try {
         $problemTitle,
         $description,
         $priority,
-        $uploadedFile
+        $uploadedFiles
     );
 
     if ($res['ok'] && isset($res['id'], $res['request_number'])) {

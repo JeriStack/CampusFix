@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace CampusFix\Tests\Integration;
 
+use CampusFix\Services\AttachmentService;
+use CampusFix\Services\CategoryService;
 use CampusFix\Services\ReportService;
 use CampusFix\Services\RequestService;
 use PDO;
@@ -167,6 +169,9 @@ final class EndToEndWorkflowTest extends TestCase
             $this->assertSame('nosniff', strtolower($attRes['headers']['x-content-type-options'] ?? ''));
             $this->assertStringStartsWith("\x89PNG\r\n\x1a\n", $attRes['body']);
 
+            $this->assertStringContainsString('id="editRequestModal"', $studentView['body']);
+            $this->assertStringNotContainsString('editRequestCollapse', $studentView['body']);
+
             // Student edits request while Pending
             $studentCsrf = $this->extractCsrfToken($studentView['body']);
             $editRes = $this->httpPostForm('/actions/update_request.php', $studentCookies, [
@@ -313,6 +318,7 @@ final class EndToEndWorkflowTest extends TestCase
                 'Internal maintenance note must NEVER leak to reporter view.'
             );
             $this->assertStringNotContainsString('Edit Pending Request', $studentCompletedView['body']);
+            $this->assertStringNotContainsString('id="editRequestModal"', $studentCompletedView['body']);
 
             $studentNotifsAfter = $this->httpRequest('GET', '/notifications.php', $studentCookies);
             $this->assertSame(200, $studentNotifsAfter['status']);
@@ -936,6 +942,397 @@ final class EndToEndWorkflowTest extends TestCase
         }
     }
 
+    public function testExpandedCategoriesOrderingAndTwoPhotoCreateAndEditJsonWorkflow(): void
+    {
+        $pdo = $this->connectDatabase();
+
+        $suffix = bin2hex(random_bytes(4));
+        $studentEmail = "photo-student-{$suffix}@campusfix.test";
+        $studentPassword = "PhotoStu#{$suffix}!";
+        $studentId = $this->createEphemeralUser($pdo, "QA Photo Student {$suffix}", $studentEmail, $studentPassword, 'student');
+
+        /** @var list<int> $createdRequestIds */
+        $createdRequestIds = [];
+
+        try {
+            // ================================================================
+            // 1. Verify active categories include all 16 expanded categories with 'Other' strictly last
+            // ================================================================
+            $categoryService = new CategoryService($pdo);
+            $activeCategories = $categoryService->listActive();
+            $activeNames = array_map(
+                static fn (array $row): string => (string) ($row['name'] ?? ''),
+                $activeCategories
+            );
+
+            $expectedCategories = [
+                'Audio / Visual',
+                'Classroom',
+                'Computer Equipment',
+                'Doors, Locks & Windows',
+                'Electrical',
+                'Facility',
+                'Furniture',
+                'Grounds & Exterior',
+                'HVAC / Air Conditioning',
+                'Janitorial & Sanitation',
+                'Lighting',
+                'Network & Wi-Fi',
+                'Pest Control',
+                'Plumbing',
+                'Safety & Security',
+                'Other',
+            ];
+
+            foreach ($expectedCategories as $expectedName) {
+                $this->assertContains($expectedName, $activeNames, "Missing expected active category: {$expectedName}");
+            }
+            $this->assertSame('Other', end($activeNames), "Category 'Other' must be pinned strictly last.");
+
+            $withoutOther = array_values(array_filter(
+                $activeNames,
+                static fn (string $name): bool => strtolower($name) !== 'other'
+            ));
+            $sortedWithoutOther = $withoutOther;
+            usort($sortedWithoutOther, static fn (string $a, string $b): int => strcasecmp($a, $b));
+            $this->assertSame($sortedWithoutOther, $withoutOther, 'Non-Other categories must be sorted alphabetically A-Z.');
+
+            $categoryId = (int) ($activeCategories[0]['id'] ?? 0);
+            $this->assertGreaterThan(0, $categoryId);
+
+            // Minimal valid 1x1 PNG binary
+            $pngBytes = base64_decode(
+                'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+                true
+            );
+            $this->assertIsString($pngBytes);
+
+            // Log in as student
+            $cookies = [];
+            $this->loginJson($cookies, $studentEmail, $studentPassword, '/user/dashboard.php');
+
+            $dashRes = $this->httpRequest('GET', '/user/dashboard.php', $cookies);
+            $this->assertSame(200, $dashRes['status']);
+            $this->assertNoPhpErrors($dashRes['body'], '/user/dashboard.php');
+            $csrf = $this->extractCsrfToken($dashRes['body']);
+
+            // ================================================================
+            // 2. Create request with 3 photos -> rejected with 422 JSON error
+            // ================================================================
+            $threePhotoRes = $this->httpPostMultipartMany(
+                '/actions/submit_request.php',
+                $cookies,
+                [
+                    ['name' => 'csrf_token', 'value' => $csrf],
+                    ['name' => 'category_id', 'value' => (string) $categoryId],
+                    ['name' => 'location', 'value' => "QA Three-Photo Room {$suffix}"],
+                    ['name' => 'problem_title', 'value' => "QA Three Photos Rejected {$suffix}"],
+                    ['name' => 'description', 'value' => 'Testing rejection of 3 uploaded photos.'],
+                    ['name' => 'priority', 'value' => 'Medium'],
+                ],
+                [
+                    ['field' => 'images[]', 'filename' => 'photo-1.png', 'mime' => 'image/png', 'content' => $pngBytes],
+                    ['field' => 'images[]', 'filename' => 'photo-2.png', 'mime' => 'image/png', 'content' => $pngBytes],
+                    ['field' => 'images[]', 'filename' => 'photo-3.png', 'mime' => 'image/png', 'content' => $pngBytes],
+                ],
+                [
+                    'Accept: application/json',
+                    'X-Requested-With: XMLHttpRequest',
+                ]
+            );
+
+            $this->assertSame(422, $threePhotoRes['status'], 'Submitting 3 photos must return 422 JSON error.');
+            $threeDecoded = json_decode($threePhotoRes['body'], true);
+            $this->assertIsArray($threeDecoded);
+            $this->assertFalse((bool) ($threeDecoded['ok'] ?? true));
+            $this->assertStringContainsString('maximum of 2 photos', strtolower((string) ($threeDecoded['error'] ?? '')));
+            if (is_string($threeDecoded['csrf_token'] ?? null)) {
+                $csrf = $threeDecoded['csrf_token'];
+            }
+
+            // ================================================================
+            // 3. Create request with 2 photos via AJAX JSON -> succeeds with 2 attachments saved
+            // ================================================================
+            $twoPhotoRes = $this->httpPostMultipartMany(
+                '/actions/submit_request.php',
+                $cookies,
+                [
+                    ['name' => 'csrf_token', 'value' => $csrf],
+                    ['name' => 'category_id', 'value' => (string) $categoryId],
+                    ['name' => 'location', 'value' => "QA Two-Photo Lab {$suffix}"],
+                    ['name' => 'problem_title', 'value' => "QA Two Photos Create {$suffix}"],
+                    ['name' => 'description', 'value' => 'Creating request with 2 PNG attachments via JSON.'],
+                    ['name' => 'priority', 'value' => 'High'],
+                ],
+                [
+                    ['field' => 'images[]', 'filename' => 'first-create.png', 'mime' => 'image/png', 'content' => $pngBytes],
+                    ['field' => 'images[]', 'filename' => 'second-create.png', 'mime' => 'image/png', 'content' => $pngBytes],
+                ],
+                [
+                    'Accept: application/json',
+                    'X-Requested-With: XMLHttpRequest',
+                ]
+            );
+
+            $this->assertSame(200, $twoPhotoRes['status'], "2-photo JSON create failed: {$twoPhotoRes['body']}");
+            $twoDecoded = json_decode($twoPhotoRes['body'], true);
+            $this->assertIsArray($twoDecoded);
+            $this->assertTrue((bool) ($twoDecoded['ok'] ?? false));
+            $twoReqId = (int) ($twoDecoded['id'] ?? 0);
+            $this->assertGreaterThan(0, $twoReqId);
+            $createdRequestIds[] = $twoReqId;
+
+            $attCountStmt = $pdo->prepare('SELECT COUNT(*) FROM attachments WHERE request_id = ?');
+            $attCountStmt->execute([$twoReqId]);
+            $this->assertSame(2, (int) $attCountStmt->fetchColumn(), 'Expected exactly 2 attachments saved on 2-photo create.');
+
+            // ================================================================
+            // 4. Create request with 1 photo -> edit via AJAX JSON:
+            //    (a) add 2nd photo -> 200 (2 attachments)
+            //    (b) attempt 3rd photo while 2 exist -> 422
+            //    (c) remove 1 existing photo + upload 1 replacement -> 200 (2 attachments, removed file deleted from disk!)
+            // ================================================================
+            $onePhotoRes = $this->httpPostMultipartMany(
+                '/actions/submit_request.php',
+                $cookies,
+                [
+                    ['name' => 'csrf_token', 'value' => $csrf],
+                    ['name' => 'category_id', 'value' => (string) $categoryId],
+                    ['name' => 'location', 'value' => "QA Edit-Photo Room {$suffix}"],
+                    ['name' => 'problem_title', 'value' => "QA Edit Photos Ticket {$suffix}"],
+                    ['name' => 'description', 'value' => 'Initial description with 1 photo.'],
+                    ['name' => 'priority', 'value' => 'Medium'],
+                ],
+                [
+                    ['field' => 'images[]', 'filename' => 'initial-photo.png', 'mime' => 'image/png', 'content' => $pngBytes],
+                ],
+                [
+                    'Accept: application/json',
+                    'X-Requested-With: XMLHttpRequest',
+                ]
+            );
+
+            $this->assertSame(200, $onePhotoRes['status'], "1-photo JSON create failed: {$onePhotoRes['body']}");
+            $oneDecoded = json_decode($onePhotoRes['body'], true);
+            $this->assertIsArray($oneDecoded);
+            $this->assertTrue((bool) ($oneDecoded['ok'] ?? false));
+            $editReqId = (int) ($oneDecoded['id'] ?? 0);
+            $this->assertGreaterThan(0, $editReqId);
+            $createdRequestIds[] = $editReqId;
+
+            $viewRes = $this->httpRequest('GET', '/user/request_view.php?id=' . $editReqId, $cookies);
+            $this->assertSame(200, $viewRes['status']);
+            $this->assertStringContainsString('id="editRequestModal"', $viewRes['body']);
+            $this->assertStringNotContainsString('editRequestCollapse', $viewRes['body']);
+            $csrf = $this->extractCsrfToken($viewRes['body']);
+
+            // (a) Add 2nd photo via AJAX JSON on /actions/update_request.php
+            $addSecondRes = $this->httpPostMultipartMany(
+                '/actions/update_request.php',
+                $cookies,
+                [
+                    ['name' => 'csrf_token', 'value' => $csrf],
+                    ['name' => 'id', 'value' => (string) $editReqId],
+                    ['name' => 'category_id', 'value' => (string) $categoryId],
+                    ['name' => 'location', 'value' => "QA Edit-Photo Room Updated {$suffix}"],
+                    ['name' => 'problem_title', 'value' => "QA Edit Photos Ticket Added 2nd {$suffix}"],
+                    ['name' => 'description', 'value' => 'Updated description with a 2nd photo attached.'],
+                    ['name' => 'priority', 'value' => 'High'],
+                ],
+                [
+                    ['field' => 'images[]', 'filename' => 'added-second.png', 'mime' => 'image/png', 'content' => $pngBytes],
+                ],
+                [
+                    'Accept: application/json',
+                    'X-Requested-With: XMLHttpRequest',
+                ]
+            );
+
+            $this->assertSame(200, $addSecondRes['status'], "Adding 2nd photo via AJAX edit failed: {$addSecondRes['body']}");
+            $addSecondDecoded = json_decode($addSecondRes['body'], true);
+            $this->assertIsArray($addSecondDecoded);
+            $this->assertTrue((bool) ($addSecondDecoded['ok'] ?? false));
+            $this->assertStringContainsString('/user/request_view.php?id=' . $editReqId, (string) ($addSecondDecoded['redirect'] ?? ''));
+
+            $attRowsStmt = $pdo->prepare('SELECT id, original_name, file_name FROM attachments WHERE request_id = ? ORDER BY id ASC');
+            $attRowsStmt->execute([$editReqId]);
+            /** @var list<array{id: int|string, original_name: string, file_name: string}> $attRowsAfterAdd */
+            $attRowsAfterAdd = $attRowsStmt->fetchAll(PDO::FETCH_ASSOC);
+            $this->assertCount(2, $attRowsAfterAdd, 'Expected 2 attachments after adding 2nd photo.');
+
+            // (b) Attempt to add a 3rd photo while 2 exist -> rejected with 422 JSON error
+            $thirdOnEditRes = $this->httpPostMultipartMany(
+                '/actions/update_request.php',
+                $cookies,
+                [
+                    ['name' => 'csrf_token', 'value' => $csrf],
+                    ['name' => 'id', 'value' => (string) $editReqId],
+                    ['name' => 'category_id', 'value' => (string) $categoryId],
+                    ['name' => 'location', 'value' => "QA Edit-Photo Room Updated {$suffix}"],
+                    ['name' => 'problem_title', 'value' => "QA Edit Photos Ticket Added 2nd {$suffix}"],
+                    ['name' => 'description', 'value' => 'Attempting to exceed 2 photos on edit.'],
+                    ['name' => 'priority', 'value' => 'High'],
+                ],
+                [
+                    ['field' => 'images[]', 'filename' => 'illegal-third.png', 'mime' => 'image/png', 'content' => $pngBytes],
+                ],
+                [
+                    'Accept: application/json',
+                    'X-Requested-With: XMLHttpRequest',
+                ]
+            );
+
+            $this->assertSame(422, $thirdOnEditRes['status'], 'Adding a 3rd photo when 2 exist must return 422.');
+            $thirdOnEditDecoded = json_decode($thirdOnEditRes['body'], true);
+            $this->assertIsArray($thirdOnEditDecoded);
+            $this->assertFalse((bool) ($thirdOnEditDecoded['ok'] ?? true));
+            $this->assertStringContainsString('maximum of 2 photos', strtolower((string) ($thirdOnEditDecoded['error'] ?? '')));
+            if (is_string($thirdOnEditDecoded['csrf_token'] ?? null)) {
+                $csrf = $thirdOnEditDecoded['csrf_token'];
+            }
+
+            // (c) Remove 1 existing photo + upload 1 replacement photo -> succeeds (2 attachments, removed file unlinked from disk)
+            $removedAttachmentId = (int) $attRowsAfterAdd[0]['id'];
+            $removedFileName = basename((string) $attRowsAfterAdd[0]['file_name']);
+            $keptAttachmentId = (int) $attRowsAfterAdd[1]['id'];
+            $uploadRoot = defined('UPLOAD_ROOT')
+                ? (string) constant('UPLOAD_ROOT')
+                : dirname(__DIR__, 2) . '/storage/uploads/requests';
+            $removedDiskPath = rtrim($uploadRoot, '/\\') . DIRECTORY_SEPARATOR . $removedFileName;
+            $existedOnHostBefore = is_file($removedDiskPath);
+
+            // Confirm the attachment is live and downloadable before removal
+            $beforeRemoveHttp = $this->httpRequest('GET', '/actions/attachment.php?id=' . $removedAttachmentId, $cookies);
+            $this->assertSame(200, $beforeRemoveHttp['status'], 'Expected attachment to be downloadable before removal.');
+            $this->assertStringStartsWith("\x89PNG\r\n\x1a\n", $beforeRemoveHttp['body']);
+
+            $replaceRes = $this->httpPostMultipartMany(
+                '/actions/update_request.php',
+                $cookies,
+                [
+                    ['name' => 'csrf_token', 'value' => $csrf],
+                    ['name' => 'id', 'value' => (string) $editReqId],
+                    ['name' => 'category_id', 'value' => (string) $categoryId],
+                    ['name' => 'location', 'value' => "QA Edit-Photo Room Replaced {$suffix}"],
+                    ['name' => 'problem_title', 'value' => "QA Edit Photos Replaced {$suffix}"],
+                    ['name' => 'description', 'value' => 'Removed first photo and uploaded replacement photo.'],
+                    ['name' => 'priority', 'value' => 'Urgent'],
+                    ['name' => 'remove_attachment_ids[]', 'value' => (string) $removedAttachmentId],
+                ],
+                [
+                    ['field' => 'images[]', 'filename' => 'replacement-photo.png', 'mime' => 'image/png', 'content' => $pngBytes],
+                ],
+                [
+                    'Accept: application/json',
+                    'X-Requested-With: XMLHttpRequest',
+                ]
+            );
+
+            $this->assertSame(200, $replaceRes['status'], "Remove + replace photo via AJAX edit failed: {$replaceRes['body']}");
+            $replaceDecoded = json_decode($replaceRes['body'], true);
+            $this->assertIsArray($replaceDecoded);
+            $this->assertTrue((bool) ($replaceDecoded['ok'] ?? false));
+
+            $attRowsStmt->execute([$editReqId]);
+            /** @var list<array{id: int|string, original_name: string, file_name: string}> $attRowsAfterReplace */
+            $attRowsAfterReplace = $attRowsStmt->fetchAll(PDO::FETCH_ASSOC);
+            $this->assertCount(2, $attRowsAfterReplace, 'Expected 2 attachments after removing 1 and uploading 1 replacement.');
+
+            $remainingIds = array_map(static fn (array $r): int => (int) $r['id'], $attRowsAfterReplace);
+            $remainingNames = array_map(static fn (array $r): string => (string) $r['original_name'], $attRowsAfterReplace);
+            $this->assertNotContains($removedAttachmentId, $remainingIds, 'Removed attachment ID must no longer exist in DB.');
+            $this->assertContains($keptAttachmentId, $remainingIds, 'Unremoved attachment ID must remain in DB.');
+            $this->assertContains('replacement-photo.png', $remainingNames, 'Replacement photo must be saved in DB.');
+
+            // Verify removed attachment is gone (HTTP 403/404, and unlinked on shared host disk when applicable)
+            if ($existedOnHostBefore) {
+                $this->assertFileDoesNotExist($removedDiskPath, 'Removed attachment file must be deleted from disk.');
+            }
+            $removedAttHttp = $this->httpRequest('GET', '/actions/attachment.php?id=' . $removedAttachmentId, $cookies);
+            $this->assertContains($removedAttHttp['status'], [403, 404], 'Removed attachment endpoint must return 403/404.');
+
+            // Verify both remaining attachments download cleanly
+            foreach ($remainingIds as $validAttId) {
+                $okAtt = $this->httpRequest('GET', '/actions/attachment.php?id=' . $validAttId, $cookies);
+                $this->assertSame(200, $okAtt['status'], "Expected remaining attachment #{$validAttId} to return 200.");
+                $this->assertStringStartsWith("\x89PNG\r\n\x1a\n", $okAtt['body']);
+            }
+
+            // (d) Direct disk-unlink verification via AttachmentService + RequestService (works identically in Docker & CI)
+            $tempUploadDir = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'campusfix-qa-' . $suffix;
+            $this->assertTrue(mkdir($tempUploadDir, 0750, true));
+            try {
+                $tempFileName = 'qa-unlink-' . $suffix . '.png';
+                $tempDiskFile = $tempUploadDir . DIRECTORY_SEPARATOR . $tempFileName;
+                file_put_contents($tempDiskFile, $pngBytes);
+                $this->assertFileExists($tempDiskFile);
+
+                $insTempAtt = $pdo->prepare(
+                    'INSERT INTO attachments (request_id, original_name, file_name, file_path, mime_type, file_size, uploaded_by)
+                     VALUES (?, ?, ?, ?, ?, ?, ?)'
+                );
+                $insTempAtt->execute([
+                    $editReqId,
+                    'temp-unlink-check.png',
+                    $tempFileName,
+                    'storage/uploads/requests/' . $tempFileName,
+                    'image/png',
+                    strlen($pngBytes),
+                    $studentId,
+                ]);
+                $tempAttId = (int) $pdo->lastInsertId();
+
+                $localAttSvc = new AttachmentService($pdo, $tempUploadDir);
+                $localReqSvc = new RequestService($pdo, $localAttSvc);
+                $unlinkRes = $localReqSvc->updatePendingByReporter(
+                    $editReqId,
+                    $studentId,
+                    $categoryId,
+                    "QA Edit-Photo Room Replaced {$suffix}",
+                    "QA Edit Photos Replaced {$suffix}",
+                    'Removed temporary disk-unlink test attachment cleanly.',
+                    'Urgent',
+                    [],
+                    [$tempAttId]
+                );
+                $this->assertTrue($unlinkRes['ok'], $unlinkRes['error'] ?? 'Failed to remove attachment via service.');
+                $this->assertFileDoesNotExist($tempDiskFile, 'Removed attachment file must be physically unlinked from disk.');
+            } finally {
+                if (is_dir($tempUploadDir)) {
+                    foreach (glob($tempUploadDir . DIRECTORY_SEPARATOR . '*') ?: [] as $leftoverFile) {
+                        @unlink($leftoverFile);
+                    }
+                    @rmdir($tempUploadDir);
+                }
+            }
+
+            // Withdraw both Pending test requests via HTTP so Docker volume upload files are unlinked cleanly too
+            foreach ($createdRequestIds as $idx => $reqIdToWithdraw) {
+                $withdrawRes = $this->httpPostForm('/actions/delete_request.php', $cookies, [
+                    'csrf_token' => $csrf,
+                    'id'         => (string) $reqIdToWithdraw,
+                ]);
+                $this->assertSame(302, $withdrawRes['status']);
+                unset($createdRequestIds[$idx]);
+            }
+            $createdRequestIds = array_values($createdRequestIds);
+        } finally {
+            foreach ($createdRequestIds as $reqId) {
+                $this->unlinkAttachmentsForRequest($pdo, $reqId);
+                $delReq = $pdo->prepare('DELETE FROM maintenance_requests WHERE id = ?');
+                $delReq->execute([$reqId]);
+            }
+            $delNotifs = $pdo->prepare('DELETE FROM notifications WHERE title LIKE ? OR message LIKE ?');
+            $delNotifs->execute(["%{$suffix}%", "%{$suffix}%"]);
+
+            $this->cleanupEphemeralUsers(
+                $pdo,
+                [$studentId],
+                [$studentEmail]
+            );
+        }
+    }
+
     private function createEphemeralUser(
         PDO $pdo,
         string $fullName,
@@ -1165,6 +1562,47 @@ final class EndToEndWorkflowTest extends TestCase
             $payload,
             ["Content-Type: multipart/form-data; boundary={$boundary}"]
         );
+    }
+
+    /**
+     * @param array<string, string> $cookies
+     * @param list<array{name: string, value: string}> $fields
+     * @param list<array{field: string, filename: string, mime: string, content: string}> $files
+     * @param list<string> $extraHeaders
+     * @return array{status: int, body: string, headers: array<string, string>}
+     */
+    private function httpPostMultipartMany(
+        string $path,
+        array &$cookies,
+        array $fields,
+        array $files,
+        array $extraHeaders = []
+    ): array {
+        $boundary = '----CampusFixQABoundary' . bin2hex(random_bytes(8));
+        $eol = "\r\n";
+        $payload = '';
+
+        foreach ($fields as $field) {
+            $payload .= "--{$boundary}{$eol}";
+            $payload .= "Content-Disposition: form-data; name=\"{$field['name']}\"{$eol}{$eol}";
+            $payload .= "{$field['value']}{$eol}";
+        }
+
+        foreach ($files as $file) {
+            $payload .= "--{$boundary}{$eol}";
+            $payload .= "Content-Disposition: form-data; name=\"{$file['field']}\"; filename=\"{$file['filename']}\"{$eol}";
+            $payload .= "Content-Type: {$file['mime']}{$eol}{$eol}";
+            $payload .= $file['content'] . $eol;
+        }
+
+        $payload .= "--{$boundary}--{$eol}";
+
+        $headers = array_merge(
+            ["Content-Type: multipart/form-data; boundary={$boundary}"],
+            $extraHeaders
+        );
+
+        return $this->httpRequest('POST', $path, $cookies, $payload, $headers);
     }
 
     /**

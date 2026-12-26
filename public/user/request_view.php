@@ -118,10 +118,7 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
                             <button
                                 type="button"
                                 class="btn btn-sm btn-outline-primary rounded-pill px-3"
-                                data-bs-toggle="collapse"
-                                data-bs-target="#editRequestCollapse"
-                                aria-expanded="false"
-                                aria-controls="editRequestCollapse"
+                                data-open-edit-modal
                             >
                                 <i class="fa-solid fa-pen-to-square me-1" aria-hidden="true"></i>Edit Request
                             </button>
@@ -224,103 +221,6 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
                 </div>
             </div>
 
-            <!-- Collapsible Edit Form (Pending only) -->
-            <?php if ($isPending): ?>
-                <div class="collapse mb-4" id="editRequestCollapse">
-                    <div class="card shadow-sm border-0">
-                        <div class="card-header py-3 px-4">
-                            <h2 class="h5 fw-bold mb-0">
-                                <i class="fa-solid fa-pen-to-square me-2 text-primary" aria-hidden="true"></i>Edit Pending Request
-                            </h2>
-                        </div>
-                        <div class="card-body p-4">
-                            <form method="POST" action="../actions/update_request.php">
-                                <input type="hidden" name="csrf_token" value="<?= Security::e($csrfToken) ?>">
-                                <input type="hidden" name="id" value="<?= $requestId ?>">
-
-                                <div class="mb-3">
-                                    <label for="edit_problem_title" class="form-label fw-semibold">Problem Title</label>
-                                    <input
-                                        type="text"
-                                        class="form-control"
-                                        id="edit_problem_title"
-                                        name="problem_title"
-                                        maxlength="150"
-                                        value="<?= Security::e($problemTitle) ?>"
-                                        required
-                                    >
-                                </div>
-
-                                <div class="mb-3">
-                                    <label for="edit_location" class="form-label fw-semibold">Location</label>
-                                    <input
-                                        type="text"
-                                        class="form-control"
-                                        id="edit_location"
-                                        name="location"
-                                        maxlength="255"
-                                        value="<?= Security::e($location) ?>"
-                                        required
-                                    >
-                                </div>
-
-                                <div class="row g-3 mb-3">
-                                    <div class="col-md-7">
-                                        <label for="edit_category_id" class="form-label fw-semibold">Category</label>
-                                        <select class="form-select" id="edit_category_id" name="category_id" required>
-                                            <?php if (!$hasCurrentCategoryInActive && $categoryId > 0): ?>
-                                                <option value="<?= $categoryId ?>" selected><?= Security::e($categoryName) ?> (Inactive)</option>
-                                            <?php endif; ?>
-                                            <?php foreach ($activeCategories as $cat): ?>
-                                                <?php $catId = (int) ($cat['id'] ?? 0); ?>
-                                                <option value="<?= $catId ?>" <?= $catId === $categoryId ? 'selected' : '' ?>>
-                                                    <?= Security::e((string) ($cat['name'] ?? '')) ?>
-                                                </option>
-                                            <?php endforeach; ?>
-                                        </select>
-                                    </div>
-                                    <div class="col-md-5">
-                                        <label for="edit_priority" class="form-label fw-semibold">Priority</label>
-                                        <select class="form-select" id="edit_priority" name="priority" required>
-                                            <?php foreach (RequestService::PRIORITIES as $priorityOpt): ?>
-                                                <option value="<?= Security::e($priorityOpt) ?>" <?= $priorityOpt === $priority ? 'selected' : '' ?>>
-                                                    <?= Security::e($priorityOpt) ?>
-                                                </option>
-                                            <?php endforeach; ?>
-                                        </select>
-                                    </div>
-                                </div>
-
-                                <div class="mb-4">
-                                    <label for="edit_description" class="form-label fw-semibold">Description</label>
-                                    <textarea
-                                        class="form-control"
-                                        id="edit_description"
-                                        name="description"
-                                        rows="4"
-                                        maxlength="5000"
-                                        required
-                                    ><?= Security::e($description) ?></textarea>
-                                </div>
-
-                                <div class="d-flex justify-content-end gap-2">
-                                    <button
-                                        type="button"
-                                        class="btn btn-outline-secondary rounded-pill px-4"
-                                        data-bs-toggle="collapse"
-                                        data-bs-target="#editRequestCollapse"
-                                    >
-                                        Cancel
-                                    </button>
-                                    <button type="submit" class="btn btn-primary rounded-pill px-4 shadow-sm">
-                                        <i class="fa-solid fa-floppy-disk me-1" aria-hidden="true"></i>Save Changes
-                                    </button>
-                                </div>
-                            </form>
-                        </div>
-                    </div>
-                </div>
-            <?php endif; ?>
         </div>
 
         <!-- Activity Timeline Sidebar -->
@@ -372,5 +272,222 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
         </div>
     </div>
 </main>
+
+<?php if ($isPending): ?>
+    <?php
+    $existingPhotoCount = count($attachments);
+    $isPhotoLimitReached = $existingPhotoCount >= 2;
+    ?>
+    <dialog
+        id="editRequestModal"
+        class="cf-submit-dialog"
+        aria-labelledby="editRequestModalTitle"
+        closedby="any"
+    >
+        <div class="cf-submit-card">
+            <div class="cf-submit-header">
+                <h2 id="editRequestModalTitle" class="cf-submit-title mb-0">Edit Request</h2>
+                <button type="button" class="cf-submit-close" data-close-edit-modal aria-label="Close">
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                </button>
+            </div>
+
+            <form
+                id="editRequestModalForm"
+                class="cf-submit-form"
+                action="../actions/update_request.php"
+                method="POST"
+                enctype="multipart/form-data"
+                data-no-double-submit
+                novalidate
+            >
+                <input type="hidden" name="csrf_token" value="<?= Security::e($csrfToken) ?>">
+                <input type="hidden" name="id" value="<?= $requestId ?>">
+
+                <div class="cf-submit-body">
+                    <div id="editRequestModalError" class="cf-submit-error" role="alert" aria-live="assertive" hidden>
+                        <i class="fa-solid fa-circle-exclamation cf-submit-error-icon" aria-hidden="true"></i>
+                        <span id="editRequestModalErrorText"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="editModalTitle" class="form-label cf-field-label">
+                            Title <span class="text-danger">*</span>
+                        </label>
+                        <input
+                            type="text"
+                            class="form-control"
+                            id="editModalTitle"
+                            name="problem_title"
+                            maxlength="150"
+                            value="<?= Security::e($problemTitle) ?>"
+                            required
+                        >
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-sm-6">
+                            <label for="editModalLocation" class="form-label cf-field-label">
+                                Location <span class="text-danger">*</span>
+                            </label>
+                            <input
+                                type="text"
+                                class="form-control"
+                                id="editModalLocation"
+                                name="location"
+                                maxlength="255"
+                                value="<?= Security::e($location) ?>"
+                                required
+                            >
+                        </div>
+
+                        <div class="col-sm-6">
+                            <label for="editModalCategory" class="form-label cf-field-label">
+                                Category <span class="text-danger">*</span>
+                            </label>
+                            <select class="form-select" id="editModalCategory" name="category_id" required>
+                                <?php if (!$hasCurrentCategoryInActive && $categoryId > 0): ?>
+                                    <option value="<?= $categoryId ?>" selected><?= Security::e($categoryName) ?> (Inactive)</option>
+                                <?php endif; ?>
+                                <?php foreach ($activeCategories as $cat): ?>
+                                    <?php $catId = (int) ($cat['id'] ?? 0); ?>
+                                    <option value="<?= $catId ?>" <?= $catId === $categoryId ? 'selected' : '' ?>>
+                                        <?= Security::e((string) ($cat['name'] ?? '')) ?>
+                                    </option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <span class="form-label cf-field-label d-block" id="editModalPriorityLabel">
+                            Priority <span class="text-danger">*</span>
+                        </span>
+                        <div class="cf-priority-group" role="radiogroup" aria-labelledby="editModalPriorityLabel">
+                            <?php foreach (RequestService::PRIORITIES as $priorityOpt): ?>
+                                <?php
+                                $prioritySlug = strtolower($priorityOpt);
+                                $radioId = 'editModalPriority_' . $prioritySlug;
+                                ?>
+                                <input
+                                    type="radio"
+                                    class="cf-priority-radio"
+                                    name="priority"
+                                    id="<?= Security::e($radioId) ?>"
+                                    value="<?= Security::e($priorityOpt) ?>"
+                                    <?= $priorityOpt === $priority ? 'checked' : '' ?>
+                                >
+                                <label class="cf-priority-pill cf-priority-<?= Security::e($prioritySlug) ?>" for="<?= Security::e($radioId) ?>">
+                                    <?= Security::e($priorityOpt) ?>
+                                </label>
+                            <?php endforeach; ?>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="editModalDescription" class="form-label cf-field-label">
+                            Description <span class="text-danger">*</span>
+                        </label>
+                        <textarea
+                            class="form-control"
+                            id="editModalDescription"
+                            name="description"
+                            rows="3"
+                            maxlength="5000"
+                            required
+                        ><?= Security::e($description) ?></textarea>
+                    </div>
+
+                    <div>
+                        <div class="d-flex justify-content-between align-items-baseline mb-1 gap-2">
+                            <label for="editModalImages" class="form-label cf-field-label mb-0">
+                                Photos <span class="cf-photo-count" id="editModalPhotoCount">· <?= $existingPhotoCount ?>/2</span>
+                            </label>
+                            <span class="cf-field-hint">Max 2 total · 5 MB each</span>
+                        </div>
+
+                        <?php if ($attachments !== []): ?>
+                            <div id="editModalExistingPhotos" class="cf-photo-list mb-2">
+                                <?php foreach ($attachments as $att): ?>
+                                    <?php
+                                    $attId = (int) ($att['id'] ?? 0);
+                                    $attName = (string) ($att['original_name'] ?? 'Attachment');
+                                    $attSize = (int) ($att['file_size'] ?? 0);
+                                    $attSizeLabel = $attSize >= 1048576
+                                        ? number_format($attSize / 1048576, 2) . ' MB'
+                                        : number_format(max(1, (int) round($attSize / 1024))) . ' KB';
+                                    $attUrl = BASE_URL . '/actions/attachment.php?id=' . $attId;
+                                    ?>
+                                    <div class="cf-photo-item cf-photo-existing" data-existing-photo data-attachment-id="<?= $attId ?>">
+                                        <input
+                                            type="checkbox"
+                                            class="visually-hidden"
+                                            name="remove_attachment_ids[]"
+                                            value="<?= $attId ?>"
+                                            data-remove-checkbox
+                                        >
+                                        <img
+                                            src="<?= Security::e($attUrl) ?>"
+                                            alt="<?= Security::e($attName) ?>"
+                                            class="cf-photo-thumb"
+                                            loading="lazy"
+                                        >
+                                        <div class="cf-photo-meta">
+                                            <span class="cf-photo-name" title="<?= Security::e($attName) ?>"><?= Security::e($attName) ?></span>
+                                            <span class="cf-photo-size" data-existing-status data-original-size="<?= Security::e($attSizeLabel) ?>"><?= Security::e($attSizeLabel) ?></span>
+                                        </div>
+                                        <button
+                                            type="button"
+                                            class="cf-photo-toggle"
+                                            data-toggle-remove-photo
+                                            aria-pressed="false"
+                                            aria-label="Remove <?= Security::e($attName) ?>"
+                                        >Remove</button>
+                                    </div>
+                                <?php endforeach; ?>
+                            </div>
+                        <?php endif; ?>
+
+                        <div class="cf-file-picker">
+                            <input
+                                type="file"
+                                class="visually-hidden"
+                                id="editModalImages"
+                                name="images[]"
+                                accept="image/jpeg,image/png,image/gif,image/webp"
+                                multiple
+                                <?= $isPhotoLimitReached ? 'tabindex="-1"' : '' ?>
+                            >
+                            <label
+                                for="editModalImages"
+                                class="cf-file-drop<?= $isPhotoLimitReached ? ' is-disabled' : '' ?>"
+                                id="editModalFileDrop"
+                                aria-disabled="<?= $isPhotoLimitReached ? 'true' : 'false' ?>"
+                            >
+                                <i class="fa-regular fa-images cf-file-icon" aria-hidden="true"></i>
+                                <span class="cf-file-label" id="editModalFileName">
+                                    <?= $isPhotoLimitReached ? '2/2 photos attached' : ($existingPhotoCount === 1 ? 'Add another photo (1 remaining)' : 'Add photos (JPG, PNG, WebP)') ?>
+                                </span>
+                            </label>
+                        </div>
+                        <div id="editModalNewPhotos" class="cf-photo-list" aria-live="polite" hidden></div>
+                    </div>
+                </div>
+
+                <div class="cf-submit-footer justify-content-end">
+                    <div class="d-flex gap-2 justify-content-end ms-auto">
+                        <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-close-edit-modal>Cancel</button>
+                        <button type="submit" class="btn btn-primary rounded-pill px-4 shadow-sm" data-edit-request-btn>
+                            <span class="cf-submit-btn-label">Save Changes</span>
+                            <span class="cf-submit-btn-loading" hidden>
+                                <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Saving...
+                            </span>
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </dialog>
+<?php endif; ?>
 
 <?php require_once dirname(__DIR__, 2) . '/src/includes/footer.php'; ?>

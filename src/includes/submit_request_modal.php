@@ -164,28 +164,27 @@ $submitModalDailyLimit = defined('DAILY_REQUEST_LIMIT') ? (int) DAILY_REQUEST_LI
                     </div>
 
                     <div>
-                        <div class="d-flex justify-content-between align-items-baseline mb-1">
-                            <label for="submitModalImage" class="form-label cf-field-label mb-0">Photo</label>
-                            <span class="cf-field-hint">Optional · max 5 MB</span>
+                        <div class="d-flex justify-content-between align-items-baseline mb-1 gap-2">
+                            <label for="submitModalImage" class="form-label cf-field-label mb-0">
+                                Photos <span class="cf-photo-count" id="submitModalPhotoCount">· 0/2</span>
+                            </label>
+                            <span class="cf-field-hint">Optional · up to 2 photos, max 5 MB each</span>
                         </div>
                         <div class="cf-file-picker">
                             <input
                                 type="file"
                                 class="visually-hidden"
                                 id="submitModalImage"
-                                name="image"
+                                name="images[]"
                                 accept="image/jpeg,image/png,image/gif,image/webp"
-                                data-image-preview="#submitModalImagePreview"
+                                multiple
                             >
                             <label for="submitModalImage" class="cf-file-drop" id="submitModalFileDrop">
-                                <i class="fa-regular fa-image cf-file-icon" aria-hidden="true"></i>
-                                <span class="cf-file-label" id="submitModalFileName">Choose photo (JPG, PNG, WebP)</span>
+                                <i class="fa-regular fa-images cf-file-icon" aria-hidden="true"></i>
+                                <span class="cf-file-label" id="submitModalFileName">Add photos (JPG, PNG, WebP)</span>
                             </label>
-                            <button type="button" class="cf-file-clear" id="submitModalFileClear" aria-label="Remove selected photo" hidden>
-                                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
-                            </button>
                         </div>
-                        <div id="submitModalImagePreview" class="cf-image-preview mt-2 d-none" aria-live="polite"></div>
+                        <div id="submitModalPhotoList" class="cf-photo-list" aria-live="polite" hidden></div>
                     </div>
                 </div>
 

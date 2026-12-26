@@ -19,6 +19,9 @@ $loginModalJsVersion = $hasLoginModalJs ? (string) filemtime($loginModalJsPath) 
 $submitModalJsPath = PUBLIC_ROOT . '/assets/js/submit-request-modal.js';
 $hasSubmitModalJs = $isReporterSession && is_file($submitModalJsPath);
 $submitModalJsVersion = $hasSubmitModalJs ? (string) filemtime($submitModalJsPath) : '1';
+$editModalJsPath = PUBLIC_ROOT . '/assets/js/edit-request-modal.js';
+$hasEditModalJs = $isReporterSession && is_file($editModalJsPath);
+$editModalJsVersion = $hasEditModalJs ? (string) filemtime($editModalJsPath) : '1';
 $appJsPath = PUBLIC_ROOT . '/assets/js/app.js';
 $hasAppJs = is_file($appJsPath);
 $appJsVersion = $hasAppJs ? (string) filemtime($appJsPath) : '1';
@@ -66,6 +69,9 @@ $appJsVersion = $hasAppJs ? (string) filemtime($appJsPath) : '1';
     <?php endif; ?>
     <?php if ($hasSubmitModalJs): ?>
     <script src="<?= BASE_URL ?>/assets/js/submit-request-modal.js?v=<?= $submitModalJsVersion ?>"></script>
+    <?php endif; ?>
+    <?php if ($hasEditModalJs): ?>
+    <script src="<?= BASE_URL ?>/assets/js/edit-request-modal.js?v=<?= $editModalJsVersion ?>"></script>
     <?php endif; ?>
     <?php if ($hasAppJs): ?>
     <script src="<?= BASE_URL ?>/assets/js/app.js?v=<?= $appJsVersion ?>"></script>

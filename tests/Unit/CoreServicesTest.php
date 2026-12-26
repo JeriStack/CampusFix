@@ -8,6 +8,7 @@ use CampusFix\Helpers\Badges;
 use CampusFix\Helpers\Pagination;
 use CampusFix\Helpers\Security;
 use CampusFix\Helpers\Validator;
+use CampusFix\Services\AttachmentService;
 use CampusFix\Services\ReportService;
 use CampusFix\Services\RequestService;
 use PHPUnit\Framework\TestCase;
@@ -448,5 +449,75 @@ final class CoreServicesTest extends TestCase
         $this->assertSame("'-2+3", ReportService::sanitizeCsvCell('-2+3'));
         $this->assertSame("'@SUM(1,2)", ReportService::sanitizeCsvCell('@SUM(1,2)'));
         $this->assertSame("'  =HYPERLINK()", ReportService::sanitizeCsvCell('  =HYPERLINK()'));
+    }
+
+    // -------------------------------------------------------------------------
+    // AttachmentService::normalizeUploadedFiles() tests
+    // -------------------------------------------------------------------------
+
+    public function testAttachmentServiceNormalizeUploadedFilesHandlesMultiLegacyAndErrors(): void
+    {
+        $this->assertSame(2, AttachmentService::MAX_FILES_PER_REQUEST);
+        $this->assertSame(2, RequestService::MAX_ATTACHMENTS);
+
+        // Null and empty inputs
+        $this->assertSame([], AttachmentService::normalizeUploadedFiles(null, null));
+        $this->assertSame([], AttachmentService::normalizeUploadedFiles([], []));
+
+        // Empty slot (UPLOAD_ERR_NO_FILE) is skipped in both multi and legacy shapes
+        $emptyMulti = [
+            'name'     => [''],
+            'type'     => [''],
+            'tmp_name' => [''],
+            'error'    => [\UPLOAD_ERR_NO_FILE],
+            'size'     => [0],
+        ];
+        $emptySingle = [
+            'name'     => '',
+            'type'     => '',
+            'tmp_name' => '',
+            'error'    => \UPLOAD_ERR_NO_FILE,
+            'size'     => 0,
+        ];
+        $this->assertSame([], AttachmentService::normalizeUploadedFiles($emptyMulti, $emptySingle));
+
+        // Multi-file payload with 2 valid files, 1 empty slot, and 1 real error (UPLOAD_ERR_INI_SIZE)
+        $multiPayload = [
+            'name'     => ['photo1.png', '', 'oversized.jpg', 'photo2.webp'],
+            'type'     => ['image/png', '', 'image/jpeg', 'image/webp'],
+            'tmp_name' => ['/tmp/p1', '', '', '/tmp/p2'],
+            'error'    => [\UPLOAD_ERR_OK, (string) \UPLOAD_ERR_NO_FILE, \UPLOAD_ERR_INI_SIZE, '0'],
+            'size'     => [1024, 0, 0, 2048],
+        ];
+        $normalizedMulti = AttachmentService::normalizeUploadedFiles($multiPayload);
+        $this->assertCount(3, $normalizedMulti);
+        $this->assertSame('photo1.png', $normalizedMulti[0]['name']);
+        $this->assertSame(\UPLOAD_ERR_OK, $normalizedMulti[0]['error']);
+        $this->assertSame('oversized.jpg', $normalizedMulti[1]['name']);
+        $this->assertSame(\UPLOAD_ERR_INI_SIZE, $normalizedMulti[1]['error']);
+        $this->assertSame('photo2.webp', $normalizedMulti[2]['name']);
+        $this->assertSame(\UPLOAD_ERR_OK, $normalizedMulti[2]['error']);
+
+        // Legacy single-file payload combined with multi-file payload
+        $legacySingle = [
+            'name'     => 'legacy.jpg',
+            'type'     => 'image/jpeg',
+            'tmp_name' => '/tmp/legacy',
+            'error'    => \UPLOAD_ERR_OK,
+            'size'     => 512,
+        ];
+        $combined = AttachmentService::normalizeUploadedFiles(
+            [
+                'name'     => ['first.png'],
+                'type'     => ['image/png'],
+                'tmp_name' => ['/tmp/first'],
+                'error'    => [\UPLOAD_ERR_OK],
+                'size'     => [256],
+            ],
+            $legacySingle
+        );
+        $this->assertCount(2, $combined);
+        $this->assertSame('first.png', $combined[0]['name']);
+        $this->assertSame('legacy.jpg', $combined[1]['name']);
     }
 }

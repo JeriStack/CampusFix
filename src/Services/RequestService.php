@@ -28,6 +28,8 @@ final class RequestService
     /** @var list<string> */
     public const PRIORITIES = ['Low', 'Medium', 'High', 'Urgent'];
 
+    public const MAX_ATTACHMENTS = 2;
+
     private readonly AttachmentService $attachments;
     private readonly NotificationService $notifications;
     private readonly int $dailyLimit;
@@ -96,9 +98,9 @@ final class RequestService
     }
 
     /**
-     * Create a maintenance request transactionally with initial history, optional attachment, and notifications.
+     * Create a maintenance request transactionally with initial history, optional attachments (up to 2), and notifications.
      *
-     * @param array<string, mixed>|null $uploadedFile
+     * @param array<int|string, mixed>|null $uploadedFile Single $_FILES entry, multi-file $_FILES entry, or normalized list
      * @return array{ok: bool, id?: int, request_number?: string, error?: string}
      */
     public function create(
@@ -158,11 +160,16 @@ final class RequestService
             return ['ok' => false, 'error' => 'Selected category is invalid or inactive.'];
         }
 
-        $hasFile = $uploadedFile !== null
-            && ((int) ($uploadedFile['error'] ?? \UPLOAD_ERR_NO_FILE)) !== \UPLOAD_ERR_NO_FILE;
+        $filesToUpload = self::normalizeFileList($uploadedFile);
+        if (count($filesToUpload) > self::MAX_ATTACHMENTS) {
+            return [
+                'ok'    => false,
+                'error' => sprintf('You can upload a maximum of %d photos per request.', self::MAX_ATTACHMENTS),
+            ];
+        }
 
-        if ($hasFile) {
-            $imageCheck = Validator::validateUploadedImage($uploadedFile);
+        foreach ($filesToUpload as $fileEntry) {
+            $imageCheck = Validator::validateUploadedImage($fileEntry);
             if (!$imageCheck['ok']) {
                 return [
                     'ok'    => false,
@@ -171,7 +178,8 @@ final class RequestService
             }
         }
 
-        $storedFilePath = null;
+        /** @var list<string> $storedFilePaths */
+        $storedFilePaths = [];
 
         try {
             $this->pdo->beginTransaction();
@@ -226,17 +234,22 @@ final class RequestService
             $historyStmt->bindValue(':user_id', $userId, PDO::PARAM_INT);
             $historyStmt->execute();
 
-            if ($hasFile) {
-                $attResult = $this->attachments->storeForRequest($requestId, $userId, $uploadedFile);
+            foreach ($filesToUpload as $fileEntry) {
+                $attResult = $this->attachments->storeForRequest($requestId, $userId, $fileEntry);
                 if (!$attResult['ok']) {
                     $this->pdo->rollBack();
+                    foreach ($storedFilePaths as $storedPath) {
+                        $this->attachments->safeUnlinkPath($storedPath);
+                    }
 
                     return [
                         'ok'    => false,
                         'error' => (string) ($attResult['error'] ?? 'Failed to upload attachment.'),
                     ];
                 }
-                $storedFilePath = $attResult['path'] ?? null;
+                if (isset($attResult['path']) && $attResult['path'] !== '') {
+                    $storedFilePaths[] = $attResult['path'];
+                }
             }
 
             $this->notifications->create(
@@ -264,8 +277,8 @@ final class RequestService
             if ($this->pdo->inTransaction()) {
                 $this->pdo->rollBack();
             }
-            if ($storedFilePath !== null) {
-                $this->attachments->safeUnlinkPath($storedFilePath);
+            foreach ($storedFilePaths as $storedPath) {
+                $this->attachments->safeUnlinkPath($storedPath);
             }
             Logger::exception($e, 'RequestService::create');
 
@@ -516,8 +529,10 @@ final class RequestService
     }
 
     /**
-     * Allow a reporter to edit their own Pending request.
+     * Allow a reporter to edit their own Pending request, including removing/adding up to 2 photos.
      *
+     * @param array<int|string, mixed> $uploadedFiles Normalized list of uploaded files (or $_FILES entry)
+     * @param list<int> $removeAttachmentIds Attachment IDs to remove from this request
      * @return array{ok: bool, error?: string}
      */
     public function updatePendingByReporter(
@@ -527,7 +542,9 @@ final class RequestService
         string $location,
         string $problemTitle,
         string $description,
-        string $priority
+        string $priority,
+        array $uploadedFiles = [],
+        array $removeAttachmentIds = []
     ): array {
         if ($requestId <= 0 || $reporterId <= 0 || $categoryId <= 0) {
             return ['ok' => false, 'error' => 'Invalid request parameters.'];
@@ -549,6 +566,29 @@ final class RequestService
         if (!in_array($priority, self::PRIORITIES, true)) {
             return ['ok' => false, 'error' => 'Invalid priority selected.'];
         }
+
+        $filesToUpload = self::normalizeFileList($uploadedFiles);
+        if (count($filesToUpload) > self::MAX_ATTACHMENTS) {
+            return [
+                'ok'    => false,
+                'error' => sprintf('You can have a maximum of %d photos per request.', self::MAX_ATTACHMENTS),
+            ];
+        }
+
+        foreach ($filesToUpload as $fileEntry) {
+            $imageCheck = Validator::validateUploadedImage($fileEntry);
+            if (!$imageCheck['ok']) {
+                return [
+                    'ok'    => false,
+                    'error' => (string) ($imageCheck['error'] ?? 'Invalid image upload.'),
+                ];
+            }
+        }
+
+        /** @var list<string> $storedFilePaths */
+        $storedFilePaths = [];
+        /** @var list<string> $removedFilePaths */
+        $removedFilePaths = [];
 
         try {
             $this->pdo->beginTransaction();
@@ -583,6 +623,36 @@ final class RequestService
                 return ['ok' => false, 'error' => 'Selected category is invalid or inactive.'];
             }
 
+            $existingAttachments = $this->attachments->listForRequest($requestId);
+            /** @var array<int, bool> $existingIds */
+            $existingIds = [];
+            foreach ($existingAttachments as $att) {
+                $attId = (int) ($att['id'] ?? 0);
+                if ($attId > 0) {
+                    $existingIds[$attId] = true;
+                }
+            }
+
+            /** @var array<int, int> $validRemovalMap */
+            $validRemovalMap = [];
+            foreach ($removeAttachmentIds as $rawId) {
+                $intId = is_int($rawId) ? $rawId : (is_numeric($rawId) ? (int) $rawId : 0);
+                if ($intId > 0 && isset($existingIds[$intId])) {
+                    $validRemovalMap[$intId] = $intId;
+                }
+            }
+            $validRemovals = array_values($validRemovalMap);
+
+            $resultingPhotoCount = count($existingAttachments) - count($validRemovals) + count($filesToUpload);
+            if ($resultingPhotoCount > self::MAX_ATTACHMENTS) {
+                $this->pdo->rollBack();
+
+                return [
+                    'ok'    => false,
+                    'error' => sprintf('You can have a maximum of %d photos per request.', self::MAX_ATTACHMENTS),
+                ];
+            }
+
             $updateStmt = $this->pdo->prepare(
                 'UPDATE maintenance_requests
                  SET category_id = :category_id,
@@ -600,6 +670,28 @@ final class RequestService
             $updateStmt->bindValue(':id', $requestId, PDO::PARAM_INT);
             $updateStmt->execute();
 
+            if ($validRemovals !== []) {
+                $removedFilePaths = $this->attachments->deleteSelectedForRequest($requestId, $validRemovals);
+            }
+
+            foreach ($filesToUpload as $fileEntry) {
+                $attResult = $this->attachments->storeForRequest($requestId, $reporterId, $fileEntry);
+                if (!$attResult['ok']) {
+                    $this->pdo->rollBack();
+                    foreach ($storedFilePaths as $storedPath) {
+                        $this->attachments->safeUnlinkPath($storedPath);
+                    }
+
+                    return [
+                        'ok'    => false,
+                        'error' => (string) ($attResult['error'] ?? 'Failed to upload attachment.'),
+                    ];
+                }
+                if (isset($attResult['path']) && $attResult['path'] !== '') {
+                    $storedFilePaths[] = $attResult['path'];
+                }
+            }
+
             $noteStmt = $this->pdo->prepare(
                 "INSERT INTO maintenance_updates
                     (request_id, user_id, old_status, new_status, notes, is_internal)
@@ -612,10 +704,17 @@ final class RequestService
 
             $this->pdo->commit();
 
+            foreach ($removedFilePaths as $removedPath) {
+                $this->attachments->safeUnlinkPath($removedPath);
+            }
+
             return ['ok' => true];
         } catch (Throwable $e) {
             if ($this->pdo->inTransaction()) {
                 $this->pdo->rollBack();
+            }
+            foreach ($storedFilePaths as $storedPath) {
+                $this->attachments->safeUnlinkPath($storedPath);
             }
             Logger::exception($e, 'RequestService::updatePendingByReporter');
 
@@ -1002,6 +1101,36 @@ final class RequestService
 
             return ['ok' => false, 'error' => 'Unable to delete the maintenance request right now.'];
         }
+    }
+
+    /**
+     * Accept either a single $_FILES entry, a multi-file $_FILES['images'] entry,
+     * or an already-normalized list of single-file entries.
+     *
+     * @param array<int|string, mixed>|null $uploadedFiles
+     * @return list<array<string, mixed>>
+     */
+    private static function normalizeFileList(?array $uploadedFiles): array
+    {
+        if ($uploadedFiles === null || $uploadedFiles === []) {
+            return [];
+        }
+
+        if (array_is_list($uploadedFiles)) {
+            $normalized = [];
+            foreach ($uploadedFiles as $entry) {
+                if (!is_array($entry)) {
+                    continue;
+                }
+                foreach (AttachmentService::normalizeUploadedFiles($entry) as $single) {
+                    $normalized[] = $single;
+                }
+            }
+
+            return $normalized;
+        }
+
+        return AttachmentService::normalizeUploadedFiles($uploadedFiles);
     }
 
     private static function parseDate(string $value): ?DateTimeImmutable

@@ -11,7 +11,16 @@ INSERT IGNORE INTO categories (name, description) VALUES
     ('Classroom', 'Whiteboards, projectors, doors, windows, and instructional room fixtures'),
     ('Computer Equipment', 'Workstations, monitors, lab PCs, printers, and AV hardware'),
     ('Facility', 'HVAC, air conditioning, roofing, flooring, signage, and general building maintenance'),
-    ('Other', 'General maintenance requests that do not fit another category');
+    ('Other', 'General maintenance requests that do not fit another category'),
+    ('Audio / Visual', 'Projectors, smartboards, classroom speakers, and microphones'),
+    ('Doors, Locks & Windows', 'Broken locks, door closers, hinges, handles, and window glass'),
+    ('Grounds & Exterior', 'Walkways, landscaping, drainage, parking, and campus signage'),
+    ('HVAC / Air Conditioning', 'Air conditioning units, ventilation, heating, and ceiling fans'),
+    ('Janitorial & Sanitation', 'Spills, waste disposal, restroom supplies, and deep cleaning'),
+    ('Lighting', 'Classroom and hallway lights, ballasts, switches, and exterior lamps'),
+    ('Network & Wi-Fi', 'Wi-Fi access points, Ethernet ports, and campus connectivity issues'),
+    ('Pest Control', 'Insects, rodents, and campus pest management issues'),
+    ('Safety & Security', 'Fire extinguishers, emergency exits, railings, alarms, and CCTV');
 
 -- Resolve existing active users by role (without creating accounts or credentials)
 SET @reporter_id := (

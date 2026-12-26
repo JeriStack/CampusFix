@@ -138,19 +138,31 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
                             </div>
 
                             <div class="mb-4">
-                                <div class="d-flex justify-content-between align-items-baseline mb-1">
-                                    <label for="image" class="form-label cf-field-label mb-0">Photo</label>
-                                    <span class="cf-field-hint">Optional · max 5 MB</span>
+                                <div class="d-flex justify-content-between align-items-baseline mb-1 gap-2 flex-wrap">
+                                    <label for="pageSubmitImages" class="form-label cf-field-label mb-0">
+                                        Photos <span class="cf-photo-count" id="pageSubmitPhotoCount">· 0/2</span>
+                                    </label>
+                                    <span class="cf-field-hint">Optional · up to 2 photos, max 5 MB each</span>
                                 </div>
-                                <input
-                                    type="file"
-                                    class="form-control"
-                                    id="image"
-                                    name="image"
-                                    accept="image/jpeg,image/png,image/gif,image/webp"
-                                    data-image-preview="#imagePreview"
-                                >
-                                <div id="imagePreview" class="cf-image-preview mt-2 d-none" aria-live="polite"></div>
+                                <div id="pageSubmitPhotoError" class="cf-submit-error mb-2" role="alert" aria-live="assertive" hidden>
+                                    <i class="fa-solid fa-circle-exclamation cf-submit-error-icon" aria-hidden="true"></i>
+                                    <span id="pageSubmitPhotoErrorText"></span>
+                                </div>
+                                <div class="cf-file-picker">
+                                    <input
+                                        type="file"
+                                        class="visually-hidden"
+                                        id="pageSubmitImages"
+                                        name="images[]"
+                                        accept="image/jpeg,image/png,image/gif,image/webp"
+                                        multiple
+                                    >
+                                    <label for="pageSubmitImages" class="cf-file-drop" id="pageSubmitFileDrop">
+                                        <i class="fa-regular fa-images cf-file-icon" aria-hidden="true"></i>
+                                        <span class="cf-file-label" id="pageSubmitFileName">Add photos (JPG, PNG, WebP)</span>
+                                    </label>
+                                </div>
+                                <div id="pageSubmitPhotoList" class="cf-photo-list" aria-live="polite" hidden></div>
                             </div>
 
                             <div class="d-flex justify-content-between align-items-center gap-3 pt-3 border-top" style="border-color: var(--campus-border) !important;">
