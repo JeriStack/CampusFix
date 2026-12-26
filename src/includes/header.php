@@ -9,7 +9,10 @@ $styleVersion = is_file($stylePath) ? (string) filemtime($stylePath) : '1';
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
     <title>CampusFix - Maintenance System</title>
+    <link rel="icon" type="image/png" href="<?= BASE_URL ?>/assets/images/favicon.png">
+    <link rel="apple-touch-icon" href="<?= BASE_URL ?>/assets/images/logo-mark.png">
 
     <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">

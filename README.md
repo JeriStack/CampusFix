@@ -1,6 +1,10 @@
 <div align="center">
 
-<img src="public/assets/images/logo.png" alt="CampusFix Logo" width="120" />
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="public/assets/images/logo-dark.png" />
+  <source media="(prefers-color-scheme: light)" srcset="public/assets/images/logo.png" />
+  <img src="public/assets/images/logo.png" alt="CampusFix Logo" width="220" />
+</picture>
 
 # CampusFix
 

@@ -5,8 +5,8 @@ $user_role = isset($_SESSION['user_role']) ? $_SESSION['user_role'] : '';
     <nav class="navbar navbar-expand-lg navbar-dark glass-navbar sticky-top w-100 px-3 px-lg-4">
         <div class="container-fluid px-0">
             <a class="navbar-brand d-flex align-items-center" href="<?= BASE_URL ?>/index.php">
-                <img src="<?= BASE_URL ?>/assets/images/logo.png" alt="CampusFix Logo" height="30" class="me-2 rounded">
-                <span>Campus<span style="color: #1677FF;">Fix</span></span>
+                <img src="<?= BASE_URL ?>/assets/images/logo-mark-dark.png" alt="CampusFix Logo" width="34" height="34" class="me-2 brand-navbar-mark">
+                <span>Campus<span style="color: #38bdf8;">Fix</span></span>
             </a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation">
                 <span class="navbar-toggler-icon"></span>
@@ -41,8 +41,8 @@ $user_role = isset($_SESSION['user_role']) ? $_SESSION['user_role'] : '';
                     <?php else: ?>
                         <!-- Guest Links -->
                         <li class="nav-item">
-                            <a class="nav-link <?= basename($_SERVER['PHP_SELF']) == 'index.php' ? 'active' : '' ?>" href="<?= BASE_URL ?>/index.php">
-                                <i class="fa-solid fa-house"></i>
+                            <a class="nav-link <?= basename($_SERVER['PHP_SELF']) == 'index.php' ? 'active' : '' ?>" href="<?= BASE_URL ?>/index.php" aria-label="Home">
+                                <i class="fa-solid fa-house" aria-hidden="true"></i>
                             </a>
                         </li>
                     <?php endif; ?>
