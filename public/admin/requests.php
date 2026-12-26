@@ -57,15 +57,20 @@ if ($assignedToRaw === 'unassigned') {
 } else {
     $assignedToRaw = '';
 }
-if ($dateFrom !== '' && preg_match('/^\d{4}-\d{2}-\d{2}$/', $dateFrom) === 1) {
-    $filters['date_from'] = $dateFrom;
-} else {
+if ($dateFrom !== '' && preg_match('/^\d{4}-\d{2}-\d{2}$/', $dateFrom) !== 1) {
     $dateFrom = '';
 }
-if ($dateTo !== '' && preg_match('/^\d{4}-\d{2}-\d{2}$/', $dateTo) === 1) {
-    $filters['date_to'] = $dateTo;
-} else {
+if ($dateTo !== '' && preg_match('/^\d{4}-\d{2}-\d{2}$/', $dateTo) !== 1) {
     $dateTo = '';
+}
+if ($dateFrom !== '' && $dateTo !== '' && $dateFrom > $dateTo) {
+    [$dateFrom, $dateTo] = [$dateTo, $dateFrom];
+}
+if ($dateFrom !== '') {
+    $filters['date_from'] = $dateFrom;
+}
+if ($dateTo !== '') {
+    $filters['date_to'] = $dateTo;
 }
 
 $result = $requestService->list($filters, $page, 12);
@@ -322,8 +327,9 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
                 </div>
                 <nav aria-label="Maintenance requests pagination">
                     <ul class="pagination pagination-sm flex-wrap justify-content-center mb-0">
-                        <li class="page-item <?= $pagination['page'] <= 1 ? 'disabled' : '' ?>">
-                            <a class="page-link" href="requests.php?<?= Security::e(Pagination::queryString($queryParams, $pagination['page'] - 1)) ?>" aria-label="Previous page">
+                        <?php $prevDisabled = $pagination['page'] <= 1; ?>
+                        <li class="page-item <?= $prevDisabled ? 'disabled' : '' ?>">
+                            <a class="page-link" href="requests.php?<?= Security::e(Pagination::queryString($queryParams, max(1, $pagination['page'] - 1))) ?>" aria-label="Previous page" <?= $prevDisabled ? 'tabindex="-1" aria-disabled="true"' : '' ?>>
                                 &laquo; Prev
                             </a>
                         </li>
@@ -333,13 +339,14 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
                         for ($p = $startPage; $p <= $endPage; $p++):
                         ?>
                             <li class="page-item <?= $p === $pagination['page'] ? 'active' : '' ?>">
-                                <a class="page-link" href="requests.php?<?= Security::e(Pagination::queryString($queryParams, $p)) ?>">
+                                <a class="page-link" href="requests.php?<?= Security::e(Pagination::queryString($queryParams, $p)) ?>" <?= $p === $pagination['page'] ? 'aria-current="page"' : '' ?>>
                                     <?= $p ?>
                                 </a>
                             </li>
                         <?php endfor; ?>
-                        <li class="page-item <?= $pagination['page'] >= $pagination['total_pages'] ? 'disabled' : '' ?>">
-                            <a class="page-link" href="requests.php?<?= Security::e(Pagination::queryString($queryParams, $pagination['page'] + 1)) ?>" aria-label="Next page">
+                        <?php $nextDisabled = $pagination['page'] >= $pagination['total_pages']; ?>
+                        <li class="page-item <?= $nextDisabled ? 'disabled' : '' ?>">
+                            <a class="page-link" href="requests.php?<?= Security::e(Pagination::queryString($queryParams, min($pagination['total_pages'], $pagination['page'] + 1))) ?>" aria-label="Next page" <?= $nextDisabled ? 'tabindex="-1" aria-disabled="true"' : '' ?>>
                                 Next &raquo;
                             </a>
                         </li>

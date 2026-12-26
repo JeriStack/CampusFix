@@ -2,15 +2,14 @@
 
 declare(strict_types=1);
 
-require_once dirname(__DIR__, 2) . '/src/includes/auth.php';
+require_once dirname(__DIR__, 2) . '/config/database.php';
 
 use CampusFix\Helpers\Logger;
 use CampusFix\Helpers\Security;
 use CampusFix\Helpers\Validator;
 use CampusFix\Services\AttachmentService;
+use CampusFix\Services\AuthService;
 use CampusFix\Services\RequestService;
-
-requireReporter();
 
 $acceptHeader = isset($_SERVER['HTTP_ACCEPT']) && is_string($_SERVER['HTTP_ACCEPT'])
     ? $_SERVER['HTTP_ACCEPT']
@@ -32,6 +31,30 @@ $sendJson = static function (int $statusCode, array $payload): never {
     exit();
 };
 
+if ($isJsonRequest) {
+    $authService = new AuthService($pdo);
+    $activeUser = isset($_SESSION['user_id']) ? $authService->validateActiveSession() : null;
+    if ($activeUser === null) {
+        if (isset($_SESSION['user_id'])) {
+            $authService->logout();
+        }
+        $sendJson(401, [
+            'ok' => false,
+            'error' => 'Your session has expired. Please sign in again.',
+            'redirect' => BASE_URL . '/auth/login.php',
+        ]);
+    }
+    if (!in_array((string) $activeUser['role'], ['student', 'teacher', 'staff'], true)) {
+        $sendJson(403, [
+            'ok' => false,
+            'error' => 'Access Denied: Reporter account required.',
+        ]);
+    }
+} else {
+    require_once dirname(__DIR__, 2) . '/src/includes/auth.php';
+    requireReporter();
+}
+
 $listUrl = BASE_URL . '/user/my_requests.php';
 
 if (!Security::isPost()) {
@@ -50,7 +73,9 @@ if (!Security::isPost()) {
 $contentLength = isset($_SERVER['CONTENT_LENGTH']) && is_numeric($_SERVER['CONTENT_LENGTH'])
     ? (int) $_SERVER['CONTENT_LENGTH']
     : 0;
-if ($contentLength > 0 && $_POST === [] && $_FILES === []) {
+$postMaxRaw = (string) ini_get('post_max_size');
+$postMaxBytes = $postMaxRaw !== '' ? ini_parse_quantity($postMaxRaw) : 0;
+if ($postMaxBytes > 0 && $contentLength > $postMaxBytes && $_POST === [] && $_FILES === []) {
     $oversizeError = 'Uploaded photos exceed the maximum allowed size.';
     if ($isJsonRequest) {
         $sendJson(413, [

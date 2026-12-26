@@ -51,7 +51,7 @@ $registerSubmitText = $registerModalIsAdmin ? 'Register User' : 'Create Account'
             <span class="cf-panel-icon" aria-hidden="true">
                 <i class="fa-solid fa-user-plus"></i>
             </span>
-            <h1 id="registerModalTitle" class="cf-register-title"><?= Security::e($registerHeadingText) ?></h1>
+            <h2 id="registerModalTitle" class="cf-register-title"><?= Security::e($registerHeadingText) ?></h2>
         </div>
 
         <div id="registerModalError" class="cf-login-error" role="alert" aria-live="assertive"<?= $initialRegisterError === '' ? ' hidden' : '' ?>>
@@ -64,7 +64,7 @@ $registerSubmitText = $registerModalIsAdmin ? 'Register User' : 'Create Account'
             <span id="registerModalSuccessText"><?= Security::e($initialRegisterSuccess) ?></span>
         </div>
 
-        <form id="registerModalForm" class="cf-login-form" action="<?= BASE_URL ?>/auth/register.php" method="POST" novalidate>
+        <form id="registerModalForm" class="cf-login-form" action="<?= BASE_URL ?>/auth/register.php" method="POST" data-no-double-submit novalidate>
             <input type="hidden" name="csrf_token" value="<?= Security::e($registerModalCsrf) ?>">
 
             <div class="cf-register-field mb-3">

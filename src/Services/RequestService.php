@@ -343,21 +343,26 @@ final class RequestService
             $bindings[':priority'] = ['value' => $filters['priority'], 'type' => PDO::PARAM_STR];
         }
 
-        if (isset($filters['date_from']) && is_string($filters['date_from'])) {
-            $fromDate = self::parseDate($filters['date_from']);
-            if ($fromDate !== null) {
-                $conditions[] = 'mr.created_at >= :date_from';
-                $bindings[':date_from'] = ['value' => $fromDate->format('Y-m-d 00:00:00'), 'type' => PDO::PARAM_STR];
-            }
+        $fromDate = isset($filters['date_from']) && is_string($filters['date_from'])
+            ? self::parseDate($filters['date_from'])
+            : null;
+        $toDate = isset($filters['date_to']) && is_string($filters['date_to'])
+            ? self::parseDate($filters['date_to'])
+            : null;
+
+        if ($fromDate !== null && $toDate !== null && $fromDate > $toDate) {
+            [$fromDate, $toDate] = [$toDate, $fromDate];
         }
 
-        if (isset($filters['date_to']) && is_string($filters['date_to'])) {
-            $toDate = self::parseDate($filters['date_to']);
-            if ($toDate !== null) {
-                $nextDay = $toDate->modify('+1 day');
-                $conditions[] = 'mr.created_at < :date_to_end';
-                $bindings[':date_to_end'] = ['value' => $nextDay->format('Y-m-d 00:00:00'), 'type' => PDO::PARAM_STR];
-            }
+        if ($fromDate !== null) {
+            $conditions[] = 'mr.created_at >= :date_from';
+            $bindings[':date_from'] = ['value' => $fromDate->format('Y-m-d 00:00:00'), 'type' => PDO::PARAM_STR];
+        }
+
+        if ($toDate !== null) {
+            $nextDay = $toDate->modify('+1 day');
+            $conditions[] = 'mr.created_at < :date_to_end';
+            $bindings[':date_to_end'] = ['value' => $nextDay->format('Y-m-d 00:00:00'), 'type' => PDO::PARAM_STR];
         }
 
         $sortMap = [
@@ -800,6 +805,13 @@ final class RequestService
             return ['ok' => false, 'error' => 'You are not authorized to assign maintenance requests.'];
         }
 
+        if ($actorRole === 'maintenance' && $assigneeId !== null && $assigneeId !== $actorId) {
+            return [
+                'ok'    => false,
+                'error' => 'Maintenance staff may only claim requests for themselves or release their own assignments.',
+            ];
+        }
+
         try {
             $this->pdo->beginTransaction();
 
@@ -827,6 +839,18 @@ final class RequestService
             }
 
             $currentAssignee = isset($row['assigned_to']) ? (int) $row['assigned_to'] : null;
+
+            if ($actorRole === 'maintenance' && $currentAssignee !== null && $currentAssignee !== $actorId) {
+                $this->pdo->rollBack();
+
+                return [
+                    'ok'    => false,
+                    'error' => $assigneeId === null
+                        ? 'You can only unassign requests currently assigned to you.'
+                        : 'This request is already assigned to another staff member.',
+                ];
+            }
+
             if ($currentAssignee === $assigneeId) {
                 $this->pdo->rollBack();
 

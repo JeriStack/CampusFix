@@ -30,6 +30,30 @@ try {
     );
 } catch (PDOException $e) {
     Logger::exception($e, 'config/database');
-    http_response_code(500);
+    $acceptHeader = isset($_SERVER['HTTP_ACCEPT']) && is_string($_SERVER['HTTP_ACCEPT'])
+        ? $_SERVER['HTTP_ACCEPT']
+        : '';
+    $requestedWith = isset($_SERVER['HTTP_X_REQUESTED_WITH']) && is_string($_SERVER['HTTP_X_REQUESTED_WITH'])
+        ? $_SERVER['HTTP_X_REQUESTED_WITH']
+        : '';
+    $wantsJson = str_contains(strtolower($acceptHeader), 'application/json')
+        || strtolower($requestedWith) === 'xmlhttprequest';
+
+    if (!headers_sent()) {
+        http_response_code(500);
+        if ($wantsJson) {
+            header('Content-Type: application/json; charset=UTF-8');
+            header('Cache-Control: no-store');
+        }
+    }
+
+    if ($wantsJson) {
+        echo json_encode([
+            'ok'    => false,
+            'error' => 'Database connection failed. Please try again later.',
+        ], JSON_UNESCAPED_SLASHES);
+        exit(1);
+    }
+
     die('Database connection failed. Please verify your database configuration and try again.');
 }

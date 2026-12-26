@@ -45,8 +45,10 @@ final class BootstrapAndStructureTest extends TestCase
             'public/index.php',
             'public/.htaccess',
             'public/assets/css/style.css',
+            'public/assets/css/login-modal.css',
             'public/assets/js/theme.js',
             'public/assets/js/login-modal.js',
+            'public/assets/js/register-modal.js',
             'public/assets/js/submit-request-modal.js',
             'public/assets/js/edit-request-modal.js',
             'public/assets/js/app.js',
@@ -58,6 +60,7 @@ final class BootstrapAndStructureTest extends TestCase
             'public/maintenance/history.php',
             'public/admin/categories.php',
             'public/admin/reports.php',
+            'public/admin/user_view.php',
             'public/actions/attachment.php',
             'public/actions/assign_request.php',
             'public/actions/export_report.php',
@@ -75,10 +78,14 @@ final class BootstrapAndStructureTest extends TestCase
             'public/assets/images/bg-dark.jpg',
             'public/assets/uploads/.gitkeep',
             'public/assets/uploads/.htaccess',
+            'src/Helpers/AccountId.php',
             'src/includes/auth.php',
             'src/includes/header.php',
             'src/includes/navbar.php',
             'src/includes/footer.php',
+            'src/includes/login_modal.php',
+            'src/includes/register_modal.php',
+            'src/includes/submit_request_modal.php',
         ];
 
         foreach ($expectedFiles as $relativePath) {

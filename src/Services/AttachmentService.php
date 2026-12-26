@@ -139,6 +139,18 @@ final class AttachmentService
             return ['ok' => false, 'error' => 'Uploaded image metadata is incomplete.'];
         }
 
+        $countStmt = $this->pdo->prepare(
+            'SELECT COUNT(*) FROM attachments WHERE request_id = :request_id'
+        );
+        $countStmt->bindValue(':request_id', $requestId, PDO::PARAM_INT);
+        $countStmt->execute();
+        if ((int) $countStmt->fetchColumn() >= self::MAX_FILES_PER_REQUEST) {
+            return [
+                'ok'    => false,
+                'error' => sprintf('You can upload a maximum of %d photos per request.', self::MAX_FILES_PER_REQUEST),
+            ];
+        }
+
         if (!is_dir($this->uploadRoot) && !mkdir($this->uploadRoot, 0750, true) && !is_dir($this->uploadRoot)) {
             return ['ok' => false, 'error' => 'Upload storage directory is unavailable.'];
         }
@@ -367,6 +379,17 @@ final class AttachmentService
      */
     public function resolveSafePath(string $fileName): ?string
     {
+        if (
+            $fileName === ''
+            || $fileName === '.'
+            || $fileName === '..'
+            || str_contains($fileName, '/')
+            || str_contains($fileName, '\\')
+            || str_contains($fileName, "\0")
+        ) {
+            return null;
+        }
+
         $cleanName = basename($fileName);
         if ($cleanName === '' || $cleanName !== $fileName) {
             return null;

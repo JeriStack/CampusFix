@@ -102,7 +102,7 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
         <div class="col-lg-8">
             <section class="cf-glass-panel">
                 <div class="admin-profile-hero">
-                    <div class="d-flex align-items-start justify-content-between gap-3">
+                    <div class="d-flex flex-wrap align-items-start justify-content-between gap-3">
                         <div class="d-flex align-items-center gap-3 gap-sm-4">
                             <div class="admin-avatar" aria-hidden="true"><?= Security::e($initials) ?></div>
                             <div class="min-w-0">

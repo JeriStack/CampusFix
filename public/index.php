@@ -20,6 +20,7 @@ require_once dirname(__DIR__) . '/src/includes/header.php';
 <main class="container landing-viewport text-center">
     <div class="row justify-content-center w-100 mx-0">
         <div class="col-12 col-sm-10 col-md-8 col-lg-7 landing-content landing-hero-card">
+            <h1 class="visually-hidden">CampusFix Maintenance Request System</h1>
             <span class="brand-logo-switch">
                 <img src="assets/images/logo.png" alt="CampusFix Maintenance Request System" width="240" height="215" fetchpriority="high" class="theme-logo-light brand-logo-hero landing-logo">
                 <img src="assets/images/logo-dark.png" alt="CampusFix Maintenance Request System" width="240" height="215" fetchpriority="high" class="theme-logo-dark brand-logo-hero landing-logo">

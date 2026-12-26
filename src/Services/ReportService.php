@@ -121,30 +121,32 @@ final class ReportService
             ? $endBound
             : $sixMonthsEnd->format('Y-m-d H:i:s');
 
-        $trendStmt = $this->pdo->prepare(
-            "SELECT
-                DATE_FORMAT(mr.created_at, '%Y-%m') AS month,
-                COUNT(*) AS total,
-                COALESCE(SUM(CASE WHEN mr.status = 'Completed' THEN 1 ELSE 0 END), 0) AS completed
-             FROM maintenance_requests mr
-             WHERE mr.created_at >= :trend_start
-               AND mr.created_at < :trend_end
-             GROUP BY DATE_FORMAT(mr.created_at, '%Y-%m')
-             ORDER BY month ASC"
-        );
-        $trendStmt->execute([
-            ':trend_start' => $trendStart,
-            ':trend_end'   => $trendEnd,
-        ]);
-
         /** @var array<string, array{total: int, completed: int}> $trendMap */
         $trendMap = [];
-        foreach ($trendStmt->fetchAll(PDO::FETCH_ASSOC) as $row) {
-            $monthKey = (string) $row['month'];
-            $trendMap[$monthKey] = [
-                'total'     => (int) $row['total'],
-                'completed' => (int) $row['completed'],
-            ];
+        if ($trendStart < $trendEnd) {
+            $trendStmt = $this->pdo->prepare(
+                "SELECT
+                    DATE_FORMAT(mr.created_at, '%Y-%m') AS month,
+                    COUNT(*) AS total,
+                    COALESCE(SUM(CASE WHEN mr.status = 'Completed' THEN 1 ELSE 0 END), 0) AS completed
+                 FROM maintenance_requests mr
+                 WHERE mr.created_at >= :trend_start
+                   AND mr.created_at < :trend_end
+                 GROUP BY DATE_FORMAT(mr.created_at, '%Y-%m')
+                 ORDER BY month ASC"
+            );
+            $trendStmt->execute([
+                ':trend_start' => $trendStart,
+                ':trend_end'   => $trendEnd,
+            ]);
+
+            foreach ($trendStmt->fetchAll(PDO::FETCH_ASSOC) as $row) {
+                $monthKey = (string) $row['month'];
+                $trendMap[$monthKey] = [
+                    'total'     => (int) $row['total'],
+                    'completed' => (int) $row['completed'],
+                ];
+            }
         }
 
         $monthlyTrend = [];
@@ -272,7 +274,7 @@ final class ReportService
     }
 
     /**
-     * Neutralize spreadsheet formula injection payloads (=, +, -, @, tab, CR).
+     * Neutralize spreadsheet formula injection payloads (=, +, -, @, tab, CR, LF).
      */
     public static function sanitizeCsvCell(?string $value): string
     {
@@ -282,7 +284,7 @@ final class ReportService
 
         $firstChar = $value[0];
         if (
-            in_array($firstChar, ['=', '+', '-', '@', "\t", "\r"], true)
+            in_array($firstChar, ['=', '+', '-', '@', "\t", "\r", "\n"], true)
             || preg_match('/^\s+[=+\-@]/', $value) === 1
         ) {
             return "'" . $value;
@@ -292,25 +294,21 @@ final class ReportService
     }
 
     /**
+     * Normalize optional inclusive date bounds, swapping inverted ranges (dateFrom > dateTo).
+     *
      * @return array{0: ?string, 1: ?string}
      */
     private function normalizeDateBounds(?string $dateFrom, ?string $dateTo): array
     {
-        $startBound = null;
-        if ($dateFrom !== null) {
-            $dt = self::parseDate($dateFrom);
-            if ($dt !== null) {
-                $startBound = $dt->format('Y-m-d 00:00:00');
-            }
+        $fromDt = $dateFrom !== null ? self::parseDate($dateFrom) : null;
+        $toDt = $dateTo !== null ? self::parseDate($dateTo) : null;
+
+        if ($fromDt !== null && $toDt !== null && $fromDt > $toDt) {
+            [$fromDt, $toDt] = [$toDt, $fromDt];
         }
 
-        $endBound = null;
-        if ($dateTo !== null) {
-            $dt = self::parseDate($dateTo);
-            if ($dt !== null) {
-                $endBound = $dt->modify('+1 day')->format('Y-m-d 00:00:00');
-            }
-        }
+        $startBound = $fromDt?->format('Y-m-d 00:00:00');
+        $endBound = $toDt?->modify('+1 day')->format('Y-m-d 00:00:00');
 
         return [$startBound, $endBound];
     }

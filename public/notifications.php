@@ -68,15 +68,32 @@ require_once dirname(__DIR__) . '/src/includes/header.php';
         </div>
     </div>
 
-    <div class="card shadow-sm border-0 overflow-hidden">
+    <section class="cf-glass-panel overflow-hidden" aria-label="Notification list">
+        <div class="cf-glass-panel-header">
+            <div class="cf-glass-panel-title">
+                <span class="cf-panel-icon" aria-hidden="true">
+                    <i class="fa-solid fa-bell"></i>
+                </span>
+                <h2 class="cf-glass-panel-heading">Activity Feed</h2>
+                <?php if ($unreadCount > 0): ?>
+                    <span class="cf-unread-pill"><?= $unreadCount ?> unread</span>
+                <?php endif; ?>
+            </div>
+            <span class="cf-panel-count-pill">
+                <?= $pagination['total_items'] ?> total
+            </span>
+        </div>
+
         <?php if ($notifications === []): ?>
-            <div class="card-body text-center py-5 px-4">
-                <i class="fa-regular fa-bell-slash fs-1 text-muted mb-3 d-block" aria-hidden="true"></i>
-                <h2 class="h5 fw-bold mb-2">No notifications yet</h2>
+            <div class="text-center py-5 px-4">
+                <span class="cf-dash-notif-empty-icon mx-auto mb-3" aria-hidden="true">
+                    <i class="fa-regular fa-bell-slash"></i>
+                </span>
+                <h3 class="h5 fw-bold mb-2">No notifications yet</h3>
                 <p class="text-muted mb-0">When there is activity on your maintenance requests, updates will appear here.</p>
             </div>
         <?php else: ?>
-            <div class="list-group list-group-flush">
+            <div class="cf-notif-feed">
                 <?php foreach ($notifications as $notif): ?>
                     <?php
                     $notifId = (int) ($notif['id'] ?? 0);
@@ -92,16 +109,16 @@ require_once dirname(__DIR__) . '/src/includes/header.php';
                     $createdTs = strtotime((string) ($notif['created_at'] ?? ''));
                     $createdFormatted = $createdTs !== false ? date('M j, Y \a\t g:i A', $createdTs) : '—';
                     ?>
-                    <div class="list-group-item cf-notif-item p-3 p-md-4 <?= $isRead ? 'cf-notif-read opacity-75' : 'cf-notif-unread border-start border-4 border-primary' ?>">
+                    <article class="cf-notif-item p-3 p-md-4 <?= $isRead ? 'cf-notif-read' : 'cf-notif-unread' ?>">
                         <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-start gap-3">
-                            <div class="flex-grow-1">
+                            <div class="flex-grow-1 min-w-0 cf-notif-body">
                                 <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
                                     <?php if (!$isRead): ?>
                                         <span class="badge bg-primary rounded-pill">New</span>
                                     <?php endif; ?>
-                                    <h2 class="h6 fw-bold mb-0"><?= Security::e($title) ?></h2>
+                                    <h3 class="h6 fw-bold mb-0 text-break"><?= Security::e($title) ?></h3>
                                 </div>
-                                <p class="mb-2"><?= Security::e($message) ?></p>
+                                <p class="mb-2 text-break"><?= Security::e($message) ?></p>
                                 <div class="small text-muted d-flex align-items-center gap-3 flex-wrap">
                                     <span>
                                         <i class="fa-regular fa-clock me-1" aria-hidden="true"></i><?= Security::e($createdFormatted) ?>
@@ -116,8 +133,8 @@ require_once dirname(__DIR__) . '/src/includes/header.php';
 
                             <div class="d-flex align-items-center gap-2 flex-shrink-0 flex-wrap">
                                 <?php if ($requestId > 0): ?>
-                                    <a href="<?= Security::e($ticketBasePath . $requestId) ?>" class="btn btn-sm btn-outline-primary rounded-pill px-3">
-                                        <i class="fa-solid fa-arrow-up-right-from-square me-1" aria-hidden="true"></i>View Ticket
+                                    <a href="<?= Security::e($ticketBasePath . $requestId) ?>" class="cf-table-action-btn">
+                                        <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>View Ticket
                                     </a>
                                 <?php endif; ?>
                                 <?php if (!$isRead && $notifId > 0): ?>
@@ -133,11 +150,11 @@ require_once dirname(__DIR__) . '/src/includes/header.php';
                                 <?php endif; ?>
                             </div>
                         </div>
-                    </div>
+                    </article>
                 <?php endforeach; ?>
             </div>
         <?php endif; ?>
-    </div>
+    </section>
 
     <?php if ($pagination['total_pages'] > 1): ?>
         <nav aria-label="Notifications pagination" class="mt-4 d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2">

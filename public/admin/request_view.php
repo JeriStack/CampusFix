@@ -225,12 +225,13 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
                                     $attUrl = BASE_URL . '/actions/attachment.php?id=' . $attId;
                                     ?>
                                     <div class="col-sm-6">
-                                        <div class="border rounded-3 p-2 h-100 d-flex flex-column justify-content-between gap-2">
+                                        <div class="border rounded-3 p-2 h-100 d-flex flex-column justify-content-between gap-2" style="background-color: var(--campus-surface-subtle); border-color: var(--campus-border) !important;">
                                             <a href="<?= Security::e($attUrl) ?>" target="_blank" rel="noopener" class="d-block text-center">
                                                 <img
                                                     src="<?= Security::e($attUrl) ?>"
                                                     alt="<?= Security::e($attName) ?>"
                                                     class="img-fluid rounded-2 cf-image-preview"
+                                                    loading="lazy"
                                                 >
                                             </a>
                                             <div class="d-flex justify-content-between align-items-center gap-2 px-1 small text-muted">

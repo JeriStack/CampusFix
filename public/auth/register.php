@@ -36,9 +36,13 @@ if (!$allowPublicRegistration) {
         $authService = new AuthService($pdo);
         $activeUser = isset($_SESSION['user_id']) ? $authService->validateActiveSession() : null;
         if ($activeUser === null) {
+            if (isset($_SESSION['user_id'])) {
+                $authService->logout();
+            }
             $sendJson(401, [
                 'ok' => false,
                 'error' => 'Your session has expired. Please sign in again.',
+                'redirect' => BASE_URL . '/auth/login.php',
             ]);
         }
         if ((string) $activeUser['role'] !== 'admin') {
@@ -47,9 +51,10 @@ if (!$allowPublicRegistration) {
                 'error' => 'Administrator access is required to register users.',
             ]);
         }
+    } else {
+        require_once dirname(__DIR__, 2) . '/src/includes/auth.php';
+        requireSuperAdmin();
     }
-    require_once dirname(__DIR__, 2) . '/src/includes/auth.php';
-    requireSuperAdmin();
     $isAdminProvisioning = true;
 } elseif (isset($_SESSION['user_id'])) {
     $authService = new AuthService($pdo);
@@ -182,7 +187,6 @@ if (Security::isPost()) {
     }
 
     if ($error !== '') {
-        Security::flashOldInput($_POST);
         if ($isJsonRequest) {
             $sendJson($statusCode, [
                 'ok' => false,
@@ -190,6 +194,7 @@ if (Security::isPost()) {
                 'csrf_token' => Security::csrfToken(),
             ]);
         }
+        Security::flashOldInput($_POST);
         http_response_code($statusCode);
     }
 }

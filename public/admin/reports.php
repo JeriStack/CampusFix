@@ -18,6 +18,9 @@ if ($dateFrom !== '' && preg_match('/^\d{4}-\d{2}-\d{2}$/', $dateFrom) !== 1) {
 if ($dateTo !== '' && preg_match('/^\d{4}-\d{2}-\d{2}$/', $dateTo) !== 1) {
     $dateTo = '';
 }
+if ($dateFrom !== '' && $dateTo !== '' && $dateFrom > $dateTo) {
+    [$dateFrom, $dateTo] = [$dateTo, $dateFrom];
+}
 
 $today = new DateTimeImmutable('today');
 $todayStr = $today->format('Y-m-d');
@@ -118,9 +121,9 @@ $extractInitials = static function (string $name): string {
     $initials = '';
     foreach ($parts as $part) {
         if ($part !== '') {
-            $initials .= strtoupper(substr($part, 0, 1));
+            $initials .= mb_strtoupper(mb_substr($part, 0, 1));
         }
-        if (strlen($initials) >= 2) {
+        if (mb_strlen($initials) >= 2) {
             break;
         }
     }
@@ -247,7 +250,7 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
         <!-- Monthly Trend (Last 6 Months) -->
         <div class="col-lg-7">
             <section class="cf-glass-panel h-100">
-                <div class="cf-glass-panel-header">
+                <div class="cf-glass-panel-header flex-wrap">
                     <div class="cf-glass-panel-title">
                         <span class="cf-panel-icon" aria-hidden="true">
                             <i class="fa-solid fa-chart-line"></i>
@@ -329,7 +332,7 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
                         <h2 class="cf-glass-panel-heading">Top Locations</h2>
                     </div>
                     <?php if ($topLocations !== []): ?>
-                        <span class="cf-cat-count-pill"><?= count($topLocations) ?> <?= count($topLocations) === 1 ? 'hotspot' : 'hotspots' ?></span>
+                        <span class="cf-panel-count-pill"><?= count($topLocations) ?> <?= count($topLocations) === 1 ? 'hotspot' : 'hotspots' ?></span>
                     <?php endif; ?>
                 </div>
 
@@ -384,7 +387,7 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
                         </span>
                         <h2 class="cf-glass-panel-heading">Requests by Category</h2>
                     </div>
-                    <span class="cf-cat-count-pill">
+                    <span class="cf-panel-count-pill">
                         <?= count($activeCategories) ?> active / <?= count($byCategory) ?> total
                     </span>
                 </div>
@@ -423,7 +426,7 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
                                         <td class="text-center <?= $cat['completed'] > 0 ? 'cf-num-done' : 'cf-num-zero' ?>"><?= $cat['completed'] ?></td>
                                         <td>
                                             <div class="d-flex align-items-center gap-2">
-                                                <div class="cf-report-bar flex-grow-1" role="progressbar" aria-valuenow="<?= $pctBar ?>" aria-valuemin="0" aria-valuemax="100">
+                                                <div class="cf-report-bar flex-grow-1" role="progressbar" aria-label="<?= Security::e($cat['category_name']) ?> share: <?= number_format($pct, 1) ?>%" aria-valuenow="<?= $pctBar ?>" aria-valuemin="0" aria-valuemax="100">
                                                     <div class="cf-report-bar-fill" style="width: <?= $pctBar ?>%;"></div>
                                                 </div>
                                                 <span class="cf-report-pct"><?= number_format($pct, 1) ?>%</span>
@@ -465,7 +468,7 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
                         </span>
                         <h2 class="cf-glass-panel-heading">Worker Activity</h2>
                     </div>
-                    <span class="cf-cat-count-pill"><?= count($workerStats) ?> staff</span>
+                    <span class="cf-panel-count-pill"><?= count($workerStats) ?> staff</span>
                 </div>
 
                 <div class="table-responsive">

@@ -26,6 +26,7 @@
     const dirtyFields = new WeakMap();
 
     let isSubmitting = false;
+    let lastTrigger = null;
 
     function showError(message) {
         if (!errorBox || !errorText) {
@@ -112,6 +113,15 @@
             return true;
         }
 
+        if (field === nameInput && field instanceof HTMLInputElement) {
+            const trimmedLen = field.value.trim().length;
+            if (field.value.length > 0 && trimmedLen < 2) {
+                field.setCustomValidity('Enter a full name (at least 2 characters).');
+            } else {
+                field.setCustomValidity('');
+            }
+        }
+
         const isValid = field.validity.valid;
         let showInvalid = false;
 
@@ -146,10 +156,14 @@
         });
     }
 
-    function openModal(preserveMessages) {
+    function openModal(trigger, preserveMessages) {
         const loginDialog = document.getElementById('loginModal');
         if (loginDialog instanceof HTMLDialogElement && loginDialog.open) {
             loginDialog.close();
+        }
+
+        if (trigger instanceof HTMLElement) {
+            lastTrigger = trigger;
         }
 
         if (!preserveMessages) {
@@ -189,7 +203,7 @@
                 return;
             }
             event.preventDefault();
-            openModal(false);
+            openModal(openTrigger, false);
             return;
         }
 
@@ -218,7 +232,7 @@
         });
     }
 
-    // Clear sensitive inputs and returnValue on close (browser returns focus to invoker automatically)
+    // Clear sensitive inputs, returnValue, and restore focus on close
     dialog.addEventListener('close', function () {
         dialog.returnValue = '';
         setLoading(false);
@@ -226,6 +240,10 @@
         if (passwordInput instanceof HTMLInputElement) {
             passwordInput.value = '';
         }
+        if (lastTrigger instanceof HTMLElement && document.contains(lastTrigger)) {
+            lastTrigger.focus();
+        }
+        lastTrigger = null;
     });
 
     // Accessible Show/Hide password toggle
@@ -355,6 +373,6 @@
     // Auto-open modal when ?register=1 is present or page marks data-auto-open="true" (e.g. /auth/register.php)
     const params = new URLSearchParams(window.location.search);
     if (params.get('register') === '1' || dialog.dataset.autoOpen === 'true') {
-        openModal(true);
+        openModal(null, true);
     }
 })();

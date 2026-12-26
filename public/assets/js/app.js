@@ -199,7 +199,7 @@
                 return;
             }
 
-            if (form.id === 'loginModalForm' || form.hasAttribute('data-no-double-submit')) {
+            if (form.id === 'loginModalForm' || form.id === 'registerModalForm' || form.hasAttribute('data-no-double-submit')) {
                 return;
             }
 
@@ -368,9 +368,16 @@
                 if (labelEl && !button.dataset.cfCopyOriginalLabel) {
                     button.dataset.cfCopyOriginalLabel = labelEl.textContent || 'Copy';
                 }
+                if (typeof button.dataset.cfCopyOriginalTitle !== 'string') {
+                    button.dataset.cfCopyOriginalTitle = button.getAttribute('title') || '';
+                }
 
                 button.classList.add('cf-copy-copied');
+                button.setAttribute('title', 'Copied!');
                 if (labelEl) {
+                    if (!labelEl.hasAttribute('aria-live')) {
+                        labelEl.setAttribute('aria-live', 'polite');
+                    }
                     labelEl.textContent = 'Copied!';
                 }
                 if (iconEl) {
@@ -385,6 +392,11 @@
 
                 var timerId = window.setTimeout(function () {
                     button.classList.remove('cf-copy-copied');
+                    if (button.dataset.cfCopyOriginalTitle) {
+                        button.setAttribute('title', button.dataset.cfCopyOriginalTitle);
+                    } else {
+                        button.removeAttribute('title');
+                    }
                     if (labelEl) {
                         labelEl.textContent = button.dataset.cfCopyOriginalLabel || 'Copy';
                     }

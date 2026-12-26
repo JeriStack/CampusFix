@@ -467,7 +467,33 @@ final class CoreServicesTest extends TestCase
         $this->assertSame("'+SUM(A1:A2)", ReportService::sanitizeCsvCell('+SUM(A1:A2)'));
         $this->assertSame("'-2+3", ReportService::sanitizeCsvCell('-2+3'));
         $this->assertSame("'@SUM(1,2)", ReportService::sanitizeCsvCell('@SUM(1,2)'));
+        $this->assertSame("'\t=1+1", ReportService::sanitizeCsvCell("\t=1+1"));
+        $this->assertSame("'\r=1+1", ReportService::sanitizeCsvCell("\r=1+1"));
+        $this->assertSame("'\n=1+1", ReportService::sanitizeCsvCell("\n=1+1"));
         $this->assertSame("'  =HYPERLINK()", ReportService::sanitizeCsvCell('  =HYPERLINK()'));
+    }
+
+    public function testAttachmentServiceResolveSafePathRejectsTraversalPayloads(): void
+    {
+        $pdoStub = $this->createStub(\PDO::class);
+        $service = new AttachmentService($pdoStub, dirname(__DIR__, 2) . '/storage/uploads/requests');
+
+        foreach ([
+            '',
+            '.',
+            '..',
+            '../.env',
+            '..\\..\\config\\database.php',
+            'subdir/photo.png',
+            'subdir\\photo.png',
+            "photo.png\0.jpg",
+            'nonexistent-file-that-does-not-exist.png',
+        ] as $unsafeName) {
+            $this->assertNull(
+                $service->resolveSafePath($unsafeName),
+                "Expected resolveSafePath() to reject: {$unsafeName}"
+            );
+        }
     }
 
     // -------------------------------------------------------------------------

@@ -219,24 +219,28 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
         ?>
         <nav aria-label="Maintenance history pagination" class="mt-4">
             <ul class="pagination justify-content-center flex-wrap mb-0">
-                <li class="page-item <?= $currentPage <= 1 ? 'disabled' : '' ?>">
+                <?php $prevDisabled = $currentPage <= 1; ?>
+                <li class="page-item <?= $prevDisabled ? 'disabled' : '' ?>">
                     <a class="page-link"
-                       href="history.php?<?= Security::e(Pagination::queryString([], $currentPage - 1)) ?>"
-                       aria-label="Previous page">
+                       href="history.php?<?= Security::e(Pagination::queryString([], max(1, $currentPage - 1))) ?>"
+                       aria-label="Previous page"
+                       <?= $prevDisabled ? 'tabindex="-1" aria-disabled="true"' : '' ?>>
                         &laquo; Prev
                     </a>
                 </li>
                 <?php for ($p = $startPage; $p <= $endPage; $p++): ?>
-                    <li class="page-item <?= $p === $currentPage ? 'active' : '' ?>" <?= $p === $currentPage ? 'aria-current="page"' : '' ?>>
-                        <a class="page-link" href="history.php?<?= Security::e(Pagination::queryString([], $p)) ?>">
+                    <li class="page-item <?= $p === $currentPage ? 'active' : '' ?>">
+                        <a class="page-link" href="history.php?<?= Security::e(Pagination::queryString([], $p)) ?>" <?= $p === $currentPage ? 'aria-current="page"' : '' ?>>
                             <?= $p ?>
                         </a>
                     </li>
                 <?php endfor; ?>
-                <li class="page-item <?= $currentPage >= $totalPages ? 'disabled' : '' ?>">
+                <?php $nextDisabled = $currentPage >= $totalPages; ?>
+                <li class="page-item <?= $nextDisabled ? 'disabled' : '' ?>">
                     <a class="page-link"
-                       href="history.php?<?= Security::e(Pagination::queryString([], $currentPage + 1)) ?>"
-                       aria-label="Next page">
+                       href="history.php?<?= Security::e(Pagination::queryString([], min($totalPages, $currentPage + 1))) ?>"
+                       aria-label="Next page"
+                       <?= $nextDisabled ? 'tabindex="-1" aria-disabled="true"' : '' ?>>
                         Next &raquo;
                     </a>
                 </li>

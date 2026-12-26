@@ -52,31 +52,6 @@ if ($rawAssigned === '' || $rawAssigned === '0') {
 
 try {
     $requestService = new RequestService($pdo);
-
-    if ($role === 'maintenance') {
-        if ($assigneeId !== null && $assigneeId !== $userId) {
-            $_SESSION['flash_error'] = 'Maintenance staff may only claim requests for themselves or release their own assignments.';
-            Security::safeRedirect($viewUrl);
-        }
-
-        if ($assigneeId === null) {
-            $existing = $requestService->findById($id);
-            if ($existing === null) {
-                $_SESSION['flash_error'] = 'Maintenance request not found.';
-                Security::safeRedirect($viewUrl);
-            }
-
-            $currentAssignee = isset($existing['assigned_to'])
-                ? (int) $existing['assigned_to']
-                : null;
-
-            if ($currentAssignee !== null && $currentAssignee !== $userId) {
-                $_SESSION['flash_error'] = 'You can only unassign requests currently assigned to you.';
-                Security::safeRedirect($viewUrl);
-            }
-        }
-    }
-
     $res = $requestService->assignTo($id, $userId, $role, $assigneeId);
 
     if ($res['ok']) {

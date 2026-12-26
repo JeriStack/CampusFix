@@ -6,7 +6,7 @@ namespace CampusFix\Helpers;
 
 final class Logger
 {
-    private const REDACT_PATTERN = '/password|token|secret|csrf/i';
+    private const REDACT_PATTERN = '/password|passwd|token|secret|csrf|authorization|cookie|api_?key/i';
 
     /**
      * @param array<string, mixed> $context

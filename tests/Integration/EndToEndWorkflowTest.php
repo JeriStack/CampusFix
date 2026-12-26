@@ -1333,6 +1333,313 @@ final class EndToEndWorkflowTest extends TestCase
         }
     }
 
+    public function testRegisterJsonApiValidationRbacAndJsonActionAuthGuards(): void
+    {
+        $pdo = $this->connectDatabase();
+
+        $suffix = bin2hex(random_bytes(4));
+        $studentEmail = "regapi-student-{$suffix}@campusfix.test";
+        $studentPassword = "Student#{$suffix}!";
+        $adminEmail = "regapi-admin-{$suffix}@campusfix.test";
+        $adminPassword = "Admin#{$suffix}!";
+        $provisionedEmail = "regapi-newuser-{$suffix}@campusfix.test";
+        $provisionedPassword = "NewUser#{$suffix}!";
+
+        $studentId = $this->createEphemeralUser($pdo, "QA RegAPI Student {$suffix}", $studentEmail, $studentPassword, 'student');
+        $adminId = $this->createEphemeralUser($pdo, "QA RegAPI Admin {$suffix}", $adminEmail, $adminPassword, 'admin');
+        $provisionedUserId = null;
+
+        $jsonHeaders = [
+            'Accept: application/json',
+            'X-Requested-With: XMLHttpRequest',
+        ];
+
+        try {
+            // 1. Unauthenticated JSON requests to protected actions return 401 JSON (not 302 HTML)
+            $guestCookies = [];
+            foreach (['/actions/submit_request.php', '/actions/update_request.php'] as $actionPath) {
+                $unauthRes = $this->httpPostForm($actionPath, $guestCookies, [], $jsonHeaders);
+                $this->assertSame(401, $unauthRes['status'], "Unauthenticated JSON POST to {$actionPath} must return 401.");
+                $unauthDecoded = json_decode($unauthRes['body'], true);
+                $this->assertIsArray($unauthDecoded);
+                $this->assertFalse((bool) ($unauthDecoded['ok'] ?? true));
+                $this->assertStringContainsString('/auth/login.php', (string) ($unauthDecoded['redirect'] ?? ''));
+            }
+
+            if (!(bool) constant('ALLOW_PUBLIC_REGISTRATION')) {
+                $guestReg = $this->httpPostForm('/auth/register.php', $guestCookies, [], $jsonHeaders);
+                $this->assertSame(401, $guestReg['status'], 'Unauthenticated JSON POST to /auth/register.php must return 401 when public registration is disabled.');
+            }
+
+            // 2. Student cannot register users via JSON API (403)
+            $studentCookies = [];
+            $this->loginJson($studentCookies, $studentEmail, $studentPassword, '/user/dashboard.php');
+            $studentReg = $this->httpPostForm('/auth/register.php', $studentCookies, [
+                'full_name' => 'Unauthorized Provision',
+                'email'     => $provisionedEmail,
+                'password'  => $provisionedPassword,
+                'role'      => 'student',
+            ], $jsonHeaders);
+            $this->assertSame(403, $studentReg['status'], 'Student JSON POST to /auth/register.php must return 403.');
+            $studentRegDecoded = json_decode($studentReg['body'], true);
+            $this->assertIsArray($studentRegDecoded);
+            $this->assertFalse((bool) ($studentRegDecoded['ok'] ?? true));
+
+            // 3. Admin JSON POST to reporter-only actions returns 403 JSON (not 302 HTML)
+            $adminCookies = [];
+            $this->loginForm($adminCookies, $adminEmail, $adminPassword, '/admin/dashboard.php');
+
+            foreach (['/actions/submit_request.php', '/actions/update_request.php'] as $actionPath) {
+                $nonReporterRes = $this->httpPostForm($actionPath, $adminCookies, [], $jsonHeaders);
+                $this->assertSame(403, $nonReporterRes['status'], "Admin JSON POST to {$actionPath} must return 403.");
+                $nonReporterDecoded = json_decode($nonReporterRes['body'], true);
+                $this->assertIsArray($nonReporterDecoded);
+                $this->assertFalse((bool) ($nonReporterDecoded['ok'] ?? true));
+            }
+
+            // 4. Admin /auth/register.php JSON validation & provisioning workflow
+            $usersPage = $this->httpRequest('GET', '/admin/users.php', $adminCookies);
+            $this->assertSame(200, $usersPage['status']);
+            $this->assertNoPhpErrors($usersPage['body'], '/admin/users.php');
+            $adminCsrf = $this->extractCsrfToken($usersPage['body']);
+
+            // 4a. Bad CSRF -> 403 JSON
+            $badCsrfRes = $this->httpPostForm('/auth/register.php', $adminCookies, [
+                'csrf_token' => 'invalid-csrf-token',
+                'full_name'  => "QA Provisioned {$suffix}",
+                'email'      => $provisionedEmail,
+                'password'   => $provisionedPassword,
+                'role'       => 'teacher',
+            ], $jsonHeaders);
+            $this->assertSame(403, $badCsrfRes['status']);
+            $badCsrfDecoded = json_decode($badCsrfRes['body'], true);
+            $this->assertIsArray($badCsrfDecoded);
+            $this->assertFalse((bool) ($badCsrfDecoded['ok'] ?? true));
+
+            // 4b. Invalid payload cases -> 400 JSON
+            $invalidCases = [
+                'short_name' => [
+                    'full_name' => 'A',
+                    'email'     => $provisionedEmail,
+                    'password'  => $provisionedPassword,
+                    'role'      => 'teacher',
+                ],
+                'bad_email' => [
+                    'full_name' => "QA Provisioned {$suffix}",
+                    'email'     => 'not-an-email',
+                    'password'  => $provisionedPassword,
+                    'role'      => 'teacher',
+                ],
+                'short_password' => [
+                    'full_name' => "QA Provisioned {$suffix}",
+                    'email'     => $provisionedEmail,
+                    'password'  => 'short7!',
+                    'role'      => 'teacher',
+                ],
+                'invalid_role' => [
+                    'full_name' => "QA Provisioned {$suffix}",
+                    'email'     => $provisionedEmail,
+                    'password'  => $provisionedPassword,
+                    'role'      => 'superroot',
+                ],
+            ];
+
+            foreach ($invalidCases as $caseName => $payload) {
+                $payload['csrf_token'] = $adminCsrf;
+                $res = $this->httpPostForm('/auth/register.php', $adminCookies, $payload, $jsonHeaders);
+                $this->assertSame(400, $res['status'], "Expected 400 JSON for invalid register case '{$caseName}'.");
+                $decoded = json_decode($res['body'], true);
+                $this->assertIsArray($decoded);
+                $this->assertFalse((bool) ($decoded['ok'] ?? true));
+                if (is_string($decoded['csrf_token'] ?? null)) {
+                    $adminCsrf = $decoded['csrf_token'];
+                }
+            }
+
+            // 4c. Valid admin registration -> 201 JSON + DB row + CSRF rotation
+            $createdRes = $this->httpPostForm('/auth/register.php', $adminCookies, [
+                'csrf_token' => $adminCsrf,
+                'full_name'  => "QA Provisioned {$suffix}",
+                'email'      => $provisionedEmail,
+                'password'   => $provisionedPassword,
+                'role'       => 'teacher',
+            ], $jsonHeaders);
+            $this->assertSame(201, $createdRes['status'], "Expected 201 JSON on valid registration: {$createdRes['body']}");
+            $createdDecoded = json_decode($createdRes['body'], true);
+            $this->assertIsArray($createdDecoded);
+            $this->assertTrue((bool) ($createdDecoded['ok'] ?? false));
+            $this->assertStringContainsString('/admin/users.php', (string) ($createdDecoded['redirect'] ?? ''));
+            $rotatedCsrf = (string) ($createdDecoded['csrf_token'] ?? '');
+            $this->assertNotSame('', $rotatedCsrf);
+            $this->assertNotSame($adminCsrf, $rotatedCsrf, 'Successful registration must rotate CSRF token.');
+
+            $userStmt = $pdo->prepare('SELECT id, full_name, role, status, password FROM users WHERE email = ? LIMIT 1');
+            $userStmt->execute([$provisionedEmail]);
+            $newRow = $userStmt->fetch(PDO::FETCH_ASSOC);
+            $this->assertIsArray($newRow, 'Provisioned user must exist in database.');
+            $provisionedUserId = (int) $newRow['id'];
+            $this->assertSame("QA Provisioned {$suffix}", $newRow['full_name']);
+            $this->assertSame('teacher', $newRow['role']);
+            $this->assertSame('active', $newRow['status']);
+            $this->assertTrue(password_verify($provisionedPassword, (string) $newRow['password']));
+
+            // 4d. Duplicate email -> 409 JSON
+            $dupRes = $this->httpPostForm('/auth/register.php', $adminCookies, [
+                'csrf_token' => $rotatedCsrf,
+                'full_name'  => "QA Duplicate {$suffix}",
+                'email'      => $provisionedEmail,
+                'password'   => $provisionedPassword,
+                'role'       => 'student',
+            ], $jsonHeaders);
+            $this->assertSame(409, $dupRes['status'], 'Duplicate email registration must return 409 JSON.');
+            $dupDecoded = json_decode($dupRes['body'], true);
+            $this->assertIsArray($dupDecoded);
+            $this->assertFalse((bool) ($dupDecoded['ok'] ?? true));
+        } finally {
+            $idsToClean = [$studentId, $adminId];
+            if ($provisionedUserId !== null) {
+                $idsToClean[] = $provisionedUserId;
+            }
+            $this->cleanupEphemeralUsers(
+                $pdo,
+                $idsToClean,
+                [$studentEmail, $adminEmail, $provisionedEmail]
+            );
+        }
+    }
+
+    public function testMaintenanceTicketHijackPreventionAndInvertedDateRanges(): void
+    {
+        $pdo = $this->connectDatabase();
+
+        $suffix = bin2hex(random_bytes(4));
+        $studentEmail = "hijack-stu-{$suffix}@campusfix.test";
+        $maintAEmail = "hijack-ma-{$suffix}@campusfix.test";
+        $maintBEmail = "hijack-mb-{$suffix}@campusfix.test";
+        $adminEmail = "hijack-adm-{$suffix}@campusfix.test";
+        $password = "Secure#{$suffix}!";
+
+        $studentId = $this->createEphemeralUser($pdo, "QA Hijack Student {$suffix}", $studentEmail, $password, 'student');
+        $maintAId = $this->createEphemeralUser($pdo, "QA Maint A {$suffix}", $maintAEmail, $password, 'maintenance');
+        $maintBId = $this->createEphemeralUser($pdo, "QA Maint B {$suffix}", $maintBEmail, $password, 'maintenance');
+        $adminId = $this->createEphemeralUser($pdo, "QA Hijack Admin {$suffix}", $adminEmail, $password, 'admin');
+
+        $createdRequestId = null;
+
+        try {
+            $categoryId = (int) $pdo->query("SELECT id FROM categories WHERE status = 'active' ORDER BY id ASC LIMIT 1")->fetchColumn();
+            $this->assertGreaterThan(0, $categoryId);
+
+            $requestService = new RequestService($pdo);
+            $reportService = new ReportService($pdo);
+
+            $uniqueTitle = "QA Hijack & InvertedDate Ticket {$suffix}";
+            $uniqueLocation = "QA North Wing {$suffix}";
+
+            $createRes = $requestService->create(
+                $studentId,
+                $categoryId,
+                $uniqueLocation,
+                $uniqueTitle,
+                'Verifying atomic assignment ownership and inverted date normalization.',
+                'High'
+            );
+            $this->assertTrue($createRes['ok'], $createRes['error'] ?? 'Failed creating ticket.');
+            $createdRequestId = (int) ($createRes['id'] ?? 0);
+            $requestNumber = (string) ($createRes['request_number'] ?? '');
+            $this->assertGreaterThan(0, $createdRequestId);
+
+            // 1. Maintenance A claims unassigned ticket
+            $claimA = $requestService->assignTo($createdRequestId, $maintAId, 'maintenance', $maintAId);
+            $this->assertTrue($claimA['ok'], $claimA['error'] ?? 'Worker A should claim unassigned ticket.');
+
+            // 2. Maintenance B cannot hijack (claim) or unassign Worker A's ticket via service layer
+            $hijackB = $requestService->assignTo($createdRequestId, $maintBId, 'maintenance', $maintBId);
+            $this->assertFalse($hijackB['ok'], 'Worker B must NOT hijack a ticket assigned to Worker A.');
+
+            $unassignB = $requestService->assignTo($createdRequestId, $maintBId, 'maintenance', null);
+            $this->assertFalse($unassignB['ok'], 'Worker B must NOT unassign a ticket assigned to Worker A.');
+
+            // 3. Maintenance B also cannot hijack via HTTP POST /actions/assign_request.php
+            $maintBCookies = [];
+            $this->loginForm($maintBCookies, $maintBEmail, $password, '/maintenance/dashboard.php');
+            $maintBView = $this->httpRequest('GET', '/maintenance/request_view.php?id=' . $createdRequestId, $maintBCookies);
+            $this->assertSame(200, $maintBView['status']);
+            $maintBCsrf = $this->extractCsrfToken($maintBView['body']);
+
+            $httpHijack = $this->httpPostForm('/actions/assign_request.php', $maintBCookies, [
+                'csrf_token'  => $maintBCsrf,
+                'id'          => (string) $createdRequestId,
+                'assigned_to' => 'self',
+            ]);
+            $this->assertSame(302, $httpHijack['status']);
+
+            $assignedStmt = $pdo->prepare('SELECT assigned_to FROM maintenance_requests WHERE id = ?');
+            $assignedStmt->execute([$createdRequestId]);
+            $this->assertSame($maintAId, (int) $assignedStmt->fetchColumn(), 'Ticket must remain assigned to Worker A.');
+
+            // 4. Maintenance A CAN release their own assignment
+            $releaseA = $requestService->assignTo($createdRequestId, $maintAId, 'maintenance', null);
+            $this->assertTrue($releaseA['ok'], $releaseA['error'] ?? 'Worker A should be able to release own ticket.');
+            $assignedStmt->execute([$createdRequestId]);
+            $this->assertNull($assignedStmt->fetchColumn());
+
+            // 5. Inverted date range (date_from > date_to) normalizes cleanly across services & HTTP
+            $dateStmt = $pdo->prepare('SELECT DATE(created_at) FROM maintenance_requests WHERE id = ?');
+            $dateStmt->execute([$createdRequestId]);
+            $todayDate = (string) $dateStmt->fetchColumn();
+            $yesterdayDate = (new \DateTimeImmutable($todayDate))->modify('-1 day')->format('Y-m-d');
+            $tomorrowDate = (new \DateTimeImmutable($todayDate))->modify('+1 day')->format('Y-m-d');
+
+            $invertedList = $requestService->list([
+                'search'    => $requestNumber,
+                'date_from' => $tomorrowDate,
+                'date_to'   => $yesterdayDate,
+            ], 1, 10);
+            $this->assertSame(1, $invertedList['pagination']['total_items'], 'Inverted date range in RequestService::list() must swap bounds and find today\'s ticket.');
+
+            $invertedSummary = $reportService->summary($tomorrowDate, $yesterdayDate);
+            $this->assertGreaterThanOrEqual(1, $invertedSummary['totals']['total'], 'Inverted date range in ReportService::summary() must swap bounds.');
+            $this->assertCount(6, $invertedSummary['monthly_trend']);
+
+            $invertedCsv = $reportService->buildCsvRows($tomorrowDate, $yesterdayDate);
+            $foundInCsv = false;
+            foreach ($invertedCsv as $row) {
+                if (($row[0] ?? '') === $requestNumber) {
+                    $foundInCsv = true;
+                    break;
+                }
+            }
+            $this->assertTrue($foundInCsv, 'Inverted date range in ReportService::buildCsvRows() must swap bounds.');
+
+            // 6. Live HTTP inverted date range on /admin/reports.php renders 200 without errors & normalized inputs
+            $adminCookies = [];
+            $this->loginForm($adminCookies, $adminEmail, $password, '/admin/dashboard.php');
+            $reportsRes = $this->httpRequest(
+                'GET',
+                '/admin/reports.php?date_from=' . rawurlencode($tomorrowDate) . '&date_to=' . rawurlencode($yesterdayDate),
+                $adminCookies
+            );
+            $this->assertSame(200, $reportsRes['status']);
+            $this->assertNoPhpErrors($reportsRes['body'], '/admin/reports.php');
+            $this->assertStringContainsString('value="' . $yesterdayDate . '"', $reportsRes['body']);
+            $this->assertStringContainsString('value="' . $tomorrowDate . '"', $reportsRes['body']);
+        } finally {
+            if ($createdRequestId !== null) {
+                $delReq = $pdo->prepare('DELETE FROM maintenance_requests WHERE id = ?');
+                $delReq->execute([$createdRequestId]);
+            }
+            $delNotifs = $pdo->prepare('DELETE FROM notifications WHERE title LIKE ? OR message LIKE ?');
+            $delNotifs->execute(["%{$suffix}%", "%{$suffix}%"]);
+
+            $this->cleanupEphemeralUsers(
+                $pdo,
+                [$studentId, $maintAId, $maintBId, $adminId],
+                [$studentEmail, $maintAEmail, $maintBEmail, $adminEmail]
+            );
+        }
+    }
+
     private function createEphemeralUser(
         PDO $pdo,
         string $fullName,

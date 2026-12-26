@@ -36,8 +36,17 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
                 </a>
             </div>
 
-            <div class="card shadow-sm border-0 overflow-hidden">
-                <div class="card-body p-4">
+            <section class="cf-glass-panel overflow-hidden">
+                <div class="cf-glass-panel-header">
+                    <div class="cf-glass-panel-title">
+                        <span class="cf-panel-icon" aria-hidden="true">
+                            <i class="fa-solid fa-wrench"></i>
+                        </span>
+                        <h2 class="cf-glass-panel-heading">Request Details</h2>
+                    </div>
+                    <span class="cf-panel-count-pill">Max <?= $dailyLimit ?>/day</span>
+                </div>
+                <div class="p-4">
                     <?php if ($categories === []): ?>
                         <div class="alert alert-warning mb-0" role="alert">
                             <i class="fa-solid fa-triangle-exclamation me-2" aria-hidden="true"></i>
@@ -175,7 +184,7 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
                         </form>
                     <?php endif; ?>
                 </div>
-            </div>
+            </section>
         </div>
     </div>
 </main>
