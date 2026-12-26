@@ -30,20 +30,6 @@ $styleVersion = is_file($stylePath) ? (string) filemtime($stylePath) : '1';
 </head>
 
 <body>
-    <div class="tools-background" aria-hidden="true">
-        <span>🔧</span>
-        <span>🔨</span>
-        <span>🪛</span>
-        <span>⚙️</span>
-        <span>🔩</span>
-        <span>🔧</span>
-        <span>🔨</span>
-        <span>🪚</span>
-        <span>🛠️</span>
-        <span>🔩</span>
-        <span>⚙️</span>
-        <span>🔧</span>
-    </div>
     <!-- Page Wrapper -->
     <div class="d-flex flex-column min-vh-100 position-relative z-1">
         <?php require_once __DIR__ . '/navbar.php'; ?>

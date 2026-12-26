@@ -40,6 +40,8 @@ final class BootstrapAndStructureTest extends TestCase
             'public/assets/images/logo-mark.png',
             'public/assets/images/logo-mark-dark.png',
             'public/assets/images/favicon.png',
+            'public/assets/images/bg-light.jpg',
+            'public/assets/images/bg-dark.jpg',
             'public/assets/uploads/.gitkeep',
             'public/assets/uploads/.htaccess',
             'src/includes/auth.php',

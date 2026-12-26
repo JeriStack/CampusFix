@@ -24,6 +24,8 @@ CampusFix can be run locally using **Docker Compose**, **PHP's built-in server +
 
 3. Open [http://localhost:8080](http://localhost:8080) (or the `APP_PORT` set in `.env`).
 
+   > **Live local edits:** `docker-compose.override.yml` automatically bind-mounts `config/`, `src/`, and `public/` into the container, so PHP, CSS, and image edits show up immediately on browser refresh—you only need `--build` when changing `Dockerfile` or `docker/` configs. For production (image-only without host bind mounts), run `docker compose -f docker-compose.yml up -d`.
+
 4. Stop services:
 
    ```sh

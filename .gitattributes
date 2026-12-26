@@ -15,6 +15,7 @@
 .env.example export-ignore
 Dockerfile export-ignore
 docker-compose.yml export-ignore
+docker-compose.override.yml export-ignore
 docker export-ignore
 docs export-ignore
 tests export-ignore
