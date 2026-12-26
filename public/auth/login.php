@@ -1,89 +1,132 @@
 <?php
+
+declare(strict_types=1);
+
 require_once dirname(__DIR__, 2) . '/config/database.php';
 
-// Redirect if already logged in (must run before any HTML output)
-if (isset($_SESSION['user_id'])) {
-    if ($_SESSION['user_role'] === 'admin' || $_SESSION['user_role'] === 'maintenance') {
-        header('Location: ../admin/dashboard.php');
-    } else {
-        header('Location: ../user/dashboard.php');
-    }
+use CampusFix\Helpers\Security;
+use CampusFix\Services\AuthService;
+
+$acceptHeader = isset($_SERVER['HTTP_ACCEPT']) && is_string($_SERVER['HTTP_ACCEPT'])
+    ? $_SERVER['HTTP_ACCEPT']
+    : '';
+$requestedWith = isset($_SERVER['HTTP_X_REQUESTED_WITH']) && is_string($_SERVER['HTTP_X_REQUESTED_WITH'])
+    ? $_SERVER['HTTP_X_REQUESTED_WITH']
+    : '';
+$isJsonRequest = str_contains(strtolower($acceptHeader), 'application/json')
+    || strtolower($requestedWith) === 'xmlhttprequest';
+
+/**
+ * @param array<string, mixed> $payload
+ */
+$sendJson = static function (int $statusCode, array $payload): never {
+    http_response_code($statusCode);
+    header('Content-Type: application/json; charset=UTF-8');
+    header('Cache-Control: no-store');
+    echo json_encode($payload, JSON_UNESCAPED_SLASHES);
     exit();
+};
+
+$authService = new AuthService($pdo);
+
+// Redirect if already logged in with a valid active session (must run before any HTML output)
+if (isset($_SESSION['user_id'])) {
+    $activeUser = $authService->validateActiveSession();
+
+    if ($activeUser !== null) {
+        $alreadyLoggedInRedirect = Security::roleDashboardPath((string) $activeUser['role']);
+
+        if (Security::isPost() && $isJsonRequest) {
+            $sendJson(200, [
+                'ok' => true,
+                'redirect' => $alreadyLoggedInRedirect,
+            ]);
+        }
+
+        Security::safeRedirect($alreadyLoggedInRedirect);
+    }
+
+    // Stale or deactivated session: clean up and start a fresh guest session for login
+    $authService->logout();
+    if (session_status() === PHP_SESSION_NONE && PHP_SAPI !== 'cli' && !headers_sent()) {
+        session_start();
+    }
+    Security::rotateCsrfToken();
 }
 
 $error = '';
+$emailValue = '';
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $email = trim($_POST['email'] ?? '');
-    $password = $_POST['password'] ?? '';
-    $csrf = $_POST['csrf_token'] ?? '';
+if (Security::isPost()) {
+    $email = isset($_POST['email']) && is_string($_POST['email']) ? trim($_POST['email']) : '';
+    $password = is_string($_POST['password'] ?? null) ? $_POST['password'] : '';
+    $csrf = is_string($_POST['csrf_token'] ?? null) ? $_POST['csrf_token'] : '';
+    $emailValue = $email;
 
-    if (!hash_equals($_SESSION['csrf_token'] ?? '', $csrf)) {
+    $sessionCsrf = Security::csrfToken();
+    $statusCode = 200;
+
+    if (!hash_equals($sessionCsrf, $csrf)) {
         $error = 'Invalid CSRF token.';
-    } elseif (empty($email) || empty($password)) {
+        $statusCode = 403;
+    } elseif ($email === '' || $password === '') {
         $error = 'Please enter both email and password.';
+        $statusCode = 400;
     } else {
-        $stmt = $pdo->prepare('SELECT * FROM users WHERE email = ?');
-        $stmt->execute([$email]);
-        $user = $stmt->fetch();
+        $result = $authService->attemptLogin($email, $password, Security::clientIp());
 
-        // Verify user exists and password is correct
-        if ($user && password_verify($password, $user['password'])) {
-            // Prevent session fixation and rotate CSRF token
-            session_regenerate_id(true);
-            $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+        if ($result['ok'] && isset($result['user'])) {
+            $redirectUrl = Security::roleDashboardPath((string) $result['user']['role']);
 
-            // Store authenticated session variables
-            $_SESSION['user_id'] = $user['id'];
-            $_SESSION['full_name'] = $user['full_name'];
-            $_SESSION['user_role'] = $user['role'];
-
-            // Redirect based on role
-            if ($user['role'] === 'admin' || $user['role'] === 'maintenance') {
-                header('Location: ../admin/dashboard.php');
-            } else {
-                header('Location: ../user/dashboard.php');
+            if ($isJsonRequest) {
+                $sendJson(200, [
+                    'ok' => true,
+                    'redirect' => $redirectUrl,
+                ]);
             }
-            exit();
-        } else {
-            $error = 'Invalid email or password.';
+
+            Security::safeRedirect($redirectUrl);
         }
+
+        $error = $result['error'] ?? 'Invalid email or password.';
+        $statusCode = $result['status'];
     }
+
+    if ($isJsonRequest) {
+        $sendJson($statusCode, [
+            'ok' => false,
+            'error' => $error,
+            'csrf_token' => Security::csrfToken(),
+        ]);
+    }
+
+    http_response_code($statusCode);
 }
+
+$pageTitle = 'Sign In';
+$loginModalAutoOpen = true;
+$loginModalError = $error;
+$loginModalEmail = $emailValue;
 
 require_once dirname(__DIR__, 2) . '/src/includes/header.php';
 ?>
 
-<div class="container mt-5">
-    <div class="row justify-content-center">
-        <div class="col-md-5">
-            <div class="text-center mb-4">
-                <img src="../assets/images/logo.png" alt="CampusFix Logo" style="max-height: 120px;" class="rounded shadow-sm">
-            </div>
-            <div class="card shadow-sm border-0">
-                <div class="card-header bg-primary text-white">
-                    <h4 class="mb-0"><i class="fa-solid fa-right-to-bracket me-2"></i>Login</h4>
-                </div>
-                <div class="card-body p-4">
-                    <?php if ($error): ?>
-                        <div class="alert alert-danger"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></div>
-                    <?php endif; ?>
-                    <form method="POST" action="">
-                        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
-                        <div class="mb-3">
-                            <label for="email" class="form-label">Email address</label>
-                            <input type="email" class="form-control" id="email" name="email" required>
-                        </div>
-                        <div class="mb-4">
-                            <label for="password" class="form-label">Password</label>
-                            <input type="password" class="form-control" id="password" name="password" required>
-                        </div>
-                        <button type="submit" class="btn btn-success w-100 py-2">Login</button>
-                    </form>
-                </div>
+<main class="container landing-viewport text-center">
+    <div class="row justify-content-center w-100 mx-0">
+        <div class="col-12 col-sm-10 col-md-8 col-lg-7 landing-content landing-hero-card">
+            <span class="brand-logo-switch">
+                <img src="<?= BASE_URL ?>/assets/images/logo.png" alt="CampusFix Maintenance Request System" width="240" height="215" fetchpriority="high" class="theme-logo-light brand-logo-hero landing-logo">
+                <img src="<?= BASE_URL ?>/assets/images/logo-dark.png" alt="CampusFix Maintenance Request System" width="240" height="215" fetchpriority="high" class="theme-logo-dark brand-logo-hero landing-logo">
+            </span>
+            <p class="lead landing-tagline text-muted">Welcome to the CampusFix Maintenance Request System. Please login to submit and track maintenance issues across the campus.</p>
+
+            <div class="d-grid gap-3 d-sm-flex justify-content-sm-center">
+                <a href="<?= BASE_URL ?>/auth/login.php" class="btn btn-primary btn-lg px-5 shadow-sm rounded-pill landing-login-btn" data-open-login-modal aria-haspopup="dialog" aria-controls="loginModal">
+                    <i class="fa-solid fa-right-to-bracket me-2" aria-hidden="true"></i>Login
+                </a>
             </div>
         </div>
     </div>
-</div>
+</main>
 
 <?php require_once dirname(__DIR__, 2) . '/src/includes/footer.php'; ?>

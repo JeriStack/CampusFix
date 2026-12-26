@@ -12,16 +12,16 @@ CampusFix follows a structured multi-branch workflow:
 
 | Branch | Purpose | PR Target For |
 | --- | --- | --- |
-| `main` | Production-ready releases (`v1.x`, future `v2.0.0`) | Releases merged from `develop` or hotfixes |
-| `develop` | Staging / integration branch | Day-to-day bug fixes and v1.x enhancements |
-| `release/v2.0` | Active Version 2 overhaul (features, architecture, UI/UX) | v2 feature, architecture, and UI/UX PRs |
+| `main` | Production-ready releases (`v2.x`) | Releases promoted from `develop` or urgent hotfixes |
+| `develop` | Staging / integration branch | Day-to-day features, bug fixes, security, and UI/UX PRs |
+| `release/*` | Major version branches (created when needed) | Large breaking overhauls prior to staging |
 
 ### Creating a Working Branch
 
-1. Branch off the appropriate base branch (`develop` for general updates, or `release/v2.0` for v2 work):
+1. Branch off `develop`:
    ```sh
-   git checkout release/v2.0
-   git pull origin release/v2.0
+   git checkout develop
+   git pull origin develop
    git checkout -b feat/short-description
    ```
 2. Use clear branch prefixes: `feat/`, `fix/`, `docs/`, `refactor/`, `test/`, `chore/`.

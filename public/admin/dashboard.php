@@ -1,75 +1,214 @@
 <?php
+
+declare(strict_types=1);
+
 require_once dirname(__DIR__, 2) . '/src/includes/auth.php';
-requireAdmin(); // Guard for admin/maintenance only
-require_once dirname(__DIR__, 2) . '/src/includes/header.php';
+requireSuperAdmin();
 
-// Aggregate counts
-$stmt = $pdo->query("SELECT 
-    COUNT(*) as total,
-    SUM(CASE WHEN status = 'Pending' THEN 1 ELSE 0 END) as pending,
-    SUM(CASE WHEN status = 'In Progress' THEN 1 ELSE 0 END) as in_progress,
-    SUM(CASE WHEN status = 'Completed' THEN 1 ELSE 0 END) as completed
-    FROM maintenance_requests");
-$stats = $stmt->fetch();
+use CampusFix\Helpers\Badges;
+use CampusFix\Helpers\Security;
+use CampusFix\Services\CategoryService;
+use CampusFix\Services\RequestService;
+use CampusFix\Services\UserService;
 
-$total = $stats['total'] ?? 0;
-$pending = $stats['pending'] ?? 0;
-$in_progress = $stats['in_progress'] ?? 0;
-$completed = $stats['completed'] ?? 0;
+$requestService = new RequestService($pdo);
+$categoryService = new CategoryService($pdo);
+$userService = new UserService($pdo);
 
-$is_super_admin = ($_SESSION['user_role'] === 'admin');
-$total_users = 0;
-if ($is_super_admin) {
-    $stmt_users = $pdo->query("SELECT COUNT(*) FROM users");
-    $total_users = $stmt_users->fetchColumn();
+$stats = $requestService->getStats();
+$categories = $categoryService->listAllWithCounts();
+$activeCategoryCount = 0;
+foreach ($categories as $cat) {
+    if ((string) ($cat['status'] ?? '') === 'active') {
+        $activeCategoryCount++;
+    }
 }
+
+$usersSummary = $userService->list([], 1, 1);
+$totalUsers = $usersSummary['pagination']['total_items'];
+
+$recentResult = $requestService->list(['sort' => 'newest'], 1, 6);
+$recentRequests = $recentResult['items'];
+
+$openCount = $stats['pending'] + $stats['in_progress'];
+
+$pageTitle = 'Admin Dashboard';
+require_once dirname(__DIR__, 2) . '/src/includes/header.php';
 ?>
-<div class="container mt-5">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h2><i class="fa-solid fa-gauge me-2"></i>Admin Dashboard</h2>
-    </div>
-    
-    <div class="row mb-4 g-4">
-        <div class="col-md-3">
-            <div class="card bg-primary text-white text-center h-100 p-4 shadow-sm rounded-4 border-0">
-                <h4 class="opacity-75">Total</h4>
-                <h1 class="display-3 fw-bold mb-0"><?= $total ?></h1>
-            </div>
+
+<main class="container py-4 py-lg-5">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+        <div>
+            <h1 class="h2 fw-bold mb-1">
+                <i class="fa-solid fa-gauge-high me-2 text-primary" aria-hidden="true"></i>Admin Dashboard
+            </h1>
+            <p class="text-muted mb-0">System-wide overview of campus maintenance operations, categories, and accounts.</p>
         </div>
-        <div class="col-md-3">
-            <div class="card bg-warning text-dark text-center h-100 p-4 shadow-sm rounded-4 border-0">
-                <h4 class="opacity-75">Pending</h4>
-                <h1 class="display-3 fw-bold mb-0"><?= $pending ?></h1>
-            </div>
-        </div>
-        <div class="col-md-3">
-            <div class="card bg-info text-dark text-center h-100 p-4 shadow-sm rounded-4 border-0">
-                <h4 class="opacity-75">In Progress</h4>
-                <h1 class="display-3 fw-bold mb-0"><?= $in_progress ?></h1>
-            </div>
-        </div>
-        <div class="col-md-3">
-            <div class="card bg-success text-white text-center h-100 p-4 shadow-sm rounded-4 border-0">
-                <h4 class="opacity-75">Completed</h4>
-                <h1 class="display-3 fw-bold mb-0"><?= $completed ?></h1>
-            </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="reports.php" class="btn btn-outline-primary rounded-pill px-4">
+                <i class="fa-solid fa-chart-column me-2" aria-hidden="true"></i>Reports
+            </a>
+            <a href="requests.php" class="btn btn-primary rounded-pill px-4 shadow-sm">
+                <i class="fa-solid fa-list-check me-2" aria-hidden="true"></i>Manage Requests
+            </a>
         </div>
     </div>
-    
-    <div class="text-center mt-5">
-        <a href="requests.php" class="btn btn-primary btn-lg px-5 shadow-sm rounded-pill mb-3">Manage All Requests <i class="fa-solid fa-arrow-right ms-2"></i></a>
-        <?php if ($is_super_admin): ?>
-            <br>
-            <div class="card shadow-sm border-0 rounded-4 mt-4 mx-auto" style="max-width: 500px;">
-                <div class="card-body p-4 d-flex justify-content-between align-items-center">
-                    <div>
-                        <h4 class="mb-1"><i class="fa-solid fa-users me-2 text-primary"></i>System Users</h4>
-                        <p class="text-muted mb-0"><?= $total_users ?> registered users</p>
-                    </div>
-                    <a href="users.php" class="btn btn-outline-primary rounded-pill px-4">Manage Users</a>
+
+    <!-- 4 KPI Status Cards -->
+    <div class="row g-3 g-lg-4 mb-4">
+        <div class="col-6 col-lg-3">
+            <a href="requests.php" class="cf-kpi-card cf-kpi-total h-100">
+                <div class="cf-kpi-value"><?= $stats['total'] ?></div>
+                <div class="cf-kpi-label">
+                    <span class="cf-kpi-dot" aria-hidden="true"></span>Total Requests
                 </div>
-            </div>
-        <?php endif; ?>
+            </a>
+        </div>
+        <div class="col-6 col-lg-3">
+            <a href="requests.php?status=Pending" class="cf-kpi-card cf-kpi-pending h-100">
+                <div class="cf-kpi-value"><?= $stats['pending'] ?></div>
+                <div class="cf-kpi-label">
+                    <span class="cf-kpi-dot" aria-hidden="true"></span>Pending
+                </div>
+            </a>
+        </div>
+        <div class="col-6 col-lg-3">
+            <a href="requests.php?status=In+Progress" class="cf-kpi-card cf-kpi-progress h-100">
+                <div class="cf-kpi-value"><?= $stats['in_progress'] ?></div>
+                <div class="cf-kpi-label">
+                    <span class="cf-kpi-dot" aria-hidden="true"></span>In Progress
+                </div>
+            </a>
+        </div>
+        <div class="col-6 col-lg-3">
+            <a href="requests.php?status=Completed" class="cf-kpi-card cf-kpi-completed h-100">
+                <div class="cf-kpi-value"><?= $stats['completed'] ?></div>
+                <div class="cf-kpi-label">
+                    <span class="cf-kpi-dot" aria-hidden="true"></span>Completed
+                </div>
+            </a>
+        </div>
     </div>
-</div>
+
+    <!-- Management Quick-Cards -->
+    <div class="row g-3 g-lg-4 mb-4">
+        <div class="col-sm-6 col-xl-3">
+            <a href="requests.php" class="cf-glass-panel cf-admin-module-card h-100">
+                <span class="cf-admin-module-icon cf-admin-module-icon-primary" aria-hidden="true">
+                    <i class="fa-solid fa-clipboard-list"></i>
+                </span>
+                <div class="cf-admin-module-body">
+                    <h2 class="cf-admin-module-title">All Requests</h2>
+                    <p class="cf-admin-module-meta"><?= $openCount ?> open of <?= $stats['total'] ?> total</p>
+                </div>
+                <i class="fa-solid fa-chevron-right cf-admin-module-chevron" aria-hidden="true"></i>
+            </a>
+        </div>
+
+        <div class="col-sm-6 col-xl-3">
+            <a href="categories.php" class="cf-glass-panel cf-admin-module-card h-100">
+                <span class="cf-admin-module-icon cf-admin-module-icon-info" aria-hidden="true">
+                    <i class="fa-solid fa-tags"></i>
+                </span>
+                <div class="cf-admin-module-body">
+                    <h2 class="cf-admin-module-title">Categories</h2>
+                    <p class="cf-admin-module-meta"><?= $activeCategoryCount ?> active</p>
+                </div>
+                <i class="fa-solid fa-chevron-right cf-admin-module-chevron" aria-hidden="true"></i>
+            </a>
+        </div>
+
+        <div class="col-sm-6 col-xl-3">
+            <a href="users.php" class="cf-glass-panel cf-admin-module-card h-100">
+                <span class="cf-admin-module-icon cf-admin-module-icon-success" aria-hidden="true">
+                    <i class="fa-solid fa-users"></i>
+                </span>
+                <div class="cf-admin-module-body">
+                    <h2 class="cf-admin-module-title">Users</h2>
+                    <p class="cf-admin-module-meta"><?= $totalUsers ?> account<?= $totalUsers === 1 ? '' : 's' ?></p>
+                </div>
+                <i class="fa-solid fa-chevron-right cf-admin-module-chevron" aria-hidden="true"></i>
+            </a>
+        </div>
+
+        <div class="col-sm-6 col-xl-3">
+            <a href="reports.php" class="cf-glass-panel cf-admin-module-card h-100">
+                <span class="cf-admin-module-icon cf-admin-module-icon-warning" aria-hidden="true">
+                    <i class="fa-solid fa-chart-pie"></i>
+                </span>
+                <div class="cf-admin-module-body">
+                    <h2 class="cf-admin-module-title">Analytics &amp; Reports</h2>
+                    <p class="cf-admin-module-meta">Trends &amp; CSV</p>
+                </div>
+                <i class="fa-solid fa-chevron-right cf-admin-module-chevron" aria-hidden="true"></i>
+            </a>
+        </div>
+    </div>
+
+    <!-- Recent Requests Table -->
+    <div class="cf-glass-panel overflow-hidden">
+        <div class="cf-glass-panel-header">
+            <div class="cf-glass-panel-title">
+                <span class="cf-panel-icon" aria-hidden="true">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                </span>
+                <h2 class="cf-glass-panel-heading">Recent Maintenance Requests</h2>
+            </div>
+            <a href="requests.php" class="cf-glass-panel-link">
+                View All <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+            </a>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 cf-table-centered">
+                <thead>
+                    <tr>
+                        <th scope="col">Request #</th>
+                        <th scope="col">Priority</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Submitted</th>
+                        <th scope="col">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php if ($recentRequests === []): ?>
+                        <tr>
+                            <td colspan="5" class="text-center py-5 text-muted">
+                                <i class="fa-solid fa-inbox fs-2 mb-2 d-block opacity-50" aria-hidden="true"></i>
+                                No maintenance requests submitted yet.
+                            </td>
+                        </tr>
+                    <?php else: ?>
+                        <?php foreach ($recentRequests as $req): ?>
+                            <?php
+                            $reqId = (int) ($req['id'] ?? 0);
+                            $reqNum = (string) ($req['request_number'] ?? ('#' . $reqId));
+                            $title = (string) ($req['problem_title'] ?? '');
+                            $priority = (string) ($req['priority'] ?? 'Medium');
+                            $status = (string) ($req['status'] ?? 'Pending');
+                            $createdTs = strtotime((string) ($req['created_at'] ?? ''));
+                            $createdFormatted = $createdTs !== false ? date('M j, Y', $createdTs) : '—';
+                            ?>
+                            <tr>
+                                <td class="text-nowrap">
+                                    <a href="request_view.php?id=<?= $reqId ?>" class="cf-ref-link" title="<?= Security::e($title) ?>">
+                                        <?= Security::e($reqNum) ?>
+                                    </a>
+                                </td>
+                                <td class="text-nowrap"><?= Badges::priorityBadge($priority) ?></td>
+                                <td class="text-nowrap"><?= Badges::statusBadge($status) ?></td>
+                                <td class="text-nowrap text-muted small"><?= Security::e($createdFormatted) ?></td>
+                                <td class="text-nowrap">
+                                    <a href="request_view.php?id=<?= $reqId ?>" class="cf-table-action-btn">
+                                        Manage
+                                    </a>
+                                </td>
+                            </tr>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
 <?php require_once dirname(__DIR__, 2) . '/src/includes/footer.php'; ?>

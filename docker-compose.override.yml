@@ -1,0 +1,17 @@
+# Local development overrides (automatically merged by `docker compose up`).
+# Bind-mounts application source files so PHP, CSS, and asset edits appear
+# immediately on browser refresh without rebuilding the Docker image.
+# For production (image-only, no host mounts), run:
+#   docker compose -f docker-compose.yml up -d
+services:
+  app:
+    volumes:
+      - ./config:/var/www/html/config:ro
+      - ./src:/var/www/html/src:ro
+      - ./public:/var/www/html/public
+      - uploads:/var/www/html/storage/uploads
+      - ./storage/logs:/var/www/html/storage/logs
+
+  db:
+    ports:
+      - "127.0.0.1:3307:3306"

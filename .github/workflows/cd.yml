@@ -45,6 +45,8 @@ jobs:
           ARCHIVE_LIST="$(unzip -Z1 campusfix-staging.zip)"
           echo "$ARCHIVE_LIST" | grep -qx "public/index.php"
           echo "$ARCHIVE_LIST" | grep -qx "config/database.php"
+          echo "$ARCHIVE_LIST" | grep -qx "src/Services/RequestService.php"
+          echo "$ARCHIVE_LIST" | grep -qx "database/init.sql"
           ! echo "$ARCHIVE_LIST" | grep -qE '^(\.github/|docs/|tests/|docker/|composer\.(json|lock)$|phpstan\.neon$|phpunit\.xml$)'
 
       - name: Upload staging artifacts
@@ -79,6 +81,8 @@ jobs:
           ARCHIVE_LIST="$(unzip -Z1 campusfix-release.zip)"
           echo "$ARCHIVE_LIST" | grep -qx "public/index.php"
           echo "$ARCHIVE_LIST" | grep -qx "config/database.php"
+          echo "$ARCHIVE_LIST" | grep -qx "src/Services/RequestService.php"
+          echo "$ARCHIVE_LIST" | grep -qx "database/init.sql"
           ! echo "$ARCHIVE_LIST" | grep -qE '^(\.github/|docs/|tests/|docker/|composer\.(json|lock)$|phpstan\.neon$|phpunit\.xml$)'
 
       - name: Upload production artifacts

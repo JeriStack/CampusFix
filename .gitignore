@@ -8,6 +8,12 @@ public/assets/uploads/*
 !public/assets/uploads/.gitkeep
 !public/assets/uploads/.htaccess
 
+# Private non-public storage (keep directory structure only)
+storage/uploads/requests/*
+!storage/uploads/requests/.gitkeep
+storage/logs/*
+!storage/logs/.gitkeep
+
 # Dependencies & build artifacts
 vendor/
 node_modules/
