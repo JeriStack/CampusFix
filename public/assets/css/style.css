@@ -2031,11 +2031,6 @@ img.cf-image-preview,
 }
 
 /* Profile Page & Shared Password Field Controls */
-.cf-profile-hero {
-    background: linear-gradient(135deg, rgba(0, 120, 215, 0.1), transparent 60%), var(--campus-surface-subtle);
-    border-bottom: 1px solid var(--campus-border);
-}
-
 .cf-profile-avatar {
     width: 68px;
     height: 68px;
@@ -2048,11 +2043,6 @@ img.cf-image-preview,
     font-weight: 750;
     letter-spacing: 0.04em;
     box-shadow: 0 12px 24px rgba(0, 120, 215, 0.25);
-}
-
-.cf-profile-meta {
-    background-color: var(--campus-surface-subtle);
-    border: 1px solid var(--campus-border);
 }
 
 .cf-password-field {
@@ -3307,7 +3297,7 @@ dialog.cf-submit-dialog[open]::backdrop {
 }
 
 /* ==========================================================================
-   Centered Request Tables
+   Centered Request Tables & Frosted Glass Table Polish
    ========================================================================== */
 .cf-table-centered thead th,
 .cf-table-centered tbody td {
@@ -3317,17 +3307,336 @@ dialog.cf-submit-dialog[open]::backdrop {
 }
 
 .cf-table-centered thead th {
-    font-size: 0.78rem;
+    font-size: 0.75rem;
     font-weight: 700;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--campus-muted);
     white-space: nowrap;
 }
 
 .cf-table-centered tbody td {
-    padding-block: 0.85rem;
+    padding: 0.95rem 1rem;
     color: var(--campus-ink);
+}
+
+.cf-glass-panel .cf-table-centered {
+    --bs-table-bg: transparent;
+    --bs-table-accent-bg: transparent;
+    --bs-table-color: var(--campus-ink);
+    --bs-table-hover-color: var(--campus-ink);
+    --bs-table-hover-bg: rgba(0, 120, 215, 0.045);
+    --bs-table-border-color: rgba(15, 41, 74, 0.065);
+    margin-bottom: 0;
+}
+
+.cf-glass-panel .cf-table-centered thead,
+.cf-glass-panel .cf-table-centered thead.table-light {
+    --bs-table-bg: transparent;
+    --bs-table-accent-bg: transparent;
+    --bs-table-color: var(--campus-muted);
+    --bs-table-border-color: rgba(15, 41, 74, 0.08);
+    border-color: transparent;
+    border-bottom: 0;
+}
+
+.cf-glass-panel .cf-table-centered thead th {
+    background-color: rgba(15, 41, 74, 0.03);
+    border-top: 0;
+    border-bottom: 1px solid rgba(15, 41, 74, 0.08);
+    padding: 0.85rem 1rem;
+}
+
+.cf-glass-panel .cf-table-centered tbody {
+    border-top: 0;
+}
+
+.cf-glass-panel .cf-table-centered tbody td {
+    padding: 0.95rem 1rem;
+    border-bottom: 1px solid rgba(15, 41, 74, 0.065);
+    transition: background-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.cf-glass-panel .cf-table-centered tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+/* Monospace Reference Link (.cf-ref-link) */
+.cf-ref-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.24rem 0.62rem;
+    border-radius: 999px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    font-size: 0.88rem;
+    font-weight: 650;
+    letter-spacing: 0.01em;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.25;
+    color: #0066b8;
+    text-decoration: none;
+    background-color: transparent;
+    border: 1px solid transparent;
+    transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.cf-ref-link:hover {
+    color: #004f91;
+    background-color: rgba(0, 120, 215, 0.09);
+    border-color: rgba(0, 120, 215, 0.2);
+}
+
+.cf-ref-link:focus-visible {
+    outline: 2px solid var(--campus-link);
+    outline-offset: 2px;
+}
+
+/* Soft-Tinted Semantic Badges inside Centered Request Tables */
+.cf-table-centered .badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    padding: 0.38rem 0.78rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: 0.01em;
+    border: 1px solid transparent;
+}
+
+.cf-table-centered .badge.bg-success {
+    background-color: rgba(16, 185, 129, 0.12) !important;
+    border-color: rgba(5, 150, 105, 0.28);
+    color: #047857 !important;
+}
+
+.cf-table-centered .badge.bg-info,
+.cf-table-centered .badge.bg-info.text-dark {
+    background-color: rgba(14, 165, 233, 0.12) !important;
+    border-color: rgba(2, 132, 199, 0.28);
+    color: #0369a1 !important;
+}
+
+.cf-table-centered .badge.bg-warning,
+.cf-table-centered .badge.bg-warning.text-dark {
+    background-color: rgba(245, 158, 11, 0.14) !important;
+    border-color: rgba(217, 119, 6, 0.32);
+    color: #b45309 !important;
+}
+
+.cf-table-centered .badge.bg-danger {
+    background-color: rgba(239, 68, 68, 0.12) !important;
+    border-color: rgba(220, 38, 38, 0.28);
+    color: #b91c1c !important;
+}
+
+.cf-table-centered .badge.bg-secondary {
+    background-color: rgba(100, 116, 139, 0.12) !important;
+    border-color: rgba(100, 116, 139, 0.28);
+    color: #475569 !important;
+}
+
+/* Table Action Pill Button (.cf-table-action-btn) */
+.cf-table-action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    padding: 0.36rem 0.92rem;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+    white-space: nowrap;
+    color: #0078d7;
+    background: rgba(0, 120, 215, 0.07);
+    border: 1px solid rgba(0, 120, 215, 0.24);
+    transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.cf-table-action-btn:hover {
+    color: #ffffff;
+    background: #0078d7;
+    border-color: #0078d7;
+    box-shadow: 0 4px 12px rgba(0, 120, 215, 0.22);
+}
+
+.cf-table-action-btn:focus-visible {
+    outline: 2px solid var(--campus-link);
+    outline-offset: 2px;
+}
+
+/* Dark Mode — Frosted Glass Request Tables */
+:root[data-theme="dark"] .cf-glass-panel .cf-table-centered {
+    --bs-table-bg: transparent;
+    --bs-table-accent-bg: transparent;
+    --bs-table-hover-bg: rgba(56, 189, 248, 0.07);
+    --bs-table-border-color: rgba(148, 163, 184, 0.1);
+}
+
+:root[data-theme="dark"] .cf-glass-panel .cf-table-centered thead,
+:root[data-theme="dark"] .cf-glass-panel .cf-table-centered thead.table-light {
+    --bs-table-border-color: rgba(148, 163, 184, 0.16);
+}
+
+:root[data-theme="dark"] .cf-glass-panel .cf-table-centered thead th {
+    background-color: rgba(255, 255, 255, 0.035);
+    border-bottom-color: rgba(148, 163, 184, 0.16);
+}
+
+:root[data-theme="dark"] .cf-glass-panel .cf-table-centered tbody td {
+    border-bottom-color: rgba(148, 163, 184, 0.1);
+}
+
+:root[data-theme="dark"] .cf-ref-link {
+    color: #38bdf8;
+}
+
+:root[data-theme="dark"] .cf-ref-link:hover {
+    color: #7dd3fc;
+    background-color: rgba(56, 189, 248, 0.13);
+    border-color: rgba(56, 189, 248, 0.26);
+}
+
+:root[data-theme="dark"] .cf-table-centered .badge.bg-success {
+    background-color: rgba(16, 185, 129, 0.16) !important;
+    border-color: rgba(52, 211, 153, 0.34);
+    color: #6ee7b7 !important;
+}
+
+:root[data-theme="dark"] .cf-table-centered .badge.bg-info,
+:root[data-theme="dark"] .cf-table-centered .badge.bg-info.text-dark {
+    background-color: rgba(56, 189, 248, 0.16) !important;
+    border-color: rgba(56, 189, 248, 0.34);
+    color: #7dd3fc !important;
+}
+
+:root[data-theme="dark"] .cf-table-centered .badge.bg-warning,
+:root[data-theme="dark"] .cf-table-centered .badge.bg-warning.text-dark {
+    background-color: rgba(245, 158, 11, 0.18) !important;
+    border-color: rgba(251, 191, 36, 0.34);
+    color: #fcd34d !important;
+}
+
+:root[data-theme="dark"] .cf-table-centered .badge.bg-danger {
+    background-color: rgba(239, 68, 68, 0.18) !important;
+    border-color: rgba(248, 113, 113, 0.36);
+    color: #fca5a5 !important;
+}
+
+:root[data-theme="dark"] .cf-table-centered .badge.bg-secondary {
+    background-color: rgba(148, 163, 184, 0.16) !important;
+    border-color: rgba(148, 163, 184, 0.3);
+    color: #cbd5e1 !important;
+}
+
+:root[data-theme="dark"] .cf-table-action-btn {
+    color: #7dd3fc;
+    background: rgba(56, 189, 248, 0.1);
+    border-color: rgba(56, 189, 248, 0.28);
+}
+
+:root[data-theme="dark"] .cf-table-action-btn:hover {
+    color: #ffffff;
+    background: #0284c7;
+    border-color: #38bdf8;
+    box-shadow: 0 4px 14px rgba(2, 132, 199, 0.34);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .cf-glass-panel .cf-table-centered {
+        --bs-table-bg: transparent;
+        --bs-table-accent-bg: transparent;
+        --bs-table-hover-bg: rgba(56, 189, 248, 0.07);
+        --bs-table-border-color: rgba(148, 163, 184, 0.1);
+    }
+
+    :root:not([data-theme="light"]) .cf-glass-panel .cf-table-centered thead,
+    :root:not([data-theme="light"]) .cf-glass-panel .cf-table-centered thead.table-light {
+        --bs-table-border-color: rgba(148, 163, 184, 0.16);
+    }
+
+    :root:not([data-theme="light"]) .cf-glass-panel .cf-table-centered thead th {
+        background-color: rgba(255, 255, 255, 0.035);
+        border-bottom-color: rgba(148, 163, 184, 0.16);
+    }
+
+    :root:not([data-theme="light"]) .cf-glass-panel .cf-table-centered tbody td {
+        border-bottom-color: rgba(148, 163, 184, 0.1);
+    }
+
+    :root:not([data-theme="light"]) .cf-ref-link {
+        color: #38bdf8;
+    }
+
+    :root:not([data-theme="light"]) .cf-ref-link:hover {
+        color: #7dd3fc;
+        background-color: rgba(56, 189, 248, 0.13);
+        border-color: rgba(56, 189, 248, 0.26);
+    }
+
+    :root:not([data-theme="light"]) .cf-table-centered .badge.bg-success {
+        background-color: rgba(16, 185, 129, 0.16) !important;
+        border-color: rgba(52, 211, 153, 0.34);
+        color: #6ee7b7 !important;
+    }
+
+    :root:not([data-theme="light"]) .cf-table-centered .badge.bg-info,
+    :root:not([data-theme="light"]) .cf-table-centered .badge.bg-info.text-dark {
+        background-color: rgba(56, 189, 248, 0.16) !important;
+        border-color: rgba(56, 189, 248, 0.34);
+        color: #7dd3fc !important;
+    }
+
+    :root:not([data-theme="light"]) .cf-table-centered .badge.bg-warning,
+    :root:not([data-theme="light"]) .cf-table-centered .badge.bg-warning.text-dark {
+        background-color: rgba(245, 158, 11, 0.18) !important;
+        border-color: rgba(251, 191, 36, 0.34);
+        color: #fcd34d !important;
+    }
+
+    :root:not([data-theme="light"]) .cf-table-centered .badge.bg-danger {
+        background-color: rgba(239, 68, 68, 0.18) !important;
+        border-color: rgba(248, 113, 113, 0.36);
+        color: #fca5a5 !important;
+    }
+
+    :root:not([data-theme="light"]) .cf-table-centered .badge.bg-secondary {
+        background-color: rgba(148, 163, 184, 0.16) !important;
+        border-color: rgba(148, 163, 184, 0.3);
+        color: #cbd5e1 !important;
+    }
+
+    :root:not([data-theme="light"]) .cf-table-action-btn {
+        color: #7dd3fc;
+        background: rgba(56, 189, 248, 0.1);
+        border-color: rgba(56, 189, 248, 0.28);
+    }
+
+    :root:not([data-theme="light"]) .cf-table-action-btn:hover {
+        color: #ffffff;
+        background: #0284c7;
+        border-color: #38bdf8;
+        box-shadow: 0 4px 14px rgba(2, 132, 199, 0.34);
+    }
+}
+
+@media (max-width: 575.98px) {
+    .cf-glass-panel .cf-table-centered thead th,
+    .cf-glass-panel .cf-table-centered tbody td {
+        padding-inline: 0.75rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cf-glass-panel .cf-table-centered tbody td,
+    .cf-ref-link,
+    .cf-table-action-btn {
+        transition: none;
+    }
 }
 
 /* ==========================================================================
@@ -4445,5 +4754,246 @@ dialog.cf-submit-dialog[open]::backdrop {
     .cf-quick-action:hover,
     .cf-quick-action:hover .cf-quick-action-chevron {
         transform: none;
+    }
+}
+
+/* ==========================================================================
+   Profile Identity Banner, Inset Meta Tiles & Institutional Account ID
+   ========================================================================== */
+.cf-glass-panel.cf-profile-banner,
+.cf-profile-banner {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: 1.5rem 1.75rem;
+    background: linear-gradient(135deg, rgba(0, 120, 215, 0.08) 0%, rgba(255, 255, 255, 0.88) 52%, rgba(248, 251, 255, 0.86) 100%);
+}
+
+.cf-profile-identity {
+    display: flex;
+    align-items: center;
+    gap: 1.1rem;
+    min-width: 0;
+    flex: 1 1 auto;
+}
+
+.cf-profile-meta-tiles {
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: 0.75rem;
+    flex: 0 0 auto;
+    max-width: 100%;
+}
+
+.cf-profile-meta-tile {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.35rem;
+    min-width: 0;
+    padding: 0.78rem 1rem;
+    border-radius: 13px;
+    background: rgba(248, 251, 255, 0.82);
+    border: 1px solid rgba(0, 120, 215, 0.14);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.cf-profile-meta-label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--campus-muted);
+    line-height: 1.2;
+}
+
+.cf-profile-meta-value {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.94rem;
+    font-weight: 650;
+    color: var(--campus-ink);
+    line-height: 1.3;
+    min-width: 0;
+}
+
+.cf-account-id-code {
+    display: inline-block;
+    padding: 0.16rem 0.5rem;
+    border-radius: 7px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    font-size: 0.86rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    color: #0f3d75;
+    background: rgba(0, 120, 215, 0.09);
+    border: 1px solid rgba(0, 120, 215, 0.18);
+}
+
+.cf-id-copy-btn {
+    width: 28px;
+    height: 28px;
+    flex: 0 0 28px;
+    padding: 0;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.78rem;
+    cursor: pointer;
+    background: rgba(255, 255, 255, 0.88);
+    color: var(--campus-muted);
+    border: 1px solid rgba(0, 120, 215, 0.2);
+    transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.cf-id-copy-btn:hover {
+    background: rgba(0, 120, 215, 0.1);
+    color: #0078d7;
+    border-color: rgba(0, 120, 215, 0.4);
+}
+
+.cf-id-copy-btn:focus-visible {
+    outline: 2px solid var(--campus-link);
+    outline-offset: 2px;
+}
+
+.cf-id-copy-btn.cf-copy-copied {
+    background: rgba(22, 163, 74, 0.14);
+    border-color: #16a34a;
+    color: #15803d;
+}
+
+.cf-profile-card-footer {
+    display: flex;
+    justify-content: flex-end;
+    border-color: var(--campus-border) !important;
+}
+
+:root[data-theme="dark"] .cf-glass-panel.cf-profile-banner,
+:root[data-theme="dark"] .cf-profile-banner {
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.12) 0%, rgba(17, 28, 45, 0.84) 55%, rgba(13, 23, 40, 0.8) 100%);
+}
+
+:root[data-theme="dark"] .cf-profile-meta-tile {
+    background: rgba(11, 20, 36, 0.62);
+    border-color: rgba(148, 163, 184, 0.18);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+:root[data-theme="dark"] .cf-account-id-code {
+    color: #7dd3fc;
+    background: rgba(56, 189, 248, 0.12);
+    border-color: rgba(56, 189, 248, 0.26);
+}
+
+:root[data-theme="dark"] .cf-id-copy-btn {
+    background: rgba(255, 255, 255, 0.05);
+    color: #cbd5e1;
+    border-color: rgba(148, 163, 184, 0.24);
+}
+
+:root[data-theme="dark"] .cf-id-copy-btn:hover {
+    background: rgba(56, 189, 248, 0.14);
+    color: #7dd3fc;
+    border-color: rgba(56, 189, 248, 0.45);
+}
+
+:root[data-theme="dark"] .cf-id-copy-btn.cf-copy-copied {
+    background: rgba(34, 197, 94, 0.18);
+    border-color: #4ade80;
+    color: #86efac;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .cf-glass-panel.cf-profile-banner,
+    :root:not([data-theme="light"]) .cf-profile-banner {
+        background: linear-gradient(135deg, rgba(56, 189, 248, 0.12) 0%, rgba(17, 28, 45, 0.84) 55%, rgba(13, 23, 40, 0.8) 100%);
+    }
+
+    :root:not([data-theme="light"]) .cf-profile-meta-tile {
+        background: rgba(11, 20, 36, 0.62);
+        border-color: rgba(148, 163, 184, 0.18);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+
+    :root:not([data-theme="light"]) .cf-account-id-code {
+        color: #7dd3fc;
+        background: rgba(56, 189, 248, 0.12);
+        border-color: rgba(56, 189, 248, 0.26);
+    }
+
+    :root:not([data-theme="light"]) .cf-id-copy-btn {
+        background: rgba(255, 255, 255, 0.05);
+        color: #cbd5e1;
+        border-color: rgba(148, 163, 184, 0.24);
+    }
+
+    :root:not([data-theme="light"]) .cf-id-copy-btn:hover {
+        background: rgba(56, 189, 248, 0.14);
+        color: #7dd3fc;
+        border-color: rgba(56, 189, 248, 0.45);
+    }
+
+    :root:not([data-theme="light"]) .cf-id-copy-btn.cf-copy-copied {
+        background: rgba(34, 197, 94, 0.18);
+        border-color: #4ade80;
+        color: #86efac;
+    }
+}
+
+@media (max-width: 991.98px) {
+    .cf-glass-panel.cf-profile-banner,
+    .cf-profile-banner {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 1.15rem;
+        padding: 1.35rem 1.4rem;
+    }
+
+    .cf-profile-meta-tiles {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        width: 100%;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .cf-glass-panel.cf-profile-banner,
+    .cf-profile-banner {
+        padding: 1.15rem;
+    }
+
+    .cf-profile-identity {
+        gap: 0.85rem;
+    }
+
+    .cf-profile-avatar {
+        width: 56px;
+        height: 56px;
+        border-radius: 15px;
+        font-size: 1.15rem;
+    }
+
+    .cf-profile-meta-tiles {
+        grid-template-columns: 1fr;
+    }
+
+    .cf-account-id-code {
+        font-size: 0.82rem;
+    }
+
+    .cf-profile-card-footer .btn {
+        width: 100%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cf-id-copy-btn {
+        transition: none;
     }
 }

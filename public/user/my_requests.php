@@ -149,64 +149,62 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
     </div>
 
     <!-- Results Table -->
-    <div class="card shadow-sm border-0 overflow-hidden">
-        <div class="card-body p-0">
-            <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0 cf-table-centered">
-                    <thead class="table-light">
+    <div class="cf-glass-panel overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 cf-table-centered">
+                <thead>
+                    <tr>
+                        <th scope="col">Request #</th>
+                        <th scope="col">Priority</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Last Updated</th>
+                        <th scope="col">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php if ($requests === []): ?>
                         <tr>
-                            <th class="py-3">Request #</th>
-                            <th class="py-3">Priority</th>
-                            <th class="py-3">Status</th>
-                            <th class="py-3">Last Updated</th>
-                            <th class="py-3">Action</th>
+                            <td colspan="5" class="text-center py-5 px-3 text-muted">
+                                <i class="fa-regular fa-folder-open fs-1 mb-3 d-block" aria-hidden="true"></i>
+                                <?php if ($hasActiveFilters): ?>
+                                    <p class="mb-3">No maintenance requests match your current filters.</p>
+                                    <a href="my_requests.php" class="btn btn-outline-primary btn-sm rounded-pill px-4">Reset Filters</a>
+                                <?php else: ?>
+                                    <p class="mb-3">You haven't submitted any maintenance requests yet.</p>
+                                    <a href="submit_request.php" class="btn btn-primary btn-sm rounded-pill px-4" data-open-submit-modal>
+                                        <i class="fa-solid fa-plus me-1" aria-hidden="true"></i>Submit Request
+                                    </a>
+                                <?php endif; ?>
+                            </td>
                         </tr>
-                    </thead>
-                    <tbody>
-                        <?php if ($requests === []): ?>
+                    <?php else: ?>
+                        <?php foreach ($requests as $request): ?>
+                            <?php
+                            $reqId = (int) ($request['id'] ?? 0);
+                            $reqNumber = (string) ($request['request_number'] ?? ('#' . $reqId));
+                            $title = (string) ($request['problem_title'] ?? '');
+                            $priority = (string) ($request['priority'] ?? 'Medium');
+                            $statusVal = (string) ($request['status'] ?? 'Pending');
+                            $updatedTs = strtotime((string) ($request['updated_at'] ?? ($request['created_at'] ?? '')));
+                            $updatedFormatted = $updatedTs !== false ? date('M j, Y g:i A', $updatedTs) : '—';
+                            ?>
                             <tr>
-                                <td colspan="5" class="text-center py-5 px-3 text-muted">
-                                    <i class="fa-regular fa-folder-open fs-1 mb-3 d-block" aria-hidden="true"></i>
-                                    <?php if ($hasActiveFilters): ?>
-                                        <p class="mb-3">No maintenance requests match your current filters.</p>
-                                        <a href="my_requests.php" class="btn btn-outline-primary btn-sm rounded-pill px-4">Reset Filters</a>
-                                    <?php else: ?>
-                                        <p class="mb-3">You haven't submitted any maintenance requests yet.</p>
-                                        <a href="submit_request.php" class="btn btn-primary btn-sm rounded-pill px-4" data-open-submit-modal>
-                                            <i class="fa-solid fa-plus me-1" aria-hidden="true"></i>Submit Request
-                                        </a>
-                                    <?php endif; ?>
+                                <td class="text-nowrap">
+                                    <a href="request_view.php?id=<?= $reqId ?>" class="cf-ref-link" title="<?= Security::e($title) ?>">
+                                        <?= Security::e($reqNumber) ?>
+                                    </a>
+                                </td>
+                                <td class="text-nowrap"><?= Badges::priorityBadge($priority) ?></td>
+                                <td class="text-nowrap"><?= Badges::statusBadge($statusVal) ?></td>
+                                <td class="text-nowrap text-muted small"><?= Security::e($updatedFormatted) ?></td>
+                                <td class="text-nowrap">
+                                    <a href="request_view.php?id=<?= $reqId ?>" class="cf-table-action-btn">View</a>
                                 </td>
                             </tr>
-                        <?php else: ?>
-                            <?php foreach ($requests as $request): ?>
-                                <?php
-                                $reqId = (int) ($request['id'] ?? 0);
-                                $reqNumber = (string) ($request['request_number'] ?? ('#' . $reqId));
-                                $title = (string) ($request['problem_title'] ?? '');
-                                $priority = (string) ($request['priority'] ?? 'Medium');
-                                $statusVal = (string) ($request['status'] ?? 'Pending');
-                                $updatedTs = strtotime((string) ($request['updated_at'] ?? ($request['created_at'] ?? '')));
-                                $updatedFormatted = $updatedTs !== false ? date('M j, Y g:i A', $updatedTs) : '—';
-                                ?>
-                                <tr>
-                                    <td class="text-nowrap">
-                                        <a href="request_view.php?id=<?= $reqId ?>" class="fw-semibold text-decoration-none" title="<?= Security::e($title) ?>">
-                                            <?= Security::e($reqNumber) ?>
-                                        </a>
-                                    </td>
-                                    <td class="text-nowrap"><?= Badges::priorityBadge($priority) ?></td>
-                                    <td class="text-nowrap"><?= Badges::statusBadge($statusVal) ?></td>
-                                    <td class="text-nowrap text-muted small"><?= Security::e($updatedFormatted) ?></td>
-                                    <td class="text-nowrap">
-                                        <a href="request_view.php?id=<?= $reqId ?>" class="btn btn-sm btn-outline-primary rounded-pill px-3">View</a>
-                                    </td>
-                                </tr>
-                            <?php endforeach; ?>
-                        <?php endif; ?>
-                    </tbody>
-                </table>
-            </div>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
+                </tbody>
+            </table>
         </div>
     </div>
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 require_once dirname(__DIR__, 2) . '/src/includes/auth.php';
 requireSuperAdmin();
 
+use CampusFix\Helpers\AccountId;
 use CampusFix\Helpers\Badges;
 use CampusFix\Helpers\Pagination;
 use CampusFix\Helpers\Security;
@@ -150,11 +151,15 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
                                 $email = (string) ($u['email'] ?? '');
                                 $userRole = (string) ($u['role'] ?? 'student');
                                 $userStatus = (string) ($u['status'] ?? 'active');
-                                $createdTs = strtotime((string) ($u['created_at'] ?? ''));
+                                $createdRaw = isset($u['created_at']) && is_string($u['created_at']) ? $u['created_at'] : '';
+                                $createdTs = $createdRaw !== '' ? strtotime($createdRaw) : false;
                                 $createdFormatted = $createdTs !== false ? date('M d, Y', $createdTs) : '—';
+                                $formattedAccountId = AccountId::format($uid, $userRole, $createdRaw !== '' ? $createdRaw : null);
                                 ?>
                                 <tr>
-                                    <td class="ps-4 fw-semibold text-muted text-nowrap">#<?= $uid ?></td>
+                                    <td class="ps-4 text-nowrap">
+                                        <code class="cf-account-id-code"><?= Security::e($formattedAccountId) ?></code>
+                                    </td>
                                     <td class="fw-semibold">
                                         <?= Security::e($fullName) ?>
                                         <?php if ($uid === $currentUserId): ?>

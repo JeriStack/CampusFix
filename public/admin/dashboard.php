@@ -170,68 +170,67 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
     </div>
 
     <!-- Recent Requests Table -->
-    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
-        <div class="card-header py-3 px-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
-            <div>
-                <h2 class="h5 fw-bold mb-0">
-                    <i class="fa-solid fa-clock-rotate-left me-2 text-primary" aria-hidden="true"></i>Recent Maintenance Requests
-                </h2>
+    <div class="cf-glass-panel overflow-hidden">
+        <div class="cf-glass-panel-header">
+            <div class="cf-glass-panel-title">
+                <span class="cf-panel-icon" aria-hidden="true">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                </span>
+                <h2 class="cf-glass-panel-heading">Recent Maintenance Requests</h2>
             </div>
-            <a href="requests.php" class="btn btn-sm btn-outline-primary rounded-pill px-3">
-                View All <i class="fa-solid fa-arrow-right ms-1" aria-hidden="true"></i>
+            <a href="requests.php" class="cf-glass-panel-link">
+                View All <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
             </a>
         </div>
-        <div class="card-body p-0">
-            <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0 cf-table-centered">
-                    <thead class="table-light">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 cf-table-centered">
+                <thead>
+                    <tr>
+                        <th scope="col">Request #</th>
+                        <th scope="col">Priority</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Submitted</th>
+                        <th scope="col">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php if ($recentRequests === []): ?>
                         <tr>
-                            <th class="py-3">Request #</th>
-                            <th class="py-3">Priority</th>
-                            <th class="py-3">Status</th>
-                            <th class="py-3">Submitted</th>
-                            <th class="py-3">Action</th>
+                            <td colspan="5" class="text-center py-5 text-muted">
+                                <i class="fa-solid fa-inbox fs-2 mb-2 d-block opacity-50" aria-hidden="true"></i>
+                                No maintenance requests submitted yet.
+                            </td>
                         </tr>
-                    </thead>
-                    <tbody>
-                        <?php if ($recentRequests === []): ?>
+                    <?php else: ?>
+                        <?php foreach ($recentRequests as $req): ?>
+                            <?php
+                            $reqId = (int) ($req['id'] ?? 0);
+                            $reqNum = (string) ($req['request_number'] ?? ('#' . $reqId));
+                            $title = (string) ($req['problem_title'] ?? '');
+                            $priority = (string) ($req['priority'] ?? 'Medium');
+                            $status = (string) ($req['status'] ?? 'Pending');
+                            $createdTs = strtotime((string) ($req['created_at'] ?? ''));
+                            $createdFormatted = $createdTs !== false ? date('M j, Y', $createdTs) : '—';
+                            ?>
                             <tr>
-                                <td colspan="5" class="text-center py-5 text-muted">
-                                    <i class="fa-solid fa-inbox fs-2 mb-2 d-block opacity-50" aria-hidden="true"></i>
-                                    No maintenance requests submitted yet.
+                                <td class="text-nowrap">
+                                    <a href="request_view.php?id=<?= $reqId ?>" class="cf-ref-link" title="<?= Security::e($title) ?>">
+                                        <?= Security::e($reqNum) ?>
+                                    </a>
+                                </td>
+                                <td class="text-nowrap"><?= Badges::priorityBadge($priority) ?></td>
+                                <td class="text-nowrap"><?= Badges::statusBadge($status) ?></td>
+                                <td class="text-nowrap text-muted small"><?= Security::e($createdFormatted) ?></td>
+                                <td class="text-nowrap">
+                                    <a href="request_view.php?id=<?= $reqId ?>" class="cf-table-action-btn">
+                                        Manage
+                                    </a>
                                 </td>
                             </tr>
-                        <?php else: ?>
-                            <?php foreach ($recentRequests as $req): ?>
-                                <?php
-                                $reqId = (int) ($req['id'] ?? 0);
-                                $reqNum = (string) ($req['request_number'] ?? ('#' . $reqId));
-                                $title = (string) ($req['problem_title'] ?? '');
-                                $priority = (string) ($req['priority'] ?? 'Medium');
-                                $status = (string) ($req['status'] ?? 'Pending');
-                                $createdTs = strtotime((string) ($req['created_at'] ?? ''));
-                                $createdFormatted = $createdTs !== false ? date('M j, Y', $createdTs) : '—';
-                                ?>
-                                <tr>
-                                    <td class="text-nowrap">
-                                        <a href="request_view.php?id=<?= $reqId ?>" class="fw-semibold text-decoration-none font-monospace small" title="<?= Security::e($title) ?>">
-                                            <?= Security::e($reqNum) ?>
-                                        </a>
-                                    </td>
-                                    <td class="text-nowrap"><?= Badges::priorityBadge($priority) ?></td>
-                                    <td class="text-nowrap"><?= Badges::statusBadge($status) ?></td>
-                                    <td class="text-nowrap text-muted small"><?= Security::e($createdFormatted) ?></td>
-                                    <td class="text-nowrap">
-                                        <a href="request_view.php?id=<?= $reqId ?>" class="btn btn-sm btn-outline-primary rounded-pill px-3">
-                                            Manage
-                                        </a>
-                                    </td>
-                                </tr>
-                            <?php endforeach; ?>
-                        <?php endif; ?>
-                    </tbody>
-                </table>
-            </div>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
+                </tbody>
+            </table>
         </div>
     </div>
 </main>

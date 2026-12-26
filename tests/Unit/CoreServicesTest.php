@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CampusFix\Tests\Unit;
 
+use CampusFix\Helpers\AccountId;
 use CampusFix\Helpers\Badges;
 use CampusFix\Helpers\Pagination;
 use CampusFix\Helpers\Security;
@@ -19,6 +20,9 @@ final class CoreServicesTest extends TestCase
     private mixed $previousRemoteAddr = null;
     private mixed $previousXff = null;
     private string|false $previousTrustedProxies = false;
+    private string|false $previousCampusIdSuffix = false;
+    private mixed $previousEnvCampusIdSuffix = null;
+    private bool $hadEnvCampusIdSuffix = false;
     /** @var array<string, mixed>|null */
     private ?array $previousSession = null;
 
@@ -29,6 +33,9 @@ final class CoreServicesTest extends TestCase
         $this->previousRemoteAddr = $_SERVER['REMOTE_ADDR'] ?? null;
         $this->previousXff = $_SERVER['HTTP_X_FORWARDED_FOR'] ?? null;
         $this->previousTrustedProxies = getenv('TRUSTED_PROXIES');
+        $this->previousCampusIdSuffix = getenv('CAMPUS_ID_SUFFIX');
+        $this->hadEnvCampusIdSuffix = array_key_exists('CAMPUS_ID_SUFFIX', $_ENV);
+        $this->previousEnvCampusIdSuffix = $_ENV['CAMPUS_ID_SUFFIX'] ?? null;
         $this->previousSession = $_SESSION ?? null;
     }
 
@@ -56,6 +63,18 @@ final class CoreServicesTest extends TestCase
             putenv('TRUSTED_PROXIES');
         } else {
             putenv('TRUSTED_PROXIES=' . $this->previousTrustedProxies);
+        }
+
+        if ($this->previousCampusIdSuffix === false) {
+            putenv('CAMPUS_ID_SUFFIX');
+        } else {
+            putenv('CAMPUS_ID_SUFFIX=' . $this->previousCampusIdSuffix);
+        }
+
+        if ($this->hadEnvCampusIdSuffix) {
+            $_ENV['CAMPUS_ID_SUFFIX'] = $this->previousEnvCampusIdSuffix;
+        } else {
+            unset($_ENV['CAMPUS_ID_SUFFIX']);
         }
 
         if ($this->previousSession === null) {
@@ -519,5 +538,55 @@ final class CoreServicesTest extends TestCase
         $this->assertCount(2, $combined);
         $this->assertSame('first.png', $combined[0]['name']);
         $this->assertSame('legacy.jpg', $combined[1]['name']);
+    }
+
+    // -------------------------------------------------------------------------
+    // AccountId institutional formatter tests
+    // -------------------------------------------------------------------------
+
+    public function testAccountIdFormatMatchesInstitutionalPattern(): void
+    {
+        putenv('CAMPUS_ID_SUFFIX');
+        unset($_ENV['CAMPUS_ID_SUFFIX']);
+
+        $pattern = '/^C\d{2}-\d{2}-\d{5}-[A-Z]{3}\d{3}$/';
+
+        $cases = [
+            ['id' => 1, 'role' => 'admin', 'created_at' => '2026-01-15 08:30:00', 'expected' => 'C26-01-00001-MAN121'],
+            ['id' => 2, 'role' => 'maintenance', 'created_at' => '2025-07-01 12:00:00', 'expected' => 'C25-02-00002-MAN121'],
+            ['id' => 42, 'role' => 'staff', 'created_at' => '2024-03-12 09:15:00', 'expected' => 'C24-03-00042-MAN121'],
+            ['id' => 7, 'role' => 'teacher', 'created_at' => '2026-06-01 14:45:00', 'expected' => 'C26-04-00007-MAN121'],
+            ['id' => 3, 'role' => 'student', 'created_at' => '2026-12-26 10:00:00', 'expected' => 'C26-05-00003-MAN121'],
+        ];
+
+        foreach ($cases as $case) {
+            $formatted = AccountId::format($case['id'], $case['role'], $case['created_at']);
+            $this->assertMatchesRegularExpression($pattern, $formatted);
+            $this->assertSame($case['expected'], $formatted);
+        }
+
+        // Unknown role and negative ID clamp safely to '00' and '00000'
+        $unknownRole = AccountId::format(-5, 'guest', '2026-12-26 10:00:00');
+        $this->assertMatchesRegularExpression($pattern, $unknownRole);
+        $this->assertSame('C26-00-00000-MAN121', $unknownRole);
+
+        // Case-insensitive role normalization and null timestamp fallback to current 2-digit year
+        $nullTimestamp = AccountId::format(9, '  STUDENT ', null);
+        $this->assertMatchesRegularExpression($pattern, $nullTimestamp);
+        $this->assertSame('C' . date('y') . '-05-00009-MAN121', $nullTimestamp);
+
+        // Valid CAMPUS_ID_SUFFIX override (trimmed and uppercased)
+        putenv('CAMPUS_ID_SUFFIX= ceb204 ');
+        $overridden = AccountId::format(3, 'student', '2026-12-26 10:00:00');
+        $this->assertMatchesRegularExpression($pattern, $overridden);
+        $this->assertSame('C26-05-00003-CEB204', $overridden);
+
+        // Invalid CAMPUS_ID_SUFFIX values fall back to DEFAULT_SUFFIX ('MAN121')
+        foreach (['INVALID', 'AB123', 'ABCD12', '123ABC', 'MAN-121', ''] as $invalidSuffix) {
+            putenv('CAMPUS_ID_SUFFIX=' . $invalidSuffix);
+            $fallback = AccountId::format(3, 'student', '2026-12-26 10:00:00');
+            $this->assertMatchesRegularExpression($pattern, $fallback);
+            $this->assertSame('C26-05-00003-MAN121', $fallback);
+        }
     }
 }

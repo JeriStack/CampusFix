@@ -5,6 +5,7 @@ declare(strict_types=1);
 require_once dirname(__DIR__, 2) . '/src/includes/auth.php';
 requireSuperAdmin();
 
+use CampusFix\Helpers\AccountId;
 use CampusFix\Helpers\Badges;
 use CampusFix\Helpers\Security;
 use CampusFix\Services\UserService;
@@ -68,8 +69,10 @@ $completionRate = $totalRequests > 0
     ? (int) round(($completedRequests / $totalRequests) * 100)
     : 0;
 
-$createdTs = strtotime((string) ($user['created_at'] ?? ''));
+$createdRaw = isset($user['created_at']) && is_string($user['created_at']) ? $user['created_at'] : '';
+$createdTs = $createdRaw !== '' ? strtotime($createdRaw) : false;
 $createdFormatted = $createdTs !== false ? date('F j, Y, g:i a', $createdTs) : '—';
+$formattedAccountId = AccountId::format($userId, $userRole, $createdRaw !== '' ? $createdRaw : null);
 
 $csrfToken = Security::csrfToken();
 
@@ -174,7 +177,19 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
                     <div class="admin-account-meta">
                         <div>
                             <span>Account ID</span>
-                            <strong>#<?= $userId ?></strong>
+                            <div class="d-inline-flex align-items-center gap-2">
+                                <code class="cf-account-id-code"><?= Security::e($formattedAccountId) ?></code>
+                                <button
+                                    type="button"
+                                    class="cf-id-copy-btn"
+                                    data-copy-text="<?= Security::e($formattedAccountId) ?>"
+                                    aria-label="Copy account ID"
+                                    title="Copy account ID"
+                                >
+                                    <i class="fa-regular fa-copy" aria-hidden="true"></i>
+                                    <span data-copy-label class="visually-hidden">Copy</span>
+                                </button>
+                            </div>
                         </div>
                         <div>
                             <span>Registered</span>
