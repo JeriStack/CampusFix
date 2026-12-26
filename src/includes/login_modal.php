@@ -14,8 +14,8 @@ $loginModalCsrf = Security::csrfToken();
 
         <div class="cf-login-header">
             <span class="brand-logo-switch">
-                <img src="<?= BASE_URL ?>/assets/images/logo.png" alt="CampusFix Maintenance Request System" width="148" height="133" class="theme-logo-light cf-login-logo">
-                <img src="<?= BASE_URL ?>/assets/images/logo-dark.png" alt="CampusFix Maintenance Request System" width="148" height="133" class="theme-logo-dark cf-login-logo">
+                <img src="<?= BASE_URL ?>/assets/images/logo-mark.png" alt="CampusFix logo mark" width="120" height="120" class="theme-logo-light cf-login-logo">
+                <img src="<?= BASE_URL ?>/assets/images/logo-mark-dark.png" alt="CampusFix logo mark" width="120" height="120" class="theme-logo-dark cf-login-logo">
             </span>
             <h2 id="loginModalTitle" class="cf-login-title">Sign in to CampusFix</h2>
             <p class="cf-login-subtitle">Enter your campus credentials to continue.</p>

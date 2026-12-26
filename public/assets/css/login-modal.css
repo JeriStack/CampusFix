@@ -175,7 +175,7 @@ dialog.cf-login-dialog[open]::backdrop {
 }
 
 .cf-login-logo {
-    width: min(148px, 48vw);
+    width: min(120px, 40vw);
     height: auto;
     filter: drop-shadow(0 6px 14px rgba(15, 45, 89, 0.14));
 }
