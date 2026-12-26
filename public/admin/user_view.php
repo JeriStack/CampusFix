@@ -100,7 +100,7 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
 
     <div class="row g-4">
         <div class="col-lg-8">
-            <section class="admin-profile-card card border-0">
+            <section class="cf-glass-panel">
                 <div class="admin-profile-hero">
                     <div class="d-flex align-items-start justify-content-between gap-3">
                         <div class="d-flex align-items-center gap-3 gap-sm-4">
@@ -128,9 +128,11 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
 
                 <div class="admin-profile-body">
                     <div class="admin-section-heading">
-                        <div>
-                            <span class="admin-section-eyebrow">Activity overview</span>
-                            <h3 class="h5 mb-0">Submitted maintenance requests</h3>
+                        <div class="cf-glass-panel-title">
+                            <span class="cf-panel-icon" aria-hidden="true">
+                                <i class="fa-solid fa-clipboard-list"></i>
+                            </span>
+                            <h3 class="cf-glass-panel-heading">Submitted Maintenance Requests</h3>
                         </div>
                         <span class="admin-completion-pill"><?= $completionRate ?>% completed</span>
                     </div>
@@ -200,9 +202,11 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
                     <?php if ($userRole === 'maintenance' || $completedWork !== []): ?>
                         <div class="admin-completed-work">
                             <div class="admin-section-heading mb-3">
-                                <div>
-                                    <span class="admin-section-eyebrow">Work history</span>
-                                    <h3 class="h5 mb-0">Completed by this worker</h3>
+                                <div class="cf-glass-panel-title">
+                                    <span class="cf-panel-icon" aria-hidden="true">
+                                        <i class="fa-solid fa-wrench"></i>
+                                    </span>
+                                    <h3 class="cf-glass-panel-heading">Completed by This Worker</h3>
                                 </div>
                                 <span class="admin-completion-pill"><?= count($completedWork) ?> completed</span>
                             </div>
@@ -251,12 +255,13 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
 
         <div class="col-lg-4">
             <!-- System Role Card -->
-            <section class="admin-action-card card border-0 mb-4">
-                <div class="admin-action-header">
-                    <div class="admin-action-icon"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i></div>
-                    <div>
-                        <span>Access control</span>
-                        <h3 class="h5 mb-0">System role</h3>
+            <section class="cf-glass-panel mb-4">
+                <div class="cf-glass-panel-header">
+                    <div class="cf-glass-panel-title">
+                        <span class="cf-panel-icon" aria-hidden="true">
+                            <i class="fa-solid fa-shield-halved"></i>
+                        </span>
+                        <h3 class="cf-glass-panel-heading">System Role</h3>
                     </div>
                 </div>
                 <div class="p-4">
@@ -286,14 +291,13 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
             </section>
 
             <!-- Account Access (Deactivate / Reactivate) Card -->
-            <section class="admin-action-card card border-0 mb-4">
-                <div class="admin-action-header">
-                    <div class="admin-action-icon">
-                        <i class="fa-solid <?= $isActive ? 'fa-user-check' : 'fa-user-slash' ?>" aria-hidden="true"></i>
-                    </div>
-                    <div>
-                        <span>Account access</span>
-                        <h3 class="h5 mb-0"><?= $isActive ? 'Deactivate account' : 'Reactivate account' ?></h3>
+            <section class="cf-glass-panel mb-4">
+                <div class="cf-glass-panel-header">
+                    <div class="cf-glass-panel-title">
+                        <span class="cf-panel-icon" aria-hidden="true">
+                            <i class="fa-solid <?= $isActive ? 'fa-user-check' : 'fa-user-slash' ?>"></i>
+                        </span>
+                        <h3 class="cf-glass-panel-heading"><?= $isActive ? 'Deactivate Account' : 'Reactivate Account' ?></h3>
                     </div>
                 </div>
                 <div class="p-4">
@@ -333,13 +337,14 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
             </section>
 
             <!-- Danger Zone Delete Card -->
-            <section class="admin-danger-card card border-0">
-                <div class="admin-danger-header">
-                    <div>
-                        <span>Permanent action</span>
-                        <h3 class="h5 mb-0">Delete account</h3>
+            <section class="cf-glass-panel cf-glass-panel-danger">
+                <div class="cf-glass-panel-header">
+                    <div class="cf-glass-panel-title">
+                        <span class="cf-panel-icon" aria-hidden="true">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                        </span>
+                        <h3 class="cf-glass-panel-heading">Delete Account</h3>
                     </div>
-                    <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
                 </div>
                 <div class="p-4">
                     <p class="admin-danger-copy">
