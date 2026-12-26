@@ -240,9 +240,11 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
                     <a href="../notifications.php" class="btn btn-outline-secondary rounded-pill py-2">
                         <i class="fa-solid fa-bell me-2" aria-hidden="true"></i>Notifications Center
                     </a>
-                    <div class="small text-muted mt-auto pt-2 border-top" style="border-color: var(--campus-border) !important;">
-                        <i class="fa-solid fa-circle-info me-1 text-primary" aria-hidden="true"></i>
-                        You can submit up to <strong><?= $dailyLimit ?></strong> maintenance requests per day and edit or withdraw any request while it is still <strong>Pending</strong>.
+                    <div class="small text-muted mt-auto pt-2 border-top d-flex align-items-start gap-2" style="border-color: var(--campus-border) !important;">
+                        <i class="fa-solid fa-circle-info text-primary mt-1 flex-shrink-0" aria-hidden="true"></i>
+                        <p class="mb-0" style="text-align: justify;">
+                            You can submit up to <strong><?= $dailyLimit ?></strong> maintenance requests per day and edit or withdraw any request while it is still <strong>Pending</strong>.
+                        </p>
                     </div>
                 </div>
             </div>
