@@ -154,28 +154,32 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
     <!-- Notifications Preview & Quick Actions -->
     <section aria-label="Notifications and quick actions" class="row g-4">
         <div class="col-lg-8">
-            <div class="card shadow-sm border-0 h-100">
-                <div class="card-header d-flex justify-content-between align-items-center py-3 px-4">
-                    <div class="d-flex align-items-center gap-2">
-                        <h2 class="h5 fw-bold mb-0">
-                            <i class="fa-solid fa-bell me-2 text-primary" aria-hidden="true"></i>Recent Notifications
-                        </h2>
+            <div class="cf-glass-panel h-100">
+                <div class="cf-glass-panel-header">
+                    <div class="cf-glass-panel-title">
+                        <span class="cf-panel-icon" aria-hidden="true">
+                            <i class="fa-solid fa-bell"></i>
+                        </span>
+                        <h2 class="cf-glass-panel-heading">Recent Notifications</h2>
                         <?php if ($unreadCount > 0): ?>
-                            <span class="badge rounded-pill bg-danger"><?= $unreadCount ?> unread</span>
+                            <span class="cf-unread-pill"><?= $unreadCount ?> unread</span>
                         <?php endif; ?>
                     </div>
-                    <a href="../notifications.php" class="small fw-semibold text-decoration-none">
-                        View All <i class="fa-solid fa-arrow-right ms-1" aria-hidden="true"></i>
+                    <a href="../notifications.php" class="cf-glass-panel-link">
+                        View all <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
                     </a>
                 </div>
-                <div class="card-body p-0">
+                <div class="cf-dash-notif-body-wrap">
                     <?php if ($recentNotifications === []): ?>
-                        <div class="text-center py-4 px-3 text-muted">
-                            <i class="fa-regular fa-bell-slash fs-3 mb-2 d-block" aria-hidden="true"></i>
-                            <p class="mb-0 small">No notifications yet. Updates on your tickets will show up here.</p>
+                        <div class="cf-dash-notif-empty">
+                            <span class="cf-dash-notif-empty-icon" aria-hidden="true">
+                                <i class="fa-regular fa-bell-slash"></i>
+                            </span>
+                            <p class="cf-dash-notif-empty-title mb-1">No notifications yet</p>
+                            <p class="mb-0 small text-muted">Updates on your maintenance tickets will appear here.</p>
                         </div>
                     <?php else: ?>
-                        <div class="list-group list-group-flush">
+                        <div class="cf-dash-notif-list">
                             <?php foreach ($recentNotifications as $notif): ?>
                                 <?php
                                 $isRead = (int) ($notif['is_read'] ?? 0) === 1;
@@ -186,25 +190,41 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
                                     : 0;
                                 $notifTs = strtotime((string) ($notif['created_at'] ?? ''));
                                 $notifDate = $notifTs !== false ? date('M j, g:i A', $notifTs) : '—';
+
+                                $notifGlyphClass = 'cf-notif-glyph-default';
+                                $notifGlyphIcon = 'fa-bell';
+                                if (stripos($notifTitle, 'completed') !== false) {
+                                    $notifGlyphClass = 'cf-notif-glyph-completed';
+                                    $notifGlyphIcon = 'fa-circle-check';
+                                } elseif (stripos($notifTitle, 'in progress') !== false) {
+                                    $notifGlyphClass = 'cf-notif-glyph-progress';
+                                    $notifGlyphIcon = 'fa-wrench';
+                                }
                                 ?>
-                                <div class="list-group-item cf-notif-item px-4 py-3 <?= $isRead ? 'cf-notif-read opacity-75' : 'cf-notif-unread border-start border-4 border-primary' ?>">
-                                    <div class="d-flex justify-content-between align-items-start gap-2">
-                                        <div>
-                                            <div class="d-flex align-items-center gap-2 mb-1">
-                                                <?php if (!$isRead): ?>
-                                                    <span class="badge bg-primary rounded-pill">New</span>
-                                                <?php endif; ?>
-                                                <span class="fw-semibold small"><?= Security::e($notifTitle) ?></span>
-                                            </div>
-                                            <p class="small text-muted mb-1"><?= Security::e($notifMessage) ?></p>
-                                            <span class="small text-muted">
+                                <div class="cf-dash-notif<?= !$isRead ? ' is-unread' : '' ?>">
+                                    <span class="cf-notif-glyph <?= $notifGlyphClass ?>" aria-hidden="true">
+                                        <i class="fa-solid <?= $notifGlyphIcon ?>"></i>
+                                    </span>
+                                    <div class="cf-dash-notif-content">
+                                        <div class="cf-dash-notif-head">
+                                            <span class="cf-dash-notif-title"><?= Security::e($notifTitle) ?></span>
+                                            <?php if (!$isRead): ?>
+                                                <span class="cf-notif-dot" aria-hidden="true"></span>
+                                                <span class="visually-hidden">Unread notification</span>
+                                            <?php endif; ?>
+                                            <span class="cf-dash-notif-time">
                                                 <i class="fa-regular fa-clock me-1" aria-hidden="true"></i><?= Security::e($notifDate) ?>
                                             </span>
                                         </div>
-                                        <?php if ($notifReqId > 0): ?>
-                                            <a href="request_view.php?id=<?= $notifReqId ?>" class="btn btn-sm btn-outline-primary rounded-pill flex-shrink-0">Open</a>
+                                        <?php if ($notifMessage !== ''): ?>
+                                            <p class="cf-dash-notif-msg"><?= Security::e($notifMessage) ?></p>
                                         <?php endif; ?>
                                     </div>
+                                    <?php if ($notifReqId > 0): ?>
+                                        <a href="request_view.php?id=<?= $notifReqId ?>" class="cf-notif-open">
+                                            Open
+                                        </a>
+                                    <?php endif; ?>
                                 </div>
                             <?php endforeach; ?>
                         </div>
@@ -214,24 +234,42 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
         </div>
 
         <div class="col-lg-4">
-            <div class="card shadow-sm border-0 h-100">
-                <div class="card-header py-3 px-4">
-                    <h2 class="h5 fw-bold mb-0">
-                        <i class="fa-solid fa-bolt me-2 text-primary" aria-hidden="true"></i>Quick Actions
-                    </h2>
+            <div class="cf-glass-panel h-100">
+                <div class="cf-glass-panel-header">
+                    <div class="cf-glass-panel-title">
+                        <span class="cf-panel-icon" aria-hidden="true">
+                            <i class="fa-solid fa-bolt"></i>
+                        </span>
+                        <h2 class="cf-glass-panel-heading">Quick Actions</h2>
+                    </div>
                 </div>
-                <div class="card-body p-4 d-flex flex-column gap-3">
-                    <a href="submit_request.php" class="btn btn-primary rounded-pill py-2 shadow-sm" data-open-submit-modal>
-                        <i class="fa-solid fa-wrench me-2" aria-hidden="true"></i>Submit Maintenance Request
+                <div class="cf-quick-actions-body">
+                    <a href="submit_request.php" class="cf-quick-action cf-quick-action-primary" data-open-submit-modal>
+                        <span class="cf-quick-action-icon" aria-hidden="true">
+                            <i class="fa-solid fa-wrench"></i>
+                        </span>
+                        <span class="cf-quick-action-label">New Maintenance Request</span>
+                        <i class="fa-solid fa-chevron-right cf-quick-action-chevron" aria-hidden="true"></i>
                     </a>
-                    <a href="my_requests.php" class="btn btn-outline-primary rounded-pill py-2">
-                        <i class="fa-solid fa-magnifying-glass me-2" aria-hidden="true"></i>Filter &amp; Track My Requests
+                    <a href="my_requests.php" class="cf-quick-action">
+                        <span class="cf-quick-action-icon" aria-hidden="true">
+                            <i class="fa-solid fa-list-check"></i>
+                        </span>
+                        <span class="cf-quick-action-label">My Requests</span>
+                        <i class="fa-solid fa-chevron-right cf-quick-action-chevron" aria-hidden="true"></i>
                     </a>
-                    <a href="../notifications.php" class="btn btn-outline-secondary rounded-pill py-2">
-                        <i class="fa-solid fa-bell me-2" aria-hidden="true"></i>Notifications Center
+                    <a href="../notifications.php" class="cf-quick-action">
+                        <span class="cf-quick-action-icon" aria-hidden="true">
+                            <i class="fa-solid fa-bell"></i>
+                        </span>
+                        <span class="cf-quick-action-label">Notifications</span>
+                        <?php if ($unreadCount > 0): ?>
+                            <span class="cf-unread-pill"><?= $unreadCount ?><span class="visually-hidden"> unread</span></span>
+                        <?php endif; ?>
+                        <i class="fa-solid fa-chevron-right cf-quick-action-chevron" aria-hidden="true"></i>
                     </a>
-                    <div class="small text-muted mt-auto pt-2 border-top d-flex align-items-start gap-2" style="border-color: var(--campus-border) !important;">
-                        <i class="fa-solid fa-circle-info text-primary mt-1 flex-shrink-0" aria-hidden="true"></i>
+                    <div class="cf-quick-tip mt-auto">
+                        <i class="fa-solid fa-circle-info cf-quick-tip-icon" aria-hidden="true"></i>
                         <p class="mb-0" style="text-align: justify;">
                             You can submit up to <strong><?= $dailyLimit ?></strong> maintenance requests per day and edit or withdraw any request while it is still <strong>Pending</strong>.
                         </p>
