@@ -121,49 +121,51 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
                     </h2>
                 </div>
                 <div class="card-body p-4">
-                    <div class="row g-3 mb-4">
-                        <div class="col-sm-6">
-                            <div class="small text-muted fw-semibold text-uppercase">Location</div>
-                            <div class="fw-bold fs-5 text-primary"><?= Security::e($location) ?></div>
+                    <div class="cf-meta-grid">
+                        <div class="cf-meta-item">
+                            <span class="cf-meta-label"><i class="fa-solid fa-tag" aria-hidden="true"></i>Category</span>
+                            <span class="cf-meta-value"><?= Security::e($categoryName) ?></span>
                         </div>
-                        <div class="col-sm-6">
-                            <div class="small text-muted fw-semibold text-uppercase">Category</div>
-                            <div class="fw-semibold"><?= Security::e($categoryName) ?></div>
+                        <div class="cf-meta-item">
+                            <span class="cf-meta-label"><i class="fa-solid fa-location-dot" aria-hidden="true"></i>Location</span>
+                            <span class="cf-meta-value"><?= Security::e($location) ?></span>
                         </div>
-                        <div class="col-sm-6">
-                            <div class="small text-muted fw-semibold text-uppercase">Assigned Worker</div>
-                            <div class="fw-semibold">
+                        <div class="cf-meta-item">
+                            <span class="cf-meta-label"><i class="fa-solid fa-user-gear" aria-hidden="true"></i>Assigned Technician</span>
+                            <span class="cf-meta-value">
                                 <?php if ($assigneeName !== ''): ?>
-                                    <i class="fa-solid fa-user-check me-1 text-primary" aria-hidden="true"></i><?= Security::e($assigneeName) ?>
+                                    <?= Security::e($assigneeName) ?>
                                 <?php else: ?>
-                                    <span class="text-muted fst-italic">Unassigned</span>
+                                    <span class="cf-meta-sub fst-italic">Unassigned</span>
                                 <?php endif; ?>
-                            </div>
+                            </span>
                         </div>
-                        <div class="col-sm-6">
-                            <div class="small text-muted fw-semibold text-uppercase">Submitted On</div>
-                            <div><?= Security::e($createdFormatted) ?></div>
+                        <div class="cf-meta-item">
+                            <span class="cf-meta-label"><i class="fa-regular fa-calendar" aria-hidden="true"></i>Submitted</span>
+                            <span class="cf-meta-value"><?= Security::e($createdFormatted) ?></span>
                         </div>
-                        <div class="col-sm-6">
-                            <div class="small text-muted fw-semibold text-uppercase">Last Updated</div>
-                            <div><?= Security::e($updatedFormatted) ?></div>
+                        <div class="cf-meta-item">
+                            <span class="cf-meta-label"><i class="fa-regular fa-clock" aria-hidden="true"></i>Last Updated</span>
+                            <span class="cf-meta-value"><?= Security::e($updatedFormatted) ?></span>
                         </div>
                         <?php if ($completedFormatted !== ''): ?>
-                            <div class="col-sm-6">
-                                <div class="small text-muted fw-semibold text-uppercase">Completed</div>
-                                <div>
+                            <div class="cf-meta-item cf-meta-completed">
+                                <span class="cf-meta-label"><i class="fa-solid fa-circle-check" aria-hidden="true"></i>Completed</span>
+                                <span class="cf-meta-value">
                                     <?= Security::e($completedFormatted) ?>
                                     <?php if ($completerName !== ''): ?>
-                                        <span class="text-muted small">by <?= Security::e($completerName) ?></span>
+                                        <span class="cf-meta-sub d-block">by <?= Security::e($completerName) ?></span>
                                     <?php endif; ?>
-                                </div>
+                                </span>
                             </div>
                         <?php endif; ?>
                     </div>
 
                     <div class="mb-4">
-                        <div class="small text-muted fw-semibold text-uppercase mb-2">Description</div>
-                        <div class="p-3 bg-light rounded-3 border" style="min-height: 90px;">
+                        <div class="cf-section-label">
+                            <i class="fa-solid fa-align-left" aria-hidden="true"></i>Description
+                        </div>
+                        <div class="cf-description-box">
                             <?= nl2br(Security::e($description)) ?>
                         </div>
                     </div>

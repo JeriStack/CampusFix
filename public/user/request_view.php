@@ -139,44 +139,51 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
                 </div>
 
                 <div class="card-body p-4">
-                    <dl class="row g-3 mb-4">
-                        <dt class="col-sm-4 text-muted fw-semibold">Category</dt>
-                        <dd class="col-sm-8 mb-0 fw-medium"><?= Security::e($categoryName) ?></dd>
-
-                        <dt class="col-sm-4 text-muted fw-semibold">Location</dt>
-                        <dd class="col-sm-8 mb-0 fw-medium">
-                            <i class="fa-solid fa-location-dot me-1 text-primary" aria-hidden="true"></i><?= Security::e($location) ?>
-                        </dd>
-
-                        <dt class="col-sm-4 text-muted fw-semibold">Assigned Technician</dt>
-                        <dd class="col-sm-8 mb-0">
-                            <?php if ($assigneeName !== null): ?>
-                                <i class="fa-solid fa-user-gear me-1 text-primary" aria-hidden="true"></i><?= Security::e($assigneeName) ?>
-                            <?php else: ?>
-                                <span class="text-muted">Unassigned (pending review)</span>
-                            <?php endif; ?>
-                        </dd>
-
-                        <dt class="col-sm-4 text-muted fw-semibold">Submitted</dt>
-                        <dd class="col-sm-8 mb-0"><?= Security::e($createdFormatted) ?></dd>
-
-                        <dt class="col-sm-4 text-muted fw-semibold">Last Updated</dt>
-                        <dd class="col-sm-8 mb-0"><?= Security::e($updatedFormatted) ?></dd>
-
-                        <?php if ($completedFormatted !== null): ?>
-                            <dt class="col-sm-4 text-muted fw-semibold">Completed</dt>
-                            <dd class="col-sm-8 mb-0">
-                                <?= Security::e($completedFormatted) ?>
-                                <?php if ($completerName !== null): ?>
-                                    <span class="text-muted">by <?= Security::e($completerName) ?></span>
+                    <div class="cf-meta-grid">
+                        <div class="cf-meta-item">
+                            <span class="cf-meta-label"><i class="fa-solid fa-tag" aria-hidden="true"></i>Category</span>
+                            <span class="cf-meta-value"><?= Security::e($categoryName) ?></span>
+                        </div>
+                        <div class="cf-meta-item">
+                            <span class="cf-meta-label"><i class="fa-solid fa-location-dot" aria-hidden="true"></i>Location</span>
+                            <span class="cf-meta-value"><?= Security::e($location) ?></span>
+                        </div>
+                        <div class="cf-meta-item">
+                            <span class="cf-meta-label"><i class="fa-solid fa-user-gear" aria-hidden="true"></i>Assigned Technician</span>
+                            <span class="cf-meta-value">
+                                <?php if ($assigneeName !== null): ?>
+                                    <?= Security::e($assigneeName) ?>
+                                <?php else: ?>
+                                    <span class="cf-meta-sub fst-italic">Unassigned (pending review)</span>
                                 <?php endif; ?>
-                            </dd>
+                            </span>
+                        </div>
+                        <div class="cf-meta-item">
+                            <span class="cf-meta-label"><i class="fa-regular fa-calendar" aria-hidden="true"></i>Submitted</span>
+                            <span class="cf-meta-value"><?= Security::e($createdFormatted) ?></span>
+                        </div>
+                        <div class="cf-meta-item">
+                            <span class="cf-meta-label"><i class="fa-regular fa-clock" aria-hidden="true"></i>Last Updated</span>
+                            <span class="cf-meta-value"><?= Security::e($updatedFormatted) ?></span>
+                        </div>
+                        <?php if ($completedFormatted !== null): ?>
+                            <div class="cf-meta-item cf-meta-completed">
+                                <span class="cf-meta-label"><i class="fa-solid fa-circle-check" aria-hidden="true"></i>Completed</span>
+                                <span class="cf-meta-value">
+                                    <?= Security::e($completedFormatted) ?>
+                                    <?php if ($completerName !== null): ?>
+                                        <span class="cf-meta-sub d-block">by <?= Security::e($completerName) ?></span>
+                                    <?php endif; ?>
+                                </span>
+                            </div>
                         <?php endif; ?>
-                    </dl>
+                    </div>
 
                     <div class="mb-4">
-                        <h3 class="h6 fw-bold text-muted text-uppercase mb-2">Description</h3>
-                        <div class="p-3 rounded-3 border" style="background: var(--campus-surface-subtle); border-color: var(--campus-border) !important;">
+                        <h3 class="cf-section-label">
+                            <i class="fa-solid fa-align-left" aria-hidden="true"></i>Description
+                        </h3>
+                        <div class="cf-description-box">
                             <?= nl2br(Security::e($description)) ?>
                         </div>
                     </div>

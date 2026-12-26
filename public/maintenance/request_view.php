@@ -136,41 +136,43 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
                     </h2>
                 </div>
                 <div class="card-body p-4">
-                    <div class="row g-3 mb-4">
-                        <div class="col-sm-6">
-                            <div class="small text-muted text-uppercase fw-semibold mb-1">Location</div>
-                            <div class="fw-semibold text-break"><?= Security::e($location) ?></div>
+                    <div class="cf-meta-grid">
+                        <div class="cf-meta-item">
+                            <span class="cf-meta-label"><i class="fa-solid fa-location-dot" aria-hidden="true"></i>Location</span>
+                            <span class="cf-meta-value"><?= Security::e($location) ?></span>
                         </div>
-                        <div class="col-sm-6">
-                            <div class="small text-muted text-uppercase fw-semibold mb-1">Category</div>
-                            <div class="fw-semibold"><?= Security::e($categoryName) ?></div>
+                        <div class="cf-meta-item">
+                            <span class="cf-meta-label"><i class="fa-solid fa-tag" aria-hidden="true"></i>Category</span>
+                            <span class="cf-meta-value"><?= Security::e($categoryName) ?></span>
                         </div>
-                        <div class="col-sm-6 col-md-4">
-                            <div class="small text-muted text-uppercase fw-semibold mb-1">Submitted</div>
-                            <div class="small"><?= Security::e($createdAtLabel) ?></div>
+                        <div class="cf-meta-item">
+                            <span class="cf-meta-label"><i class="fa-regular fa-calendar" aria-hidden="true"></i>Submitted</span>
+                            <span class="cf-meta-value"><?= Security::e($createdAtLabel) ?></span>
                         </div>
-                        <div class="col-sm-6 col-md-4">
-                            <div class="small text-muted text-uppercase fw-semibold mb-1">Last Updated</div>
-                            <div class="small"><?= Security::e($updatedAtLabel) ?></div>
+                        <div class="cf-meta-item">
+                            <span class="cf-meta-label"><i class="fa-regular fa-clock" aria-hidden="true"></i>Last Updated</span>
+                            <span class="cf-meta-value"><?= Security::e($updatedAtLabel) ?></span>
                         </div>
-                        <div class="col-sm-6 col-md-4">
-                            <div class="small text-muted text-uppercase fw-semibold mb-1">Completed</div>
-                            <div class="small">
+                        <div class="cf-meta-item <?= $isCompleted ? 'cf-meta-completed' : '' ?>">
+                            <span class="cf-meta-label"><i class="fa-solid fa-circle-check" aria-hidden="true"></i>Completed</span>
+                            <span class="cf-meta-value">
                                 <?php if ($isCompleted): ?>
                                     <?= Security::e($completedAtLabel) ?>
                                     <?php if ($completerName !== ''): ?>
-                                        <div class="text-muted">by <?= Security::e($completerName) ?></div>
+                                        <span class="cf-meta-sub d-block">by <?= Security::e($completerName) ?></span>
                                     <?php endif; ?>
                                 <?php else: ?>
-                                    <span class="text-muted">Not yet completed</span>
+                                    <span class="cf-meta-sub fst-italic">Not yet completed</span>
                                 <?php endif; ?>
-                            </div>
+                            </span>
                         </div>
                     </div>
 
                     <div class="mb-4">
-                        <div class="small text-muted text-uppercase fw-semibold mb-2">Problem Description</div>
-                        <div class="p-3 rounded-3 border text-break" style="background-color: var(--campus-surface-subtle); min-height: 90px;">
+                        <div class="cf-section-label">
+                            <i class="fa-solid fa-align-left" aria-hidden="true"></i>Description
+                        </div>
+                        <div class="cf-description-box">
                             <?= nl2br(Security::e($description)) ?>
                         </div>
                     </div>

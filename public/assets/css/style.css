@@ -2207,6 +2207,10 @@ dialog.cf-confirm-dialog[open]::backdrop {
     font-size: 1.15rem;
 }
 
+.cf-confirm-header > div {
+    flex: 1 1 auto;
+}
+
 .cf-confirm-title {
     font-size: 1.1rem;
     font-weight: 700;
@@ -2219,6 +2223,7 @@ dialog.cf-confirm-dialog[open]::backdrop {
     line-height: 1.5;
     color: var(--campus-muted);
     overflow-wrap: anywhere;
+    text-align: justify;
 }
 
 .cf-confirm-actions {
@@ -3187,4 +3192,140 @@ dialog.cf-submit-dialog[open]::backdrop {
     .cf-kpi-card {
         transition: none;
     }
+}
+
+/* ==========================================================================
+   Request Details Metadata Grid & Justified Description Box
+   ========================================================================== */
+.cf-meta-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+}
+
+.cf-meta-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.8rem 1rem;
+    border-radius: 12px;
+    background-color: var(--campus-surface-subtle);
+    border: 1px solid var(--campus-border);
+    min-width: 0;
+}
+
+.cf-meta-item.cf-meta-completed {
+    border-color: rgba(16, 185, 129, 0.28);
+    background-color: rgba(16, 185, 129, 0.06);
+}
+
+.cf-meta-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.42rem;
+    font-size: 0.72rem;
+    font-weight: 650;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--campus-muted);
+}
+
+.cf-meta-label i {
+    color: var(--campus-link);
+    font-size: 0.76rem;
+    opacity: 0.9;
+}
+
+.cf-meta-item.cf-meta-completed .cf-meta-label i {
+    color: #059669;
+}
+
+.cf-meta-value {
+    font-size: 0.94rem;
+    font-weight: 600;
+    color: var(--campus-ink);
+    line-height: 1.4;
+    overflow-wrap: break-word;
+}
+
+.cf-meta-sub {
+    font-size: 0.82rem;
+    font-weight: 400;
+    color: var(--campus-muted);
+}
+
+.cf-section-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--campus-muted);
+    margin-bottom: 0.55rem;
+}
+
+.cf-description-box {
+    padding: 1.05rem 1.2rem;
+    border-radius: 12px;
+    background-color: var(--campus-surface-subtle);
+    border: 1px solid var(--campus-border);
+    border-left: 3px solid var(--campus-link);
+    color: var(--campus-ink);
+    font-size: 0.95rem;
+    line-height: 1.65;
+    text-align: justify;
+    overflow-wrap: break-word;
+}
+
+:root[data-theme="dark"] .cf-meta-item.cf-meta-completed {
+    border-color: rgba(52, 211, 153, 0.28);
+    background-color: rgba(16, 185, 129, 0.1);
+}
+
+:root[data-theme="dark"] .cf-meta-item.cf-meta-completed .cf-meta-label i {
+    color: #34d399;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .cf-meta-item.cf-meta-completed {
+        border-color: rgba(52, 211, 153, 0.28);
+        background-color: rgba(16, 185, 129, 0.1);
+    }
+
+    :root:not([data-theme="light"]) .cf-meta-item.cf-meta-completed .cf-meta-label i {
+        color: #34d399;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .cf-meta-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ==========================================================================
+   Centered Request Tables
+   ========================================================================== */
+.cf-table-centered thead th,
+.cf-table-centered tbody td {
+    text-align: center;
+    vertical-align: middle;
+    padding-inline: 1rem;
+}
+
+.cf-table-centered thead th {
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--campus-muted);
+    white-space: nowrap;
+}
+
+.cf-table-centered tbody td {
+    padding-block: 0.85rem;
+    color: var(--campus-ink);
 }
