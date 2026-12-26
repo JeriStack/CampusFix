@@ -113,12 +113,6 @@ $navCsrfToken = $navIsAuthenticated ? Security::csrfToken() : '';
                                 </svg>
                             </a>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-nowrap <?= $navIsActive('/maintenance/requests.php', '/maintenance/request_view.php') ? 'active' : '' ?>" href="<?= BASE_URL ?>/maintenance/requests.php" <?= $navIsActive('/maintenance/requests.php', '/maintenance/request_view.php') ? 'aria-current="page"' : '' ?>>Request Queue</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-nowrap <?= $navIsActive('/maintenance/history.php') ? 'active' : '' ?>" href="<?= BASE_URL ?>/maintenance/history.php" <?= $navIsActive('/maintenance/history.php') ? 'aria-current="page"' : '' ?>>My History</a>
-                        </li>
                     <?php elseif ($navUserRole === 'admin'): ?>
                         <li class="nav-item">
                             <a
