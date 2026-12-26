@@ -93,79 +93,55 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
     <!-- Management Quick-Cards -->
     <div class="row g-3 g-lg-4 mb-4">
         <div class="col-sm-6 col-xl-3">
-            <div class="card h-100 border-0 shadow-sm rounded-4">
-                <div class="card-body p-4 d-flex flex-column justify-content-between gap-3">
-                    <div class="d-flex align-items-center gap-3">
-                        <div class="rounded-3 bg-primary bg-opacity-10 text-primary d-flex align-items-center justify-content-center flex-shrink-0" style="width: 48px; height: 48px;">
-                            <i class="fa-solid fa-clipboard-list fs-5" aria-hidden="true"></i>
-                        </div>
-                        <div>
-                            <h2 class="h6 fw-bold mb-1">All Requests</h2>
-                            <p class="text-muted small mb-0"><?= $openCount ?> open of <?= $stats['total'] ?> total</p>
-                        </div>
-                    </div>
-                    <a href="requests.php" class="btn btn-outline-primary btn-sm rounded-pill w-100">
-                        Open Queue <i class="fa-solid fa-arrow-right ms-1" aria-hidden="true"></i>
-                    </a>
+            <a href="requests.php" class="cf-glass-panel cf-admin-module-card h-100">
+                <span class="cf-admin-module-icon cf-admin-module-icon-primary" aria-hidden="true">
+                    <i class="fa-solid fa-clipboard-list"></i>
+                </span>
+                <div class="cf-admin-module-body">
+                    <h2 class="cf-admin-module-title">All Requests</h2>
+                    <p class="cf-admin-module-meta"><?= $openCount ?> open of <?= $stats['total'] ?> total</p>
                 </div>
-            </div>
+                <i class="fa-solid fa-chevron-right cf-admin-module-chevron" aria-hidden="true"></i>
+            </a>
         </div>
 
         <div class="col-sm-6 col-xl-3">
-            <div class="card h-100 border-0 shadow-sm rounded-4">
-                <div class="card-body p-4 d-flex flex-column justify-content-between gap-3">
-                    <div class="d-flex align-items-center gap-3">
-                        <div class="rounded-3 bg-info bg-opacity-10 text-info d-flex align-items-center justify-content-center flex-shrink-0" style="width: 48px; height: 48px;">
-                            <i class="fa-solid fa-tags fs-5" aria-hidden="true"></i>
-                        </div>
-                        <div>
-                            <h2 class="h6 fw-bold mb-1">Categories</h2>
-                            <p class="text-muted small mb-0"><?= count($categories) ?> total (<?= $activeCategoryCount ?> active)</p>
-                        </div>
-                    </div>
-                    <a href="categories.php" class="btn btn-outline-primary btn-sm rounded-pill w-100">
-                        Manage Categories <i class="fa-solid fa-arrow-right ms-1" aria-hidden="true"></i>
-                    </a>
+            <a href="categories.php" class="cf-glass-panel cf-admin-module-card h-100">
+                <span class="cf-admin-module-icon cf-admin-module-icon-info" aria-hidden="true">
+                    <i class="fa-solid fa-tags"></i>
+                </span>
+                <div class="cf-admin-module-body">
+                    <h2 class="cf-admin-module-title">Categories</h2>
+                    <p class="cf-admin-module-meta"><?= $activeCategoryCount ?> active</p>
                 </div>
-            </div>
+                <i class="fa-solid fa-chevron-right cf-admin-module-chevron" aria-hidden="true"></i>
+            </a>
         </div>
 
         <div class="col-sm-6 col-xl-3">
-            <div class="card h-100 border-0 shadow-sm rounded-4">
-                <div class="card-body p-4 d-flex flex-column justify-content-between gap-3">
-                    <div class="d-flex align-items-center gap-3">
-                        <div class="rounded-3 bg-success bg-opacity-10 text-success d-flex align-items-center justify-content-center flex-shrink-0" style="width: 48px; height: 48px;">
-                            <i class="fa-solid fa-users fs-5" aria-hidden="true"></i>
-                        </div>
-                        <div>
-                            <h2 class="h6 fw-bold mb-1">Users</h2>
-                            <p class="text-muted small mb-0"><?= $totalUsers ?> registered account<?= $totalUsers === 1 ? '' : 's' ?></p>
-                        </div>
-                    </div>
-                    <a href="users.php" class="btn btn-outline-primary btn-sm rounded-pill w-100">
-                        Manage Users <i class="fa-solid fa-arrow-right ms-1" aria-hidden="true"></i>
-                    </a>
+            <a href="users.php" class="cf-glass-panel cf-admin-module-card h-100">
+                <span class="cf-admin-module-icon cf-admin-module-icon-success" aria-hidden="true">
+                    <i class="fa-solid fa-users"></i>
+                </span>
+                <div class="cf-admin-module-body">
+                    <h2 class="cf-admin-module-title">Users</h2>
+                    <p class="cf-admin-module-meta"><?= $totalUsers ?> account<?= $totalUsers === 1 ? '' : 's' ?></p>
                 </div>
-            </div>
+                <i class="fa-solid fa-chevron-right cf-admin-module-chevron" aria-hidden="true"></i>
+            </a>
         </div>
 
         <div class="col-sm-6 col-xl-3">
-            <div class="card h-100 border-0 shadow-sm rounded-4">
-                <div class="card-body p-4 d-flex flex-column justify-content-between gap-3">
-                    <div class="d-flex align-items-center gap-3">
-                        <div class="rounded-3 bg-warning bg-opacity-10 text-warning d-flex align-items-center justify-content-center flex-shrink-0" style="width: 48px; height: 48px;">
-                            <i class="fa-solid fa-chart-pie fs-5" aria-hidden="true"></i>
-                        </div>
-                        <div>
-                            <h2 class="h6 fw-bold mb-1">Analytics &amp; Reports</h2>
-                            <p class="text-muted small mb-0">Trends, hotspots &amp; CSV export</p>
-                        </div>
-                    </div>
-                    <a href="reports.php" class="btn btn-outline-primary btn-sm rounded-pill w-100">
-                        View Reports <i class="fa-solid fa-arrow-right ms-1" aria-hidden="true"></i>
-                    </a>
+            <a href="reports.php" class="cf-glass-panel cf-admin-module-card h-100">
+                <span class="cf-admin-module-icon cf-admin-module-icon-warning" aria-hidden="true">
+                    <i class="fa-solid fa-chart-pie"></i>
+                </span>
+                <div class="cf-admin-module-body">
+                    <h2 class="cf-admin-module-title">Analytics &amp; Reports</h2>
+                    <p class="cf-admin-module-meta">Trends &amp; CSV</p>
                 </div>
-            </div>
+                <i class="fa-solid fa-chevron-right cf-admin-module-chevron" aria-hidden="true"></i>
+            </a>
         </div>
     </div>
 

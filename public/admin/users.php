@@ -120,75 +120,73 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
     </div>
 
     <!-- Users Table -->
-    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
-        <div class="card-body p-0">
-            <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
-                    <thead class="table-light">
+    <div class="cf-glass-panel overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 cf-glass-table">
+                <thead>
+                    <tr>
+                        <th scope="col">ID</th>
+                        <th scope="col">Name</th>
+                        <th scope="col">Email</th>
+                        <th scope="col">Role</th>
+                        <th scope="col">Account Status</th>
+                        <th scope="col">Registered</th>
+                        <th scope="col" class="text-end">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php if ($users === []): ?>
                         <tr>
-                            <th class="ps-4 py-3">ID</th>
-                            <th class="py-3">Name</th>
-                            <th class="py-3">Email</th>
-                            <th class="py-3">Role</th>
-                            <th class="py-3">Account Status</th>
-                            <th class="py-3">Registered</th>
-                            <th class="pe-4 py-3 text-end">Action</th>
+                            <td colspan="7" class="text-center py-5 text-muted">
+                                <i class="fa-solid fa-users-slash fs-2 mb-2 d-block opacity-50" aria-hidden="true"></i>
+                                No users found matching your criteria.
+                            </td>
                         </tr>
-                    </thead>
-                    <tbody>
-                        <?php if ($users === []): ?>
+                    <?php else: ?>
+                        <?php foreach ($users as $u): ?>
+                            <?php
+                            $uid = (int) ($u['id'] ?? 0);
+                            $fullName = (string) ($u['full_name'] ?? '');
+                            $email = (string) ($u['email'] ?? '');
+                            $userRole = (string) ($u['role'] ?? 'student');
+                            $userStatus = (string) ($u['status'] ?? 'active');
+                            $createdRaw = isset($u['created_at']) && is_string($u['created_at']) ? $u['created_at'] : '';
+                            $createdTs = $createdRaw !== '' ? strtotime($createdRaw) : false;
+                            $createdFormatted = $createdTs !== false ? date('M d, Y', $createdTs) : '—';
+                            $formattedAccountId = AccountId::format($uid, $userRole, $createdRaw !== '' ? $createdRaw : null);
+                            ?>
                             <tr>
-                                <td colspan="7" class="text-center py-5 text-muted">
-                                    <i class="fa-solid fa-users-slash fs-2 mb-2 d-block opacity-50" aria-hidden="true"></i>
-                                    No users found matching your criteria.
+                                <td class="text-nowrap">
+                                    <code class="cf-account-id-code"><?= Security::e($formattedAccountId) ?></code>
+                                </td>
+                                <td class="fw-semibold">
+                                    <?= Security::e($fullName) ?>
+                                    <?php if ($uid === $currentUserId): ?>
+                                        <span class="badge bg-primary ms-1">You</span>
+                                    <?php endif; ?>
+                                </td>
+                                <td class="text-break">
+                                    <a href="mailto:<?= Security::e($email) ?>" class="text-decoration-none">
+                                        <?= Security::e($email) ?>
+                                    </a>
+                                </td>
+                                <td class="text-nowrap"><?= Badges::roleBadge($userRole) ?></td>
+                                <td class="text-nowrap"><?= Badges::accountStatusBadge($userStatus) ?></td>
+                                <td class="text-muted small text-nowrap"><?= Security::e($createdFormatted) ?></td>
+                                <td class="text-end text-nowrap">
+                                    <a href="user_view.php?id=<?= $uid ?>" class="cf-table-action-btn">
+                                        Manage
+                                    </a>
                                 </td>
                             </tr>
-                        <?php else: ?>
-                            <?php foreach ($users as $u): ?>
-                                <?php
-                                $uid = (int) ($u['id'] ?? 0);
-                                $fullName = (string) ($u['full_name'] ?? '');
-                                $email = (string) ($u['email'] ?? '');
-                                $userRole = (string) ($u['role'] ?? 'student');
-                                $userStatus = (string) ($u['status'] ?? 'active');
-                                $createdRaw = isset($u['created_at']) && is_string($u['created_at']) ? $u['created_at'] : '';
-                                $createdTs = $createdRaw !== '' ? strtotime($createdRaw) : false;
-                                $createdFormatted = $createdTs !== false ? date('M d, Y', $createdTs) : '—';
-                                $formattedAccountId = AccountId::format($uid, $userRole, $createdRaw !== '' ? $createdRaw : null);
-                                ?>
-                                <tr>
-                                    <td class="ps-4 text-nowrap">
-                                        <code class="cf-account-id-code"><?= Security::e($formattedAccountId) ?></code>
-                                    </td>
-                                    <td class="fw-semibold">
-                                        <?= Security::e($fullName) ?>
-                                        <?php if ($uid === $currentUserId): ?>
-                                            <span class="badge bg-primary ms-1">You</span>
-                                        <?php endif; ?>
-                                    </td>
-                                    <td>
-                                        <a href="mailto:<?= Security::e($email) ?>" class="text-decoration-none">
-                                            <?= Security::e($email) ?>
-                                        </a>
-                                    </td>
-                                    <td><?= Badges::roleBadge($userRole) ?></td>
-                                    <td><?= Badges::accountStatusBadge($userStatus) ?></td>
-                                    <td class="text-muted small text-nowrap"><?= Security::e($createdFormatted) ?></td>
-                                    <td class="pe-4 text-end text-nowrap">
-                                        <a href="user_view.php?id=<?= $uid ?>" class="btn btn-sm btn-outline-primary rounded-pill px-3">
-                                            Manage
-                                        </a>
-                                    </td>
-                                </tr>
-                            <?php endforeach; ?>
-                        <?php endif; ?>
-                    </tbody>
-                </table>
-            </div>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
+                </tbody>
+            </table>
         </div>
 
         <?php if ($pagination['total_pages'] > 1): ?>
-            <div class="card-footer py-3 px-4 bg-transparent border-top d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div class="cf-glass-panel-footer">
                 <div class="small text-muted">
                     Page <?= $pagination['page'] ?> of <?= $pagination['total_pages'] ?>
                 </div>

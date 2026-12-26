@@ -46,13 +46,16 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
     <div class="row g-4">
         <!-- Add Category Form -->
         <div class="col-lg-4">
-            <div class="card border-0 shadow-sm rounded-4">
-                <div class="card-header py-3 px-4">
-                    <h2 class="h5 fw-bold mb-0">
-                        <i class="fa-solid fa-circle-plus me-2 text-primary" aria-hidden="true"></i>Add Category
-                    </h2>
+            <div class="cf-glass-panel">
+                <div class="cf-glass-panel-header">
+                    <div class="cf-glass-panel-title">
+                        <span class="cf-panel-icon" aria-hidden="true">
+                            <i class="fa-solid fa-circle-plus"></i>
+                        </span>
+                        <h2 class="cf-glass-panel-heading">Add Category</h2>
+                    </div>
                 </div>
-                <div class="card-body p-4">
+                <div class="p-4">
                     <form method="POST" action="../actions/manage_category.php">
                         <input type="hidden" name="csrf_token" value="<?= Security::e($csrfToken) ?>">
                         <input type="hidden" name="action" value="create">
@@ -87,7 +90,7 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
                             ><?= Security::e($oldCatDesc) ?></textarea>
                         </div>
 
-                        <button type="submit" class="btn btn-primary w-100 shadow-sm">
+                        <button type="submit" class="btn btn-primary w-100 rounded-pill shadow-sm">
                             <i class="fa-solid fa-plus me-2" aria-hidden="true"></i>Create Category
                         </button>
                     </form>
@@ -97,119 +100,122 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
 
         <!-- Categories List -->
         <div class="col-lg-8">
-            <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
-                <div class="card-header py-3 px-4 d-flex justify-content-between align-items-center">
-                    <h2 class="h5 fw-bold mb-0">All Categories</h2>
+            <div class="cf-glass-panel overflow-hidden">
+                <div class="cf-glass-panel-header">
+                    <div class="cf-glass-panel-title">
+                        <span class="cf-panel-icon" aria-hidden="true">
+                            <i class="fa-solid fa-tags"></i>
+                        </span>
+                        <h2 class="cf-glass-panel-heading">All Categories</h2>
+                    </div>
                     <span class="badge bg-primary-subtle text-primary-emphasis rounded-pill px-3">
                         <?= count($categories) ?> total
                     </span>
                 </div>
-                <div class="card-body p-0">
-                    <div class="table-responsive">
-                        <table class="table table-hover align-middle mb-0">
-                            <thead class="table-light">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0 cf-glass-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Category</th>
+                                <th scope="col" class="text-center">Requests</th>
+                                <th scope="col">Status</th>
+                                <th scope="col" class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php if ($categories === []): ?>
                                 <tr>
-                                    <th class="ps-4 py-3">Category</th>
-                                    <th class="py-3 text-center">Requests</th>
-                                    <th class="py-3">Status</th>
-                                    <th class="pe-4 py-3 text-end">Actions</th>
+                                    <td colspan="4" class="text-center py-5 text-muted">
+                                        <i class="fa-solid fa-folder-open fs-2 mb-2 d-block opacity-50" aria-hidden="true"></i>
+                                        No categories configured yet.
+                                    </td>
                                 </tr>
-                            </thead>
-                            <tbody>
-                                <?php if ($categories === []): ?>
+                            <?php else: ?>
+                                <?php foreach ($categories as $cat): ?>
+                                    <?php
+                                    $catId = (int) ($cat['id'] ?? 0);
+                                    $catName = (string) ($cat['name'] ?? '');
+                                    $catDesc = isset($cat['description']) && is_string($cat['description']) ? trim($cat['description']) : '';
+                                    $catStatus = (string) ($cat['status'] ?? 'active');
+                                    $reqCount = (int) ($cat['request_count'] ?? 0);
+                                    $isActive = $catStatus === 'active';
+                                    $nextStatus = $isActive ? 'inactive' : 'active';
+                                    ?>
                                     <tr>
-                                        <td colspan="4" class="text-center py-5 text-muted">
-                                            <i class="fa-solid fa-folder-open fs-2 mb-2 d-block opacity-50" aria-hidden="true"></i>
-                                            No categories configured yet.
+                                        <td>
+                                            <div class="fw-bold"><?= Security::e($catName) ?></div>
+                                            <?php if ($catDesc !== ''): ?>
+                                                <div class="small text-muted"><?= Security::e($catDesc) ?></div>
+                                            <?php else: ?>
+                                                <div class="small text-muted fst-italic">No description</div>
+                                            <?php endif; ?>
                                         </td>
-                                    </tr>
-                                <?php else: ?>
-                                    <?php foreach ($categories as $cat): ?>
-                                        <?php
-                                        $catId = (int) ($cat['id'] ?? 0);
-                                        $catName = (string) ($cat['name'] ?? '');
-                                        $catDesc = isset($cat['description']) && is_string($cat['description']) ? trim($cat['description']) : '';
-                                        $catStatus = (string) ($cat['status'] ?? 'active');
-                                        $reqCount = (int) ($cat['request_count'] ?? 0);
-                                        $isActive = $catStatus === 'active';
-                                        $nextStatus = $isActive ? 'inactive' : 'active';
-                                        ?>
-                                        <tr>
-                                            <td class="ps-4">
-                                                <div class="fw-bold"><?= Security::e($catName) ?></div>
-                                                <?php if ($catDesc !== ''): ?>
-                                                    <div class="small text-muted"><?= Security::e($catDesc) ?></div>
-                                                <?php else: ?>
-                                                    <div class="small text-muted fst-italic">No description</div>
-                                                <?php endif; ?>
-                                            </td>
-                                            <td class="text-center">
-                                                <span class="badge bg-secondary-subtle text-body rounded-pill px-3">
-                                                    <?= $reqCount ?>
-                                                </span>
-                                            </td>
-                                            <td><?= Badges::accountStatusBadge($catStatus) ?></td>
-                                            <td class="pe-4 text-end text-nowrap">
-                                                <div class="d-inline-flex align-items-center gap-1">
-                                                    <button
-                                                        type="button"
-                                                        class="btn btn-sm btn-outline-primary"
-                                                        data-bs-toggle="modal"
-                                                        data-bs-target="#editCategoryModal<?= $catId ?>"
-                                                        title="Edit category"
-                                                    >
-                                                        <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
-                                                        <span class="d-none d-sm-inline ms-1">Edit</span>
-                                                    </button>
+                                        <td class="text-center">
+                                            <span class="badge bg-secondary-subtle text-body rounded-pill px-3">
+                                                <?= $reqCount ?>
+                                            </span>
+                                        </td>
+                                        <td class="text-nowrap"><?= Badges::accountStatusBadge($catStatus) ?></td>
+                                        <td class="text-end text-nowrap">
+                                            <div class="d-inline-flex align-items-center gap-1">
+                                                <button
+                                                    type="button"
+                                                    class="cf-table-action-btn"
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#editCategoryModal<?= $catId ?>"
+                                                    title="Edit category"
+                                                >
+                                                    <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
+                                                    <span class="d-none d-sm-inline">Edit</span>
+                                                </button>
 
-                                                    <form method="POST" action="../actions/manage_category.php" class="d-inline">
+                                                <form method="POST" action="../actions/manage_category.php" class="d-inline">
+                                                    <input type="hidden" name="csrf_token" value="<?= Security::e($csrfToken) ?>">
+                                                    <input type="hidden" name="action" value="toggle_status">
+                                                    <input type="hidden" name="id" value="<?= $catId ?>">
+                                                    <input type="hidden" name="status" value="<?= Security::e($nextStatus) ?>">
+                                                    <button
+                                                        type="submit"
+                                                        class="btn btn-sm rounded-pill <?= $isActive ? 'btn-outline-warning' : 'btn-outline-success' ?>"
+                                                        title="<?= $isActive ? 'Deactivate category' : 'Activate category' ?>"
+                                                    >
+                                                        <i class="fa-solid <?= $isActive ? 'fa-ban' : 'fa-circle-check' ?>" aria-hidden="true"></i>
+                                                        <span class="d-none d-md-inline ms-1"><?= $isActive ? 'Deactivate' : 'Activate' ?></span>
+                                                    </button>
+                                                </form>
+
+                                                <?php if ($reqCount > 0): ?>
+                                                    <span
+                                                        class="d-inline-block"
+                                                        tabindex="0"
+                                                        title="Cannot delete: referenced by <?= $reqCount ?> existing maintenance request<?= $reqCount === 1 ? '' : 's' ?>. Deactivate instead."
+                                                    >
+                                                        <button type="button" class="btn btn-sm rounded-pill btn-outline-danger" disabled aria-label="Delete disabled for category in use">
+                                                            <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
+                                                        </button>
+                                                    </span>
+                                                <?php else: ?>
+                                                    <form
+                                                        method="POST"
+                                                        action="../actions/manage_category.php"
+                                                        class="d-inline"
+                                                        data-confirm="Permanently delete category '<?= Security::e($catName) ?>'?"
+                                                    >
                                                         <input type="hidden" name="csrf_token" value="<?= Security::e($csrfToken) ?>">
-                                                        <input type="hidden" name="action" value="toggle_status">
+                                                        <input type="hidden" name="action" value="delete">
                                                         <input type="hidden" name="id" value="<?= $catId ?>">
-                                                        <input type="hidden" name="status" value="<?= Security::e($nextStatus) ?>">
-                                                        <button
-                                                            type="submit"
-                                                            class="btn btn-sm <?= $isActive ? 'btn-outline-warning' : 'btn-outline-success' ?>"
-                                                            title="<?= $isActive ? 'Deactivate category' : 'Activate category' ?>"
-                                                        >
-                                                            <i class="fa-solid <?= $isActive ? 'fa-ban' : 'fa-circle-check' ?>" aria-hidden="true"></i>
-                                                            <span class="d-none d-md-inline ms-1"><?= $isActive ? 'Deactivate' : 'Activate' ?></span>
+                                                        <button type="submit" class="btn btn-sm rounded-pill btn-outline-danger" title="Delete unused category" aria-label="Delete <?= Security::e($catName) ?>">
+                                                            <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
                                                         </button>
                                                     </form>
-
-                                                    <?php if ($reqCount > 0): ?>
-                                                        <span
-                                                            class="d-inline-block"
-                                                            tabindex="0"
-                                                            title="Cannot delete: referenced by <?= $reqCount ?> existing maintenance request<?= $reqCount === 1 ? '' : 's' ?>. Deactivate instead."
-                                                        >
-                                                            <button type="button" class="btn btn-sm btn-outline-danger" disabled aria-label="Delete disabled for category in use">
-                                                                <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
-                                                            </button>
-                                                        </span>
-                                                    <?php else: ?>
-                                                        <form
-                                                            method="POST"
-                                                            action="../actions/manage_category.php"
-                                                            class="d-inline"
-                                                            data-confirm="Permanently delete category '<?= Security::e($catName) ?>'?"
-                                                        >
-                                                            <input type="hidden" name="csrf_token" value="<?= Security::e($csrfToken) ?>">
-                                                            <input type="hidden" name="action" value="delete">
-                                                            <input type="hidden" name="id" value="<?= $catId ?>">
-                                                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete unused category" aria-label="Delete <?= Security::e($catName) ?>">
-                                                                <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
-                                                            </button>
-                                                        </form>
-                                                    <?php endif; ?>
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    <?php endforeach; ?>
-                                <?php endif; ?>
-                            </tbody>
-                        </table>
-                    </div>
+                                                <?php endif; ?>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                <?php endforeach; ?>
+                            <?php endif; ?>
+                        </tbody>
+                    </table>
                 </div>
             </div>
         </div>

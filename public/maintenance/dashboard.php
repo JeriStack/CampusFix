@@ -57,14 +57,14 @@ $pageTitle = 'Maintenance Dashboard';
 require_once dirname(__DIR__, 2) . '/src/includes/header.php';
 ?>
 
-<main class="container py-4">
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+<main class="container py-4 py-lg-5">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
         <div>
             <h1 class="h2 fw-bold mb-1">
                 <i class="fa-solid fa-screwdriver-wrench me-2 text-primary" aria-hidden="true"></i>Maintenance Dashboard
             </h1>
             <p class="text-muted mb-0">
-                Welcome back, <span class="fw-semibold"><?= Security::e($currentUserName) ?></span>. Monitor active tickets and manage your workload.
+                Welcome back, <span class="fw-semibold"><?= Security::e($currentUserName) ?></span>.
             </p>
         </div>
         <div class="d-flex flex-wrap gap-2">
@@ -74,253 +74,231 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
             <a href="history.php" class="btn btn-outline-secondary rounded-pill px-3">
                 <i class="fa-solid fa-clock-rotate-left me-1" aria-hidden="true"></i>My History
             </a>
-            <a href="requests.php" class="btn btn-primary rounded-pill px-4">
+            <a href="requests.php" class="btn btn-primary rounded-pill px-4 shadow-sm">
                 <i class="fa-solid fa-list-check me-1" aria-hidden="true"></i>Request Queue
             </a>
         </div>
     </div>
 
-    <!-- Operational Overview: 4 Stat Cards -->
-    <div class="row g-3 mb-4">
+    <!-- Operational Overview: 4 KPI Cards -->
+    <section aria-label="Operational summary metrics" class="row g-3 g-lg-4 mb-4">
         <div class="col-6 col-lg-3">
-            <a href="requests.php" class="text-decoration-none d-block h-100">
-                <div class="card h-100 p-3">
-                    <div class="d-flex align-items-center justify-content-between mb-2">
-                        <span class="text-muted small fw-semibold text-uppercase">Total Requests</span>
-                        <span class="badge bg-primary-subtle text-primary-emphasis rounded-pill px-2 py-1">
-                            <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
-                        </span>
-                    </div>
-                    <div class="display-6 fw-bold mb-0"><?= $overallStats['total'] ?></div>
+            <a href="requests.php" class="cf-kpi-card cf-kpi-total h-100">
+                <div class="cf-kpi-value"><?= $overallStats['total'] ?></div>
+                <div class="cf-kpi-label">
+                    <span class="cf-kpi-dot" aria-hidden="true"></span>Total Requests
                 </div>
             </a>
         </div>
         <div class="col-6 col-lg-3">
-            <a href="requests.php?status=Pending" class="text-decoration-none d-block h-100">
-                <div class="card h-100 p-3">
-                    <div class="d-flex align-items-center justify-content-between mb-2">
-                        <span class="text-muted small fw-semibold text-uppercase">Pending</span>
-                        <span class="badge bg-warning-subtle text-warning-emphasis rounded-pill px-2 py-1">
-                            <i class="fa-solid fa-clock" aria-hidden="true"></i>
-                        </span>
-                    </div>
-                    <div class="display-6 fw-bold mb-0"><?= $overallStats['pending'] ?></div>
+            <a href="requests.php?status=Pending" class="cf-kpi-card cf-kpi-pending h-100">
+                <div class="cf-kpi-value"><?= $overallStats['pending'] ?></div>
+                <div class="cf-kpi-label">
+                    <span class="cf-kpi-dot" aria-hidden="true"></span>Pending
                 </div>
             </a>
         </div>
         <div class="col-6 col-lg-3">
-            <a href="requests.php?status=In+Progress" class="text-decoration-none d-block h-100">
-                <div class="card h-100 p-3">
-                    <div class="d-flex align-items-center justify-content-between mb-2">
-                        <span class="text-muted small fw-semibold text-uppercase">In Progress</span>
-                        <span class="badge bg-info-subtle text-info-emphasis rounded-pill px-2 py-1">
-                            <i class="fa-solid fa-wrench" aria-hidden="true"></i>
-                        </span>
-                    </div>
-                    <div class="display-6 fw-bold mb-0"><?= $overallStats['in_progress'] ?></div>
+            <a href="requests.php?status=In+Progress" class="cf-kpi-card cf-kpi-progress h-100">
+                <div class="cf-kpi-value"><?= $overallStats['in_progress'] ?></div>
+                <div class="cf-kpi-label">
+                    <span class="cf-kpi-dot" aria-hidden="true"></span>In Progress
                 </div>
             </a>
         </div>
         <div class="col-6 col-lg-3">
-            <a href="requests.php?status=Completed" class="text-decoration-none d-block h-100">
-                <div class="card h-100 p-3">
-                    <div class="d-flex align-items-center justify-content-between mb-2">
-                        <span class="text-muted small fw-semibold text-uppercase">Completed</span>
-                        <span class="badge bg-success-subtle text-success-emphasis rounded-pill px-2 py-1">
-                            <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
-                        </span>
-                    </div>
-                    <div class="display-6 fw-bold mb-0"><?= $overallStats['completed'] ?></div>
+            <a href="requests.php?status=Completed" class="cf-kpi-card cf-kpi-completed h-100">
+                <div class="cf-kpi-value"><?= $overallStats['completed'] ?></div>
+                <div class="cf-kpi-label">
+                    <span class="cf-kpi-dot" aria-hidden="true"></span>Completed
                 </div>
             </a>
         </div>
-    </div>
+    </section>
 
-    <!-- My Assigned Active Tickets Summary Card -->
-    <div class="card mb-4 border-start border-4 border-primary">
-        <div class="card-body p-4">
-            <div class="row align-items-center g-3">
-                <div class="col-md-7">
-                    <div class="d-flex align-items-center gap-3">
-                        <div class="rounded-circle bg-primary-subtle text-primary-emphasis d-flex align-items-center justify-content-center flex-shrink-0" style="width: 52px; height: 52px;">
-                            <i class="fa-solid fa-user-check fs-4" aria-hidden="true"></i>
-                        </div>
-                        <div>
-                            <h2 class="h5 fw-bold mb-1">My Assigned Active Tickets</h2>
-                            <p class="text-muted small mb-0">
-                                You currently have <strong class="text-body"><?= $myActiveCount ?></strong> active assigned ticket<?= $myActiveCount === 1 ? '' : 's' ?>
-                                (<?= $myStats['pending'] ?> Pending, <?= $myStats['in_progress'] ?> In Progress)
-                                and <?= $myStats['completed'] ?> Completed out of <?= $myStats['total'] ?> total assigned.
-                            </p>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-5 d-flex flex-wrap align-items-center justify-content-md-end gap-2">
-                    <span class="badge bg-primary fs-6 rounded-pill px-3 py-2">
-                        <?= $myActiveCount ?> Active
+    <!-- My Workload Summary Banner -->
+    <section class="cf-glass-panel cf-workload-banner mb-4" aria-label="My assigned workload">
+        <div class="cf-workload-main">
+            <span class="cf-workload-icon" aria-hidden="true">
+                <i class="fa-solid fa-user-check"></i>
+            </span>
+            <div class="cf-workload-copy">
+                <h2 class="cf-workload-title">My Workload</h2>
+                <div class="cf-workload-stats">
+                    <span class="cf-workload-pill cf-workload-pill-pending">
+                        <?= $myStats['pending'] ?> Pending
                     </span>
-                    <a href="requests.php?scope=mine" class="btn btn-outline-primary rounded-pill px-3">
-                        View My Queue <i class="fa-solid fa-arrow-right ms-1" aria-hidden="true"></i>
-                    </a>
+                    <span class="cf-workload-pill cf-workload-pill-progress">
+                        <?= $myStats['in_progress'] ?> In Progress
+                    </span>
+                    <span class="cf-workload-pill cf-workload-pill-completed">
+                        <?= $myStats['completed'] ?> Completed
+                    </span>
                 </div>
             </div>
         </div>
-    </div>
+        <div class="cf-workload-actions">
+            <span class="cf-workload-pill cf-workload-pill-active">
+                <?= $myActiveCount ?> Active
+            </span>
+            <a href="requests.php?scope=mine" class="cf-table-action-btn">
+                My Queue <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+            </a>
+        </div>
+    </section>
 
     <!-- Open Queue (Pending & In Progress) -->
-    <div class="card mb-4 overflow-hidden">
-        <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2 py-3 px-4">
-            <h2 class="h5 fw-bold mb-0">
-                <i class="fa-solid fa-fire-flame-curved me-2 text-warning" aria-hidden="true"></i>Open Queue (Pending &amp; In Progress)
-            </h2>
-            <a href="requests.php" class="btn btn-sm btn-outline-primary rounded-pill px-3">View All Requests</a>
+    <section class="cf-glass-panel overflow-hidden mb-4" aria-label="Open queue">
+        <div class="cf-glass-panel-header">
+            <div class="cf-glass-panel-title">
+                <span class="cf-panel-icon" aria-hidden="true">
+                    <i class="fa-solid fa-fire-flame-curved"></i>
+                </span>
+                <h2 class="cf-glass-panel-heading">Open Queue</h2>
+            </div>
+            <a href="requests.php" class="cf-glass-panel-link">
+                View All <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+            </a>
         </div>
-        <div class="card-body p-0">
-            <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
-                    <thead class="table-light">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 cf-table-centered">
+                <thead>
+                    <tr>
+                        <th scope="col">Request #</th>
+                        <th scope="col">Priority</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Assignee</th>
+                        <th scope="col">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php if ($openQueue === []): ?>
                         <tr>
-                            <th class="ps-4">Ticket</th>
-                            <th>Location &amp; Category</th>
-                            <th>Priority</th>
-                            <th>Status</th>
-                            <th>Assignee</th>
-                            <th class="pe-4 text-end">Action</th>
+                            <td colspan="5" class="text-center py-5 text-muted">
+                                <i class="fa-solid fa-circle-check fs-2 mb-2 d-block text-success" aria-hidden="true"></i>
+                                No open tickets in the queue right now.
+                            </td>
                         </tr>
-                    </thead>
-                    <tbody>
-                        <?php if ($openQueue === []): ?>
+                    <?php else: ?>
+                        <?php foreach ($openQueue as $ticket): ?>
+                            <?php
+                            $ticketId = (int) ($ticket['id'] ?? 0);
+                            $reqNum = (string) ($ticket['request_number'] ?? ('#' . $ticketId));
+                            $title = (string) ($ticket['problem_title'] ?? '');
+                            $location = (string) ($ticket['location'] ?? '');
+                            $tooltip = $location !== '' ? ($title . ' — ' . $location) : $title;
+                            $priority = (string) ($ticket['priority'] ?? 'Medium');
+                            $status = (string) ($ticket['status'] ?? 'Pending');
+                            $assigneeName = isset($ticket['assignee_name']) && is_string($ticket['assignee_name'])
+                                ? $ticket['assignee_name']
+                                : '';
+                            $assignedToId = isset($ticket['assigned_to']) && is_numeric($ticket['assigned_to'])
+                                ? (int) $ticket['assigned_to']
+                                : 0;
+                            ?>
                             <tr>
-                                <td colspan="6" class="text-center py-5 text-muted">
-                                    <i class="fa-solid fa-circle-check fs-2 mb-2 d-block text-success" aria-hidden="true"></i>
-                                    No open tickets in the queue right now.
+                                <td class="text-nowrap">
+                                    <a href="request_view.php?id=<?= $ticketId ?>" class="cf-ref-link" title="<?= Security::e($tooltip) ?>">
+                                        <?= Security::e($reqNum) ?>
+                                    </a>
+                                </td>
+                                <td class="text-nowrap"><?= Badges::priorityBadge($priority) ?></td>
+                                <td class="text-nowrap"><?= Badges::statusBadge($status) ?></td>
+                                <td class="text-nowrap">
+                                    <?php if ($assigneeName !== ''): ?>
+                                        <span><?= Security::e($assigneeName) ?></span>
+                                        <?php if ($assignedToId === $currentUserId): ?>
+                                            <span class="badge bg-primary ms-1">You</span>
+                                        <?php endif; ?>
+                                    <?php else: ?>
+                                        <span class="text-muted small">Unassigned</span>
+                                    <?php endif; ?>
+                                </td>
+                                <td class="text-nowrap">
+                                    <a href="request_view.php?id=<?= $ticketId ?>" class="cf-table-action-btn">
+                                        Manage
+                                    </a>
                                 </td>
                             </tr>
-                        <?php else: ?>
-                            <?php foreach ($openQueue as $ticket): ?>
-                                <?php
-                                $ticketId = (int) ($ticket['id'] ?? 0);
-                                $reqNum = (string) ($ticket['request_number'] ?? '');
-                                $title = (string) ($ticket['problem_title'] ?? '');
-                                $location = (string) ($ticket['location'] ?? '');
-                                $catName = (string) ($ticket['category_name'] ?? '');
-                                $priority = (string) ($ticket['priority'] ?? 'Medium');
-                                $status = (string) ($ticket['status'] ?? 'Pending');
-                                $assigneeName = isset($ticket['assignee_name']) && is_string($ticket['assignee_name'])
-                                    ? $ticket['assignee_name']
-                                    : '';
-                                $assignedToId = isset($ticket['assigned_to']) && is_numeric($ticket['assigned_to'])
-                                    ? (int) $ticket['assigned_to']
-                                    : 0;
-                                ?>
-                                <tr>
-                                    <td class="ps-4">
-                                        <div class="font-monospace small fw-semibold text-primary"><?= Security::e($reqNum) ?></div>
-                                        <div class="fw-semibold text-break"><?= Security::e($title) ?></div>
-                                    </td>
-                                    <td>
-                                        <div class="text-break"><?= Security::e($location) ?></div>
-                                        <div class="small text-muted"><?= Security::e($catName) ?></div>
-                                    </td>
-                                    <td><?= Badges::priorityBadge($priority) ?></td>
-                                    <td><?= Badges::statusBadge($status) ?></td>
-                                    <td>
-                                        <?php if ($assigneeName !== ''): ?>
-                                            <span><?= Security::e($assigneeName) ?></span>
-                                            <?php if ($assignedToId === $currentUserId): ?>
-                                                <span class="badge bg-primary-subtle text-primary-emphasis ms-1">You</span>
-                                            <?php endif; ?>
-                                        <?php else: ?>
-                                            <span class="text-muted small">Unassigned</span>
-                                        <?php endif; ?>
-                                    </td>
-                                    <td class="pe-4 text-end">
-                                        <a href="request_view.php?id=<?= $ticketId ?>" class="btn btn-sm btn-outline-primary rounded-pill px-3">
-                                            Manage
-                                        </a>
-                                    </td>
-                                </tr>
-                            <?php endforeach; ?>
-                        <?php endif; ?>
-                    </tbody>
-                </table>
-            </div>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
+                </tbody>
+            </table>
         </div>
-    </div>
+    </section>
 
     <!-- My Assigned Tickets -->
-    <div class="card overflow-hidden">
-        <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2 py-3 px-4">
-            <h2 class="h5 fw-bold mb-0">
-                <i class="fa-solid fa-clipboard-user me-2 text-primary" aria-hidden="true"></i>My Assigned Tickets
-            </h2>
-            <a href="requests.php?scope=mine" class="btn btn-sm btn-outline-primary rounded-pill px-3">View All Assigned</a>
+    <section class="cf-glass-panel overflow-hidden" aria-label="My assigned tickets">
+        <div class="cf-glass-panel-header">
+            <div class="cf-glass-panel-title">
+                <span class="cf-panel-icon" aria-hidden="true">
+                    <i class="fa-solid fa-clipboard-user"></i>
+                </span>
+                <h2 class="cf-glass-panel-heading">My Assigned Tickets</h2>
+            </div>
+            <a href="requests.php?scope=mine" class="cf-glass-panel-link">
+                View All <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+            </a>
         </div>
-        <div class="card-body p-0">
-            <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
-                    <thead class="table-light">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 cf-table-centered">
+                <thead>
+                    <tr>
+                        <th scope="col">Request #</th>
+                        <th scope="col">Priority</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Updated</th>
+                        <th scope="col">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php if ($myAssignedTickets === []): ?>
                         <tr>
-                            <th class="ps-4">Ticket</th>
-                            <th>Location &amp; Category</th>
-                            <th>Priority</th>
-                            <th>Status</th>
-                            <th>Updated</th>
-                            <th class="pe-4 text-end">Action</th>
+                            <td colspan="5" class="text-center py-5 text-muted">
+                                <i class="fa-solid fa-inbox fs-2 mb-2 d-block opacity-50" aria-hidden="true"></i>
+                                You have no assigned tickets yet.
+                                <div class="mt-2">
+                                    <a href="requests.php?scope=unassigned" class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                                        Browse Unassigned Tickets
+                                    </a>
+                                </div>
+                            </td>
                         </tr>
-                    </thead>
-                    <tbody>
-                        <?php if ($myAssignedTickets === []): ?>
+                    <?php else: ?>
+                        <?php foreach ($myAssignedTickets as $ticket): ?>
+                            <?php
+                            $ticketId = (int) ($ticket['id'] ?? 0);
+                            $reqNum = (string) ($ticket['request_number'] ?? ('#' . $ticketId));
+                            $title = (string) ($ticket['problem_title'] ?? '');
+                            $location = (string) ($ticket['location'] ?? '');
+                            $tooltip = $location !== '' ? ($title . ' — ' . $location) : $title;
+                            $priority = (string) ($ticket['priority'] ?? 'Medium');
+                            $status = (string) ($ticket['status'] ?? 'Pending');
+                            $updatedRaw = (string) ($ticket['updated_at'] ?? $ticket['created_at'] ?? '');
+                            $updatedTs = $updatedRaw !== '' ? strtotime($updatedRaw) : false;
+                            $updatedLabel = $updatedTs !== false ? date('M j, Y', $updatedTs) : '—';
+                            ?>
                             <tr>
-                                <td colspan="6" class="text-center py-5 text-muted">
-                                    <i class="fa-solid fa-inbox fs-2 mb-2 d-block opacity-50" aria-hidden="true"></i>
-                                    You have no assigned tickets yet.
-                                    <div class="mt-2">
-                                        <a href="requests.php?scope=unassigned" class="btn btn-sm btn-outline-primary rounded-pill px-3">
-                                            Browse Unassigned Tickets
-                                        </a>
-                                    </div>
+                                <td class="text-nowrap">
+                                    <a href="request_view.php?id=<?= $ticketId ?>" class="cf-ref-link" title="<?= Security::e($tooltip) ?>">
+                                        <?= Security::e($reqNum) ?>
+                                    </a>
+                                </td>
+                                <td class="text-nowrap"><?= Badges::priorityBadge($priority) ?></td>
+                                <td class="text-nowrap"><?= Badges::statusBadge($status) ?></td>
+                                <td class="text-nowrap small text-muted"><?= Security::e($updatedLabel) ?></td>
+                                <td class="text-nowrap">
+                                    <a href="request_view.php?id=<?= $ticketId ?>" class="cf-table-action-btn">
+                                        Manage
+                                    </a>
                                 </td>
                             </tr>
-                        <?php else: ?>
-                            <?php foreach ($myAssignedTickets as $ticket): ?>
-                                <?php
-                                $ticketId = (int) ($ticket['id'] ?? 0);
-                                $reqNum = (string) ($ticket['request_number'] ?? '');
-                                $title = (string) ($ticket['problem_title'] ?? '');
-                                $location = (string) ($ticket['location'] ?? '');
-                                $catName = (string) ($ticket['category_name'] ?? '');
-                                $priority = (string) ($ticket['priority'] ?? 'Medium');
-                                $status = (string) ($ticket['status'] ?? 'Pending');
-                                $updatedRaw = (string) ($ticket['updated_at'] ?? $ticket['created_at'] ?? '');
-                                $updatedTs = $updatedRaw !== '' ? strtotime($updatedRaw) : false;
-                                $updatedLabel = $updatedTs !== false ? date('M d, Y', $updatedTs) : '—';
-                                ?>
-                                <tr>
-                                    <td class="ps-4">
-                                        <div class="font-monospace small fw-semibold text-primary"><?= Security::e($reqNum) ?></div>
-                                        <div class="fw-semibold text-break"><?= Security::e($title) ?></div>
-                                    </td>
-                                    <td>
-                                        <div class="text-break"><?= Security::e($location) ?></div>
-                                        <div class="small text-muted"><?= Security::e($catName) ?></div>
-                                    </td>
-                                    <td><?= Badges::priorityBadge($priority) ?></td>
-                                    <td><?= Badges::statusBadge($status) ?></td>
-                                    <td class="text-nowrap small text-muted"><?= Security::e($updatedLabel) ?></td>
-                                    <td class="pe-4 text-end">
-                                        <a href="request_view.php?id=<?= $ticketId ?>" class="btn btn-sm btn-outline-primary rounded-pill px-3">
-                                            Manage
-                                        </a>
-                                    </td>
-                                </tr>
-                            <?php endforeach; ?>
-                        <?php endif; ?>
-                    </tbody>
-                </table>
-            </div>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
+                </tbody>
+            </table>
         </div>
-    </div>
+    </section>
 </main>
 
 <?php require_once dirname(__DIR__, 2) . '/src/includes/footer.php'; ?>

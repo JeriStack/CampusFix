@@ -94,15 +94,19 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
     <!-- Summary Strip -->
     <div class="row g-3 mb-4">
         <div class="col-6 col-md-4 col-lg-3">
-            <div class="card p-3 h-100">
-                <div class="small text-muted text-uppercase fw-semibold mb-1">Updates Logged</div>
-                <div class="h3 fw-bold mb-0"><?= $totalItems ?></div>
+            <div class="cf-kpi-card cf-kpi-total h-100">
+                <div class="cf-kpi-value"><?= $totalItems ?></div>
+                <div class="cf-kpi-label">
+                    <span class="cf-kpi-dot" aria-hidden="true"></span>Updates Logged
+                </div>
             </div>
         </div>
         <div class="col-6 col-md-4 col-lg-3">
-            <div class="card p-3 h-100">
-                <div class="small text-muted text-uppercase fw-semibold mb-1">Tickets Completed</div>
-                <div class="h3 fw-bold text-success mb-0"><?= $completedByMeCount ?></div>
+            <div class="cf-kpi-card cf-kpi-completed h-100">
+                <div class="cf-kpi-value"><?= $completedByMeCount ?></div>
+                <div class="cf-kpi-label">
+                    <span class="cf-kpi-dot" aria-hidden="true"></span>Tickets Completed
+                </div>
             </div>
         </div>
     </div>
@@ -124,96 +128,96 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
     </div>
 
     <!-- History Table -->
-    <div class="card overflow-hidden">
-        <div class="card-body p-0">
-            <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
-                    <thead class="table-light">
+    <div class="cf-glass-panel overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 cf-glass-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Ticket</th>
+                        <th scope="col">Location &amp; Category</th>
+                        <th scope="col">Status Transition</th>
+                        <th scope="col">Notes</th>
+                        <th scope="col">Timestamp</th>
+                        <th scope="col" class="text-end">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php if ($updates === []): ?>
                         <tr>
-                            <th class="ps-4">Ticket</th>
-                            <th>Location &amp; Category</th>
-                            <th>Status Transition</th>
-                            <th>Notes</th>
-                            <th>Timestamp</th>
-                            <th class="pe-4 text-end">Action</th>
+                            <td colspan="6" class="text-center py-5 text-muted">
+                                <i class="fa-solid fa-clock-rotate-left fs-2 mb-3 d-block opacity-50" aria-hidden="true"></i>
+                                <div class="mb-2">You have not recorded any maintenance updates yet.</div>
+                                <a href="requests.php" class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                                    Go to Request Queue
+                                </a>
+                            </td>
                         </tr>
-                    </thead>
-                    <tbody>
-                        <?php if ($updates === []): ?>
+                    <?php else: ?>
+                        <?php foreach ($updates as $row): ?>
+                            <?php
+                            $reqId = (int) ($row['request_id'] ?? 0);
+                            $reqNum = (string) ($row['request_number'] ?? '');
+                            $title = (string) ($row['problem_title'] ?? '');
+                            $location = (string) ($row['location'] ?? '');
+                            $categoryName = (string) ($row['category_name'] ?? '');
+                            $oldStatus = isset($row['old_status']) && is_string($row['old_status']) ? $row['old_status'] : null;
+                            $newStatus = (string) ($row['new_status'] ?? '');
+                            $notes = isset($row['notes']) && is_string($row['notes']) ? trim($row['notes']) : '';
+                            $isInternal = ((int) ($row['is_internal'] ?? 0)) === 1;
+                            $createdRaw = (string) ($row['created_at'] ?? '');
+                            $createdTs = $createdRaw !== '' ? strtotime($createdRaw) : false;
+                            $createdLabel = $createdTs !== false ? date('M d, Y g:i A', $createdTs) : '—';
+                            ?>
                             <tr>
-                                <td colspan="6" class="text-center py-5 text-muted">
-                                    <i class="fa-solid fa-clock-rotate-left fs-2 mb-3 d-block opacity-50" aria-hidden="true"></i>
-                                    <div class="mb-2">You have not recorded any maintenance updates yet.</div>
-                                    <a href="requests.php" class="btn btn-sm btn-outline-primary rounded-pill px-3">
-                                        Go to Request Queue
+                                <td>
+                                    <div class="mb-1">
+                                        <a href="request_view.php?id=<?= $reqId ?>" class="cf-ref-link"><?= Security::e($reqNum) ?></a>
+                                    </div>
+                                    <div class="fw-semibold text-break"><?= Security::e($title) ?></div>
+                                </td>
+                                <td>
+                                    <div class="text-break"><?= Security::e($location) ?></div>
+                                    <div class="small text-muted"><?= Security::e($categoryName) ?></div>
+                                </td>
+                                <td>
+                                    <div class="d-flex flex-wrap align-items-center gap-1">
+                                        <?php if ($oldStatus === null): ?>
+                                            <?= Badges::statusBadge($newStatus) ?>
+                                        <?php elseif ($oldStatus !== $newStatus): ?>
+                                            <?= Badges::statusBadge($oldStatus) ?>
+                                            <i class="fa-solid fa-arrow-right small text-muted" aria-hidden="true"></i>
+                                            <?= Badges::statusBadge($newStatus) ?>
+                                        <?php else: ?>
+                                            <?= Badges::statusBadge($newStatus) ?>
+                                            <span class="badge bg-secondary-subtle text-secondary-emphasis">Note</span>
+                                        <?php endif; ?>
+                                    </div>
+                                </td>
+                                <td style="max-width: 300px;">
+                                    <?php if ($isInternal): ?>
+                                        <div class="mb-1">
+                                            <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">
+                                                <i class="fa-solid fa-lock me-1" aria-hidden="true"></i>Internal
+                                            </span>
+                                        </div>
+                                    <?php endif; ?>
+                                    <?php if ($notes !== ''): ?>
+                                        <div class="small text-break"><?= nl2br(Security::e($notes)) ?></div>
+                                    <?php else: ?>
+                                        <span class="small text-muted">—</span>
+                                    <?php endif; ?>
+                                </td>
+                                <td class="text-nowrap small text-muted"><?= Security::e($createdLabel) ?></td>
+                                <td class="text-end text-nowrap">
+                                    <a href="request_view.php?id=<?= $reqId ?>" class="cf-table-action-btn">
+                                        View
                                     </a>
                                 </td>
                             </tr>
-                        <?php else: ?>
-                            <?php foreach ($updates as $row): ?>
-                                <?php
-                                $reqId = (int) ($row['request_id'] ?? 0);
-                                $reqNum = (string) ($row['request_number'] ?? '');
-                                $title = (string) ($row['problem_title'] ?? '');
-                                $location = (string) ($row['location'] ?? '');
-                                $categoryName = (string) ($row['category_name'] ?? '');
-                                $oldStatus = isset($row['old_status']) && is_string($row['old_status']) ? $row['old_status'] : null;
-                                $newStatus = (string) ($row['new_status'] ?? '');
-                                $notes = isset($row['notes']) && is_string($row['notes']) ? trim($row['notes']) : '';
-                                $isInternal = ((int) ($row['is_internal'] ?? 0)) === 1;
-                                $createdRaw = (string) ($row['created_at'] ?? '');
-                                $createdTs = $createdRaw !== '' ? strtotime($createdRaw) : false;
-                                $createdLabel = $createdTs !== false ? date('M d, Y g:i A', $createdTs) : '—';
-                                ?>
-                                <tr>
-                                    <td class="ps-4">
-                                        <div class="font-monospace small fw-semibold text-primary"><?= Security::e($reqNum) ?></div>
-                                        <div class="fw-semibold text-break"><?= Security::e($title) ?></div>
-                                    </td>
-                                    <td>
-                                        <div class="text-break"><?= Security::e($location) ?></div>
-                                        <div class="small text-muted"><?= Security::e($categoryName) ?></div>
-                                    </td>
-                                    <td>
-                                        <div class="d-flex flex-wrap align-items-center gap-1">
-                                            <?php if ($oldStatus === null): ?>
-                                                <?= Badges::statusBadge($newStatus) ?>
-                                            <?php elseif ($oldStatus !== $newStatus): ?>
-                                                <?= Badges::statusBadge($oldStatus) ?>
-                                                <i class="fa-solid fa-arrow-right small text-muted" aria-hidden="true"></i>
-                                                <?= Badges::statusBadge($newStatus) ?>
-                                            <?php else: ?>
-                                                <?= Badges::statusBadge($newStatus) ?>
-                                                <span class="badge bg-secondary-subtle text-secondary-emphasis">Note</span>
-                                            <?php endif; ?>
-                                        </div>
-                                    </td>
-                                    <td style="max-width: 300px;">
-                                        <?php if ($isInternal): ?>
-                                            <div class="mb-1">
-                                                <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">
-                                                    <i class="fa-solid fa-lock me-1" aria-hidden="true"></i>Internal
-                                                </span>
-                                            </div>
-                                        <?php endif; ?>
-                                        <?php if ($notes !== ''): ?>
-                                            <div class="small text-break"><?= nl2br(Security::e($notes)) ?></div>
-                                        <?php else: ?>
-                                            <span class="small text-muted">—</span>
-                                        <?php endif; ?>
-                                    </td>
-                                    <td class="text-nowrap small text-muted"><?= Security::e($createdLabel) ?></td>
-                                    <td class="pe-4 text-end">
-                                        <a href="request_view.php?id=<?= $reqId ?>" class="btn btn-sm btn-outline-primary rounded-pill px-3">
-                                            View
-                                        </a>
-                                    </td>
-                                </tr>
-                            <?php endforeach; ?>
-                        <?php endif; ?>
-                    </tbody>
-                </table>
-            </div>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
+                </tbody>
+            </table>
         </div>
     </div>
 
