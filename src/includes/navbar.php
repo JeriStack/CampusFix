@@ -130,18 +130,6 @@ $navCsrfToken = $navIsAuthenticated ? Security::csrfToken() : '';
                                 </svg>
                             </a>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-nowrap <?= $navIsActive('/admin/requests.php', '/admin/request_view.php') ? 'active' : '' ?>" href="<?= BASE_URL ?>/admin/requests.php" <?= $navIsActive('/admin/requests.php', '/admin/request_view.php') ? 'aria-current="page"' : '' ?>>All Requests</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-nowrap <?= $navIsActive('/admin/categories.php') ? 'active' : '' ?>" href="<?= BASE_URL ?>/admin/categories.php" <?= $navIsActive('/admin/categories.php') ? 'aria-current="page"' : '' ?>>Categories</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-nowrap <?= $navIsActive('/admin/users.php', '/admin/user_view.php') ? 'active' : '' ?>" href="<?= BASE_URL ?>/admin/users.php" <?= $navIsActive('/admin/users.php', '/admin/user_view.php') ? 'aria-current="page"' : '' ?>>Users</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-nowrap <?= $navIsActive('/admin/reports.php') ? 'active' : '' ?>" href="<?= BASE_URL ?>/admin/reports.php" <?= $navIsActive('/admin/reports.php') ? 'aria-current="page"' : '' ?>>Reports</a>
-                        </li>
                     <?php else: ?>
                         <li class="nav-item">
                             <a class="nav-link <?= $navIsActive('/index.php') ? 'active' : '' ?>" href="<?= BASE_URL ?>/index.php" aria-label="Home" <?= $navIsActive('/index.php') ? 'aria-current="page"' : '' ?>>
