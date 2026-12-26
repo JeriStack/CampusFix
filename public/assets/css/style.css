@@ -1528,6 +1528,8 @@ a {
     color: var(--admin-subtle);
     font-size: 0.82rem;
     line-height: 1.55;
+    text-align: justify;
+    text-justify: inter-word;
     margin-bottom: 1rem;
 }
 
