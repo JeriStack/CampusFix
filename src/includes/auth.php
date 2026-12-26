@@ -1,67 +1,89 @@
 <?php
 
+declare(strict_types=1);
+
 require_once dirname(__DIR__, 2) . '/config/database.php';
 
-// 1. Basic Authentication Guard
-// If the user is not logged in, redirect them to the login page.
+use CampusFix\Helpers\Security;
+use CampusFix\Services\AuthService;
+
+// 1. Live Session & Active Account Authentication Guard
 if (!isset($_SESSION['user_id'])) {
-    header('Location: ' . BASE_URL . '/auth/login.php');
-    exit();
+    Security::safeRedirect(BASE_URL . '/auth/login.php');
 }
 
-// 2. Admin/Maintenance Guard Helper
-// Checks if the logged-in user has admin or maintenance privileges
+$authService = new AuthService($pdo);
+$authenticatedUser = $authService->validateActiveSession();
+
+if ($authenticatedUser === null) {
+    $authService->logout();
+    Security::safeRedirect(BASE_URL . '/auth/login.php');
+}
+
+// 2. Reporter Guard Helper (student, teacher, staff)
+if (!function_exists('requireReporter')) {
+    function requireReporter(): void
+    {
+        $role = isset($_SESSION['user_role']) && is_string($_SESSION['user_role'])
+            ? $_SESSION['user_role']
+            : '';
+
+        if (!in_array($role, ['student', 'teacher', 'staff'], true)) {
+            $_SESSION['flash_error'] = 'Access Denied: Reporter account required.';
+            Security::safeRedirect(Security::roleDashboardPath($role));
+        }
+    }
+}
+
+// 3. Maintenance Guard Helper (maintenance or admin)
+if (!function_exists('requireMaintenance')) {
+    function requireMaintenance(): void
+    {
+        $role = isset($_SESSION['user_role']) && is_string($_SESSION['user_role'])
+            ? $_SESSION['user_role']
+            : '';
+
+        if ($role !== 'maintenance' && $role !== 'admin') {
+            $_SESSION['flash_error'] = 'Access Denied: Maintenance privileges required.';
+            Security::safeRedirect(Security::roleDashboardPath($role));
+        }
+    }
+}
+
+// 4. Admin/Maintenance Guard Helper (admin or maintenance)
 if (!function_exists('requireAdmin')) {
     function requireAdmin(): void
     {
-        if (
-            !isset($_SESSION['user_role']) ||
-            ($_SESSION['user_role'] !== 'admin' && $_SESSION['user_role'] !== 'maintenance')
-        ) {
-            header('Location: ' . BASE_URL . '/user/dashboard.php');
-            exit();
+        $role = isset($_SESSION['user_role']) && is_string($_SESSION['user_role'])
+            ? $_SESSION['user_role']
+            : '';
+
+        if ($role !== 'admin' && $role !== 'maintenance') {
+            $_SESSION['flash_error'] = 'Access Denied: Administrative privileges required.';
+            Security::safeRedirect(Security::roleDashboardPath($role));
         }
     }
 }
 
-// 2b. Super Admin Guard Helper
-// Checks if the logged-in user is strictly an 'admin'
+// 5. Super Admin Guard Helper (strictly admin)
 if (!function_exists('requireSuperAdmin')) {
     function requireSuperAdmin(): void
     {
-        if (!isset($_SESSION['user_role']) || $_SESSION['user_role'] !== 'admin') {
+        $role = isset($_SESSION['user_role']) && is_string($_SESSION['user_role'])
+            ? $_SESSION['user_role']
+            : '';
+
+        if ($role !== 'admin') {
             $_SESSION['flash_error'] = 'Access Denied: Super Admin privileges required.';
-            $fallback = (($_SESSION['user_role'] ?? '') === 'maintenance')
-                ? BASE_URL . '/admin/dashboard.php'
-                : BASE_URL . '/user/dashboard.php';
-            header('Location: ' . $fallback);
-            exit();
+            Security::safeRedirect(Security::roleDashboardPath($role));
         }
     }
 }
 
-// 3. CSRF Protection
+// 6. CSRF Protection
 if (!function_exists('verifyCsrfToken')) {
-    function verifyCsrfToken(string $token): void
+    function verifyCsrfToken(?string $token): void
     {
-        if (!isset($_SESSION['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $token)) {
-            $_SESSION['flash_error'] = 'Invalid CSRF token. Please try again.';
-
-            $redirect = BASE_URL . '/index.php';
-            $referer = $_SERVER['HTTP_REFERER'] ?? '';
-            if ($referer !== '') {
-                $refererHost = parse_url($referer, PHP_URL_HOST);
-                $currentHost = $_SERVER['HTTP_HOST'] ?? '';
-                $currentHostWithoutPort = explode(':', $currentHost)[0];
-                if ($refererHost !== null && strcasecmp($refererHost, $currentHostWithoutPort) === 0) {
-                    $path = parse_url($referer, PHP_URL_PATH) ?: '/';
-                    $query = parse_url($referer, PHP_URL_QUERY);
-                    $redirect = $path . ($query ? '?' . $query : '');
-                }
-            }
-
-            header('Location: ' . $redirect);
-            exit();
-        }
+        Security::verifyCsrfToken($token);
     }
 }

@@ -9,4 +9,9 @@ services:
       - ./config:/var/www/html/config:ro
       - ./src:/var/www/html/src:ro
       - ./public:/var/www/html/public
-      - uploads:/var/www/html/public/assets/uploads
+      - uploads:/var/www/html/storage/uploads
+      - ./storage/logs:/var/www/html/storage/logs
+
+  db:
+    ports:
+      - "127.0.0.1:3307:3306"

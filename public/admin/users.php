@@ -1,37 +1,130 @@
 <?php
-require_once dirname(__DIR__, 2) . '/src/includes/auth.php';
-requireSuperAdmin(); // Guard for super admin only
-require_once dirname(__DIR__, 2) . '/src/includes/header.php';
 
-// Fetch all users
-$stmt = $pdo->query("SELECT id, full_name, email, role, created_at FROM users ORDER BY created_at DESC");
-$users = $stmt->fetchAll();
+declare(strict_types=1);
+
+require_once dirname(__DIR__, 2) . '/src/includes/auth.php';
+requireSuperAdmin();
+
+use CampusFix\Helpers\Badges;
+use CampusFix\Helpers\Pagination;
+use CampusFix\Helpers\Security;
+use CampusFix\Services\UserService;
+
+$userService = new UserService($pdo);
+
+$search = isset($_GET['search']) && is_string($_GET['search']) ? trim($_GET['search']) : '';
+$role = isset($_GET['role']) && is_string($_GET['role']) ? trim($_GET['role']) : '';
+$status = isset($_GET['status']) && is_string($_GET['status']) ? trim($_GET['status']) : '';
+$rawPage = isset($_GET['page']) && is_string($_GET['page']) ? trim($_GET['page']) : '1';
+$page = ctype_digit($rawPage) && (int) $rawPage > 0 ? (int) $rawPage : 1;
+
+$filters = [];
+if ($search !== '') {
+    $filters['search'] = $search;
+}
+if (in_array($role, UserService::ROLES, true)) {
+    $filters['role'] = $role;
+} else {
+    $role = '';
+}
+if (in_array($status, UserService::STATUSES, true)) {
+    $filters['status'] = $status;
+} else {
+    $status = '';
+}
+
+$result = $userService->list($filters, $page, 15);
+$users = $result['items'];
+$pagination = $result['pagination'];
+
+$currentUserId = isset($_SESSION['user_id']) && is_numeric($_SESSION['user_id']) ? (int) $_SESSION['user_id'] : 0;
+
+$queryParams = [
+    'search' => $search,
+    'role'   => $role,
+    'status' => $status,
+];
+$hasActiveFilters = $search !== '' || $role !== '' || $status !== '';
+
+$pageTitle = 'Manage Users';
+require_once dirname(__DIR__, 2) . '/src/includes/header.php';
 ?>
 
-<div class="container mt-5">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h2><i class="fa-solid fa-users me-2"></i>Manage Users</h2>
-        <div class="d-flex gap-2">
-            <a href="../auth/register.php" class="btn btn-primary shadow-sm rounded-pill px-4"><i class="fa-solid fa-user-plus me-2"></i>Register User</a>
-            <a href="dashboard.php" class="btn btn-outline-secondary shadow-sm rounded-pill px-4">&larr; Back to Dashboard</a>
+<main class="container py-4 py-lg-5">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+        <div>
+            <h1 class="h2 fw-bold mb-1">
+                <i class="fa-solid fa-users me-2 text-primary" aria-hidden="true"></i>Manage Users
+            </h1>
+            <p class="text-muted mb-0">
+                Showing <?= count($users) ?> of <?= $pagination['total_items'] ?> user account<?= $pagination['total_items'] === 1 ? '' : 's' ?>
+                (Page <?= $pagination['page'] ?> of <?= $pagination['total_pages'] ?>)
+            </p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="../auth/register.php" class="btn btn-primary shadow-sm rounded-pill px-4">
+                <i class="fa-solid fa-user-plus me-2" aria-hidden="true"></i>Register User
+            </a>
+            <a href="dashboard.php" class="btn btn-outline-secondary rounded-pill px-4">
+                <i class="fa-solid fa-arrow-left me-2" aria-hidden="true"></i>Dashboard
+            </a>
         </div>
     </div>
 
-    <?php if (isset($_GET['success'])): ?>
-        <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
-            <i class="fa-solid fa-circle-check me-2"></i><?= htmlspecialchars($_GET['success'], ENT_QUOTES, 'UTF-8') ?>
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-        </div>
-    <?php endif; ?>
+    <!-- Filter Bar -->
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+        <div class="card-body p-3 p-md-4">
+            <form method="GET" action="users.php" class="row g-3 align-items-end">
+                <div class="col-md-5">
+                    <label for="search" class="form-label small fw-semibold text-muted">Search Name or Email</label>
+                    <input
+                        type="text"
+                        class="form-control"
+                        id="search"
+                        name="search"
+                        value="<?= Security::e($search) ?>"
+                        placeholder="e.g., Jane Doe or @campusfix.local"
+                    >
+                </div>
 
-    <?php if (isset($_GET['error'])): ?>
-        <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
-            <i class="fa-solid fa-circle-exclamation me-2"></i><?= htmlspecialchars($_GET['error'], ENT_QUOTES, 'UTF-8') ?>
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-        </div>
-    <?php endif; ?>
+                <div class="col-sm-6 col-md-2">
+                    <label for="role" class="form-label small fw-semibold text-muted">Role</label>
+                    <select class="form-select" id="role" name="role">
+                        <option value="">All Roles</option>
+                        <?php foreach (UserService::ROLES as $roleOpt): ?>
+                            <option value="<?= Security::e($roleOpt) ?>" <?= $role === $roleOpt ? 'selected' : '' ?>>
+                                <?= Security::e(ucfirst($roleOpt)) ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
 
-    <div class="card shadow-sm border-0 rounded-4 overflow-hidden">
+                <div class="col-sm-6 col-md-2">
+                    <label for="status" class="form-label small fw-semibold text-muted">Account Status</label>
+                    <select class="form-select" id="status" name="status">
+                        <option value="">All Statuses</option>
+                        <option value="active" <?= $status === 'active' ? 'selected' : '' ?>>Active</option>
+                        <option value="inactive" <?= $status === 'inactive' ? 'selected' : '' ?>>Inactive</option>
+                    </select>
+                </div>
+
+                <div class="col-md-3 d-flex flex-wrap gap-2">
+                    <button type="submit" class="btn btn-primary flex-grow-1 shadow-sm">
+                        <i class="fa-solid fa-filter me-1" aria-hidden="true"></i>Filter
+                    </button>
+                    <?php if ($hasActiveFilters): ?>
+                        <a href="users.php" class="btn btn-outline-secondary">
+                            <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
+                            <span class="visually-hidden">Reset filters</span>
+                        </a>
+                    <?php endif; ?>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Users Table -->
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
         <div class="card-body p-0">
             <div class="table-responsive">
                 <table class="table table-hover align-middle mb-0">
@@ -41,41 +134,50 @@ $users = $stmt->fetchAll();
                             <th class="py-3">Name</th>
                             <th class="py-3">Email</th>
                             <th class="py-3">Role</th>
-                            <th class="py-3">Registered On</th>
+                            <th class="py-3">Account Status</th>
+                            <th class="py-3">Registered</th>
                             <th class="pe-4 py-3 text-end">Action</th>
                         </tr>
                     </thead>
                     <tbody>
-                        <?php if (empty($users)): ?>
+                        <?php if ($users === []): ?>
                             <tr>
-                                <td colspan="6" class="text-center py-5 text-muted">
-                                    No users found.
+                                <td colspan="7" class="text-center py-5 text-muted">
+                                    <i class="fa-solid fa-users-slash fs-2 mb-2 d-block opacity-50" aria-hidden="true"></i>
+                                    No users found matching your criteria.
                                 </td>
                             </tr>
                         <?php else: ?>
                             <?php foreach ($users as $u): ?>
+                                <?php
+                                $uid = (int) ($u['id'] ?? 0);
+                                $fullName = (string) ($u['full_name'] ?? '');
+                                $email = (string) ($u['email'] ?? '');
+                                $userRole = (string) ($u['role'] ?? 'student');
+                                $userStatus = (string) ($u['status'] ?? 'active');
+                                $createdTs = strtotime((string) ($u['created_at'] ?? ''));
+                                $createdFormatted = $createdTs !== false ? date('M d, Y', $createdTs) : '—';
+                                ?>
                                 <tr>
-                                    <td class="ps-4 fw-bold text-muted">#<?= htmlspecialchars($u['id'], ENT_QUOTES, 'UTF-8') ?></td>
-                                    <td class="fw-bold"><?= htmlspecialchars($u['full_name'], ENT_QUOTES, 'UTF-8') ?>
-                                        <?php if ($u['id'] == $_SESSION['user_id']): ?>
-                                            <span class="badge bg-primary ms-2">You</span>
+                                    <td class="ps-4 fw-semibold text-muted text-nowrap">#<?= $uid ?></td>
+                                    <td class="fw-semibold">
+                                        <?= Security::e($fullName) ?>
+                                        <?php if ($uid === $currentUserId): ?>
+                                            <span class="badge bg-primary ms-1">You</span>
                                         <?php endif; ?>
                                     </td>
-                                    <td><a href="mailto:<?= htmlspecialchars($u['email'], ENT_QUOTES, 'UTF-8') ?>" class="text-decoration-none"><?= htmlspecialchars($u['email'], ENT_QUOTES, 'UTF-8') ?></a></td>
                                     <td>
-                                        <?php if ($u['role'] === 'admin'): ?>
-                                            <span class="badge bg-danger rounded-pill px-3 py-2"><i class="fa-solid fa-shield-halved me-1"></i>Admin</span>
-                                        <?php elseif ($u['role'] === 'maintenance'): ?>
-                                            <span class="badge bg-warning text-dark rounded-pill px-3 py-2"><i class="fa-solid fa-wrench me-1"></i>Maintenance</span>
-                                        <?php elseif ($u['role'] === 'staff' || $u['role'] === 'teacher'): ?>
-                                            <span class="badge bg-info text-dark rounded-pill px-3 py-2"><?= htmlspecialchars(ucfirst($u['role']), ENT_QUOTES, 'UTF-8') ?></span>
-                                        <?php else: ?>
-                                            <span class="badge bg-secondary rounded-pill px-3 py-2">Student</span>
-                                        <?php endif; ?>
+                                        <a href="mailto:<?= Security::e($email) ?>" class="text-decoration-none">
+                                            <?= Security::e($email) ?>
+                                        </a>
                                     </td>
-                                    <td class="text-muted"><?= date('M d, Y', strtotime($u['created_at'])) ?></td>
-                                    <td class="pe-4 text-end">
-                                        <a href="user_view.php?id=<?= $u['id'] ?>" class="btn btn-sm btn-outline-primary rounded-pill px-3">Manage</a>
+                                    <td><?= Badges::roleBadge($userRole) ?></td>
+                                    <td><?= Badges::accountStatusBadge($userStatus) ?></td>
+                                    <td class="text-muted small text-nowrap"><?= Security::e($createdFormatted) ?></td>
+                                    <td class="pe-4 text-end text-nowrap">
+                                        <a href="user_view.php?id=<?= $uid ?>" class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                                            Manage
+                                        </a>
                                     </td>
                                 </tr>
                             <?php endforeach; ?>
@@ -84,7 +186,40 @@ $users = $stmt->fetchAll();
                 </table>
             </div>
         </div>
+
+        <?php if ($pagination['total_pages'] > 1): ?>
+            <div class="card-footer py-3 px-4 bg-transparent border-top d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div class="small text-muted">
+                    Page <?= $pagination['page'] ?> of <?= $pagination['total_pages'] ?>
+                </div>
+                <nav aria-label="Users pagination">
+                    <ul class="pagination pagination-sm flex-wrap justify-content-center mb-0">
+                        <li class="page-item <?= $pagination['page'] <= 1 ? 'disabled' : '' ?>">
+                            <a class="page-link" href="users.php?<?= Security::e(Pagination::queryString($queryParams, $pagination['page'] - 1)) ?>" aria-label="Previous page">
+                                &laquo; Prev
+                            </a>
+                        </li>
+                        <?php
+                        $startPage = max(1, $pagination['page'] - 2);
+                        $endPage = min($pagination['total_pages'], $pagination['page'] + 2);
+                        for ($p = $startPage; $p <= $endPage; $p++):
+                        ?>
+                            <li class="page-item <?= $p === $pagination['page'] ? 'active' : '' ?>">
+                                <a class="page-link" href="users.php?<?= Security::e(Pagination::queryString($queryParams, $p)) ?>">
+                                    <?= $p ?>
+                                </a>
+                            </li>
+                        <?php endfor; ?>
+                        <li class="page-item <?= $pagination['page'] >= $pagination['total_pages'] ? 'disabled' : '' ?>">
+                            <a class="page-link" href="users.php?<?= Security::e(Pagination::queryString($queryParams, $pagination['page'] + 1)) ?>" aria-label="Next page">
+                                Next &raquo;
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        <?php endif; ?>
     </div>
-</div>
+</main>
 
 <?php require_once dirname(__DIR__, 2) . '/src/includes/footer.php'; ?>

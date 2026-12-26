@@ -1,10 +1,27 @@
 <?php
+
+declare(strict_types=1);
+
 require_once dirname(__DIR__, 2) . '/config/bootstrap.php';
+
+use CampusFix\Helpers\Security;
+
 $stylePath = PUBLIC_ROOT . '/assets/css/style.css';
 $styleVersion = is_file($stylePath) ? (string) filemtime($stylePath) : '1';
 $loginModalCssPath = PUBLIC_ROOT . '/assets/css/login-modal.css';
 $hasLoginModalCss = is_file($loginModalCssPath);
 $loginModalCssVersion = $hasLoginModalCss ? (string) filemtime($loginModalCssPath) : '1';
+
+$resolvedTitle = (isset($pageTitle) && is_string($pageTitle) && trim($pageTitle) !== '')
+    ? Security::e(trim($pageTitle)) . ' — CampusFix'
+    : 'CampusFix — Maintenance System';
+
+$flashSuccess = isset($_SESSION['flash_success']) && is_string($_SESSION['flash_success']) && $_SESSION['flash_success'] !== ''
+    ? $_SESSION['flash_success']
+    : null;
+$flashError = isset($_SESSION['flash_error']) && is_string($_SESSION['flash_error']) && $_SESSION['flash_error'] !== ''
+    ? $_SESSION['flash_error']
+    : null;
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -32,7 +49,7 @@ $loginModalCssVersion = $hasLoginModalCss ? (string) filemtime($loginModalCssPat
             } catch (e) {}
         })();
     </script>
-    <title>CampusFix - Maintenance System</title>
+    <title><?= $resolvedTitle ?></title>
     <link rel="icon" type="image/png" href="<?= BASE_URL ?>/assets/images/favicon.png">
     <link rel="apple-touch-icon" href="<?= BASE_URL ?>/assets/images/logo-mark.png">
 
@@ -59,19 +76,19 @@ $loginModalCssVersion = $hasLoginModalCss ? (string) filemtime($loginModalCssPat
     <div class="d-flex flex-column min-vh-100 position-relative z-1">
         <?php require_once __DIR__ . '/navbar.php'; ?>
 
-        <?php if (isset($_SESSION['flash_success']) || isset($_SESSION['flash_error'])): ?>
-            <div class="container mt-3">
-                <?php if (isset($_SESSION['flash_success'])): ?>
+        <?php if ($flashSuccess !== null || $flashError !== null): ?>
+            <div class="container mt-2">
+                <?php if ($flashSuccess !== null): ?>
                     <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
-                        <i class="fa-solid fa-circle-check me-2"></i><?= htmlspecialchars($_SESSION['flash_success'], ENT_QUOTES, 'UTF-8') ?>
+                        <i class="fa-solid fa-circle-check me-2" aria-hidden="true"></i><?= Security::e($flashSuccess) ?>
                         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                     </div>
                     <?php unset($_SESSION['flash_success']); ?>
                 <?php endif; ?>
 
-                <?php if (isset($_SESSION['flash_error'])): ?>
+                <?php if ($flashError !== null): ?>
                     <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
-                        <i class="fa-solid fa-circle-exclamation me-2"></i><?= htmlspecialchars($_SESSION['flash_error'], ENT_QUOTES, 'UTF-8') ?>
+                        <i class="fa-solid fa-circle-exclamation me-2" aria-hidden="true"></i><?= Security::e($flashError) ?>
                         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                     </div>
                     <?php unset($_SESSION['flash_error']); ?>

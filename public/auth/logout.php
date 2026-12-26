@@ -1,26 +1,31 @@
 <?php
-require_once dirname(__DIR__, 2) . '/config/bootstrap.php';
 
-// Clear session data
-$_SESSION = [];
+declare(strict_types=1);
 
-// Expire the session cookie in the browser
-if (ini_get('session.use_cookies')) {
-    $params = session_get_cookie_params();
-    setcookie(
-        session_name(),
-        '',
-        time() - 42000,
-        $params['path'],
-        $params['domain'],
-        $params['secure'],
-        $params['httponly']
-    );
+require_once dirname(__DIR__, 2) . '/config/database.php';
+
+use CampusFix\Helpers\Security;
+use CampusFix\Services\AuthService;
+
+if (!Security::isPost()) {
+    $_SESSION['flash_error'] = 'Invalid logout request. Please use the Logout button.';
+    $fallback = isset($_SESSION['user_role']) && is_string($_SESSION['user_role'])
+        ? Security::roleDashboardPath($_SESSION['user_role'])
+        : BASE_URL . '/index.php';
+    $referer = isset($_SERVER['HTTP_REFERER']) && is_string($_SERVER['HTTP_REFERER'])
+        ? $_SERVER['HTTP_REFERER']
+        : $fallback;
+
+    Security::safeRedirect($referer, $fallback);
 }
 
-// Destroy the session completely
-session_destroy();
+$csrfToken = isset($_POST['csrf_token']) && is_string($_POST['csrf_token'])
+    ? $_POST['csrf_token']
+    : null;
 
-// Redirect to login page relative to this directory
-header('Location: login.php');
-exit();
+Security::verifyCsrfToken($csrfToken, BASE_URL . '/index.php');
+
+$authService = new AuthService($pdo);
+$authService->logout();
+
+Security::safeRedirect(BASE_URL . '/index.php');

@@ -8,7 +8,7 @@
 
 # CampusFix
 
-**An open-source, role-based campus maintenance request tracking system built to streamline facility reporting and repairs.**
+**An open-source, role-based campus maintenance request tracking system built to streamline facility reporting, technician workflows, and campus operations.**
 
 [![CI](https://github.com/JeriStack/CampusFix/actions/workflows/ci.yml/badge.svg)](https://github.com/JeriStack/CampusFix/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/JeriStack/CampusFix?style=flat-square&color=1677ff)](https://github.com/JeriStack/CampusFix/releases)
@@ -26,24 +26,20 @@
 
 ## Overview & Key Features
 
-**CampusFix** gives schools and universities a centralized portal for reporting, prioritizing, and resolving facility issues—from plumbing and electrical faults to furniture and IT equipment—replacing ad-hoc emails and paper logs.
+**CampusFix** gives schools and universities a centralized portal for reporting, assigning, tracking, and analyzing facility maintenance issues—from plumbing and electrical faults to classroom fixtures and lab equipment—replacing ad-hoc emails and paper logs.
 
-Originally created as a campus hackathon project, CampusFix has been reorganized into a clean, Docker-ready open-source codebase (`v1.0.0`) with **Version 2 (`release/v2.0`)** actively planned for new features, architecture modernization, and UI/UX improvements.
+**Version 2.0 (`release/v2.0`)** upgrades CampusFix to a normalized 7-table relational architecture with a dedicated service layer, a Maintenance Workbench, in-app notifications, analytics and CSV reporting, private attachment proxying, and comprehensive security hardening.
 
-### Core Features
+### Core Features (v2.0)
 
-- **Role-Based Access Control (RBAC):** Distinct dashboards and access guards for **Students / Teachers / Staff**, **Maintenance** workers, and **Super Admins**.
-- **Duplicate Grouping & Priority Indicators:** Groups requests by location and problem type in the admin view, surfacing reporter counts and automated priority badges (`Low`, `Medium`, `High`, `Extreme`).
-- **End-to-End Status Tracking:** Tracks tickets through `Pending`, `In Progress`, and `Completed`, recording which maintenance worker resolved each request.
-- **Hardened Image Uploads:** Optional photo attachments (up to 5 MB; JPG, PNG, GIF, or WebP) with MIME checks, randomized filenames, and script-execution blocking in `public/assets/uploads/`.
-- **Spam Prevention:** Enforces daily submission limits (up to 2 requests/day per user across distinct problem types) and per-issue caps.
-- **Security Foundations:** Isolated `public/` webroot, PDO prepared statements (`ATTR_EMULATE_PREPARES = false`), `password_hash()` authentication, hardened `HttpOnly`/`SameSite=Lax` sessions, and CSRF token verification.
-
-### Preview / Demo
-
-> _Screenshot, walkthrough GIF, and live demo URL coming soon with the `v2.0.0` UI refresh._
->
-> <!-- Add a dashboard screenshot or walkthrough GIF here once the v2 UI is ready -->
+- **Three Dedicated Role Workspaces (RBAC):**
+  - **Reporters (`student`, `teacher`, `staff`):** Submit requests with categories, priorities (`Low`, `Medium`, `High`, `Urgent`), and photo attachments; edit or withdraw own `Pending` requests; track live status timelines and notifications.
+  - **Maintenance Technicians (`maintenance`):** Dedicated `/maintenance/` workbench with search/filter queues, self-claim/release assignment, strict `Pending -> In Progress -> Completed` status updates, public & staff-only internal notes, and work history.
+  - **Super Admins (`admin`):** Full oversight of requests (assign/delete), category CRUD with active/inactive toggles, user role management and soft-deactivation (`active`/`inactive`), analytics dashboards, and formula-safe CSV report exports.
+- **Transactional Ticket Tracking (`MR-YYYY-NNNNN`):** Generates unique yearly request numbers with collision retries, atomic status transitions (`SELECT ... FOR UPDATE`), full audit history in `maintenance_updates`, and automated in-app notifications.
+- **Private Attachment Proxy & Upload Hardening:** Validates optional photos (up to 5 MB; JPG, PNG, GIF, WebP) using `finfo` + `getimagesize()`, stores randomized filenames outside `public/` in `storage/uploads/requests/`, and serves them only to authorized viewers via `public/actions/attachment.php`.
+- **Defense-in-Depth Security:** Isolated `public/` webroot, PDO prepared statements (`ATTR_EMULATE_PREPARES = false`), DB-backed login throttling (5 failed attempts / 15 min -> HTTP 429), 30-min idle / 8-hour absolute session timeouts with live DB active-status re-check, CSRF verification, POST-only logout, and structured secret-redacted error logging.
+- **Responsive Light & Dark UI:** Bootstrap 5.3 + Font Awesome 6.4 interface with theme switching (`public/assets/js/theme.js`), modal JSON login, pagination, and zero-error graceful fallbacks.
 
 ---
 
@@ -51,47 +47,65 @@ Originally created as a campus hackathon project, CampusFix has been reorganized
 
 | Layer | Technology |
 | --- | --- |
-| **Backend** | PHP 8.6 (8.3+ compatible, PDO MySQL, `public/` webroot) |
-| **Database** | MySQL 8.4 / MariaDB ([`database/init.sql`](database/init.sql)) |
-| **Frontend** | HTML5, CSS3, Bootstrap 5.3, Font Awesome 6.4 |
-| **Containers** | Docker & Docker Compose ([`Dockerfile`](Dockerfile), [`docker-compose.yml`](docker-compose.yml)) |
-| **Quality & CI/CD** | Composer, PHPStan (level 5), PHPUnit 11, GitHub Actions |
+| **Backend** | PHP 8.6 (8.3+ compatible, native PSR-4 autoloader, PDO MySQL, `public/` webroot) |
+| **Database** | MySQL 8.4 / MariaDB — 7-table schema ([`database/init.sql`](database/init.sql)) + v1->v2 migration ([`database/migrations/002_v2_schema.sql`](database/migrations/002_v2_schema.sql)) |
+| **Frontend** | HTML5, CSS3, Bootstrap 5.3, Font Awesome 6.4, Vanilla JS |
+| **Containers** | Docker & Docker Compose ([`Dockerfile`](Dockerfile), [`docker-compose.yml`](docker-compose.yml), [`docker-compose.override.yml`](docker-compose.override.yml)) |
+| **Quality & CI/CD** | Composer, PHPStan (Level 5), PHPUnit 11 (Unit + Integration + E2E), GitHub Actions |
 
 ### Directory Structure
 
 ```text
 CampusFix/
-├── .github/                  # CI/CD workflows, Dependabot, CODEOWNERS, issue & PR templates
+├── .github/                      # CI/CD workflows, Dependabot, CODEOWNERS, issue & PR templates
 ├── config/
-│   ├── bootstrap.php         # .env loader, hardened session & CSRF init, dynamic BASE_URL
-│   └── database.php          # PDO MySQL connection ($pdo)
+│   ├── bootstrap.php             # PSR-4 autoloader, .env loader, hardened session, CSRF, BASE_URL, exception handler
+│   └── database.php              # PDO MySQL connection ($pdo)
 ├── database/
-│   └── init.sql              # Canonical MySQL schema (users, maintenance_requests)
+│   ├── init.sql                  # Canonical v2.0 7-table schema + 7 default active categories
+│   ├── seed.sql                  # Dev-only sample data (never inserts credentials)
+│   └── migrations/
+│       └── 002_v2_schema.sql     # Non-destructive, idempotent v1 -> v2.0 migration
 ├── docker/
-│   ├── apache/               # Apache VirtualHost config (DocumentRoot -> /var/www/html/public)
-│   └── php/                  # PHP upload & runtime hardening (uploads.ini)
+│   ├── apache/                   # Apache VirtualHost (DocumentRoot -> /var/www/html/public)
+│   └── php/                      # PHP upload & runtime hardening (uploads.ini)
 ├── docs/
-│   ├── architecture/         # System design -> docs/architecture/overview.md
-│   └── guides/               # Setup & CI/CD -> docs/guides/local-setup.md
-├── public/                   # Webroot (only publicly served files live here)
-│   ├── actions/              # POST handlers (submit, update status, delete, roles)
-│   ├── admin/                # Admin & Maintenance views
-│   ├── assets/               # CSS, logo, and protected uploads directory
-│   ├── auth/                 # Login, logout, and Super Admin user registration
-│   ├── user/                 # Student, Teacher, and Staff dashboards & forms
-│   └── index.php             # Entry point & role router
+│   ├── architecture/             # System design, ER diagram, RBAC & lifecycle
+│   ├── guides/                   # Local setup, testing, production deploy & backup/restore
+│   ├── planning/                 # Master plan, development phases, UML & workflow specs
+│   └── security/                 # v2.0 Security Checklist & Authorization Matrix
+├── public/                       # Webroot (only publicly served files live here)
+│   ├── actions/                  # POST handlers, CSV export & private attachment proxy
+│   ├── admin/                    # Super Admin dashboard, requests, categories, users, reports
+│   ├── assets/                   # CSS, JS, and images
+│   ├── auth/                     # Login, POST-only logout, and user registration
+│   ├── maintenance/              # Maintenance workbench (dashboard, queue, ticket view, history)
+│   ├── user/                     # Reporter portal (dashboard, submit, my requests, ticket view)
+│   ├── notifications.php         # Unified in-app notification center
+│   └── index.php                 # Entry point & role router
 ├── src/
-│   └── includes/             # Shared auth/RBAC guards and layout templates
+│   ├── Helpers/                  # Badges, Logger, Pagination, RequestNumber, Security, Validator
+│   ├── Services/                 # Attachment, Auth, Category, Notification, Report, Request, User
+│   └── includes/                 # Auth/RBAC guards (auth.php) and shared layout templates
+├── storage/                      # Non-public writable storage (excluded from webroot)
+│   ├── logs/                     # Structured JSON application logs (app.log)
+│   └── uploads/requests/         # Private uploaded request photos
 └── tests/
-    ├── Unit/                 # Fast structure, bootstrap, and security invariant tests
-    ├── Integration/          # MySQL schema cascade & live HTTP smoke tests
-    └── lint.php              # Cross-platform PHP syntax linter
+    ├── Unit/                     # Fast structure, bootstrap, helper & service unit tests
+    ├── Integration/              # Live MySQL, HTTP smoke, RBAC & full 3-role E2E tests
+    └── lint.php                  # Cross-platform PHP syntax linter
 ```
 
-### Documentation Guides
+### Documentation
 
-- **[Local Setup & Running Guide](docs/guides/local-setup.md)** — Docker Compose, PHP built-in server, XAMPP, creating the initial admin user, and CI/CD workflows.
-- **[Architecture Overview](docs/architecture/overview.md)** — Request lifecycle, folder layout, RBAC roles, and database schema.
+| Document | Description |
+| --- | --- |
+| **[Local Setup & Deployment Guide](docs/guides/local-setup.md)** | Docker Compose (with live reload & local MySQL port `3307`), PHP built-in server, XAMPP, v1->v2 migration, production deployment, backups, and CI/CD. |
+| **[Architecture Overview](docs/architecture/overview.md)** | Directory layout, 7-table Mermaid ER diagram, RBAC matrix, and transactional request/status lifecycle. |
+| **[Security Checklist & Authorization Matrix](docs/security/SECURITY_CHECKLIST.md)** | Evidence-backed v2.0 security controls, endpoint authorization matrix, test coverage, and known limitations. |
+| **[System Development Master Plan](docs/planning/CAMPUSFIX_MASTER_PLAN.md)** | Product scope, functional requirements, and system baseline for CampusFix. |
+| **[Development Phases](docs/planning/CAMPUSFIX_DEVELOPMENT_PHASES.md)** | Phased implementation roadmap and verification milestones. |
+| **[UML & System Workflow](docs/planning/CAMPUSFIX_UML_AND_WORKFLOW.md)** | System actors, workflows, and domain interaction diagrams. |
 
 ---
 
@@ -129,17 +143,17 @@ Edit `.env` (based on [`.env.example`](.env.example)) and set secure database cr
 docker compose up --build
 ```
 
-Open **http://localhost:8080**. MySQL automatically imports [`database/init.sql`](database/init.sql) on first startup.
+Open **http://localhost:8080**. MySQL automatically imports [`database/init.sql`](database/init.sql) on first startup, and [`docker-compose.override.yml`](docker-compose.override.yml) enables live source reload plus local MySQL access on `127.0.0.1:3307`.
 
 **Option B — Local PHP Built-in Server + MySQL:**
 
-Import [`database/init.sql`](database/init.sql) into a local `campusfix` database, then run:
+Create `storage/uploads/requests` and `storage/logs`, import [`database/init.sql`](database/init.sql) into a local `campusfix` database, then run:
 
 ```sh
-php -S localhost:8000 -t public
+php -S 127.0.0.1:8000 -t public
 ```
 
-Open **http://localhost:8000**. *(For XAMPP setup and creating your first Super Admin account, see the [Local Setup Guide](docs/guides/local-setup.md).)*
+Open **http://127.0.0.1:8000**. *(For XAMPP setup, creating your first Super Admin account, and production deployment, see the [Local Setup & Deployment Guide](docs/guides/local-setup.md).)*
 
 ### 3. Run Linter, Static Analysis & Tests Locally
 
@@ -153,16 +167,13 @@ Run the quality suite defined in [`composer.json`](composer.json):
 
 ```sh
 composer validate --strict   # Validate composer.json & composer.lock
-composer check               # Run lint + PHPStan + PHPUnit unit tests together
+composer check               # Run lint + PHPStan (Level 5) + PHPUnit unit tests
 ```
 
-Or run individual checks:
+Run the full MySQL + HTTP integration & E2E suite against a running local Docker stack (`http://localhost:8080`, MySQL at `127.0.0.1:3307`):
 
 ```sh
-composer lint                # PHP syntax check across config/, src/, public/, tests/
-composer analyse             # PHPStan static analysis (level 5)
-composer test:unit           # PHPUnit unit test suite
-composer test:integration    # MySQL & HTTP integration tests (requires DB_* & APP_BASE_URL)
+CI_INTEGRATION=1 DB_HOST=127.0.0.1 DB_PORT=3307 DB_NAME=campusfix DB_USER=campusfix DB_PASSWORD=<password> APP_BASE_URL=http://localhost:8080 composer test:integration
 ```
 
 ---
@@ -175,12 +186,12 @@ Contributions of all sizes are welcome! Please read our **[Contributing Guide](C
 
 | Branch | Role | Pull Requests |
 | --- | --- | --- |
-| `main` | Stable **production** branch (`v1.x`, future `v2.0.0`) | Releases promoted from `develop` / `release/v2.0` or urgent hotfixes |
-| `develop` | **Staging / integration** branch (`v1.x`) | Maintenance fixes and incremental v1 improvements |
-| `release/v2.0` | Active **Version 2** integration branch | All `v2.0.0` feature, architecture, and UI/UX PRs |
+| `main` | Stable **production** branch | Releases promoted from `develop` / `release/v2.0` or urgent hotfixes |
+| `develop` | **Staging / integration** branch | Maintenance fixes and incremental staging updates |
+| `release/v2.0` | **Version 2.0** integration branch | All `v2.0.0` feature, architecture, security, and UI/UX PRs |
 
-1. Branch off the target integration branch (`release/v2.0` for v2 work, or `develop` for v1 fixes) using descriptive prefixes (`feat/`, `fix/`, `docs/`, `refactor/`).
-2. Run `composer check` locally and verify there are no PHP errors or broken paths.
+1. Branch off the target integration branch (`release/v2.0` for v2 work, or `develop` for staging fixes) using descriptive prefixes (`feat/`, `fix/`, `docs/`, `refactor/`).
+2. Run `composer check` (and `composer test:integration` when touching DB/HTTP flows) locally.
 3. Open a Pull Request targeting the appropriate branch — all required CI checks (`Lint, static analysis & unit tests`, `Integration tests (PHP + MySQL)`, and `Production Docker build & smoke check`) must pass before merging.
 
 For private security vulnerability reports, see **[SECURITY.md](SECURITY.md)**.
@@ -191,8 +202,8 @@ For private security vulnerability reports, see **[SECURITY.md](SECURITY.md)**.
 
 ### Roadmap
 
-- [x] **v1.0.0** — Baseline campus maintenance workflow, isolated `public/` webroot, Docker Compose (PHP 8.6 + MySQL 8.4), PHPStan/PHPUnit test suite, and automated CI/CD ([Release v1.0.0](https://github.com/JeriStack/CampusFix/releases/tag/v1.0.0)).
-- [ ] **v2.0.0** ([Milestone #1](https://github.com/JeriStack/CampusFix/milestone/1) on `release/v2.0`) — New features, architecture modernization, UI/UX redesign, and enhanced grouped-ticket & security workflows.
+- [x] **v1.0.0** — Baseline campus maintenance workflow, isolated `public/` webroot, Docker Compose, PHPStan/PHPUnit test suite, and automated CI/CD ([Release v1.0.0](https://github.com/JeriStack/CampusFix/releases/tag/v1.0.0)).
+- [x] **v2.0.0** (`release/v2.0`) — Normalized 7-table schema with v1->v2 migration, typed `Services`/`Helpers` layer, Maintenance Workbench, categories & user management, notifications, analytics & CSV reporting, private attachment proxy, and full security hardening.
 
 Follow progress or propose ideas via [GitHub Issues](https://github.com/JeriStack/CampusFix/issues) and [Discussions](https://github.com/JeriStack/CampusFix/discussions).
 

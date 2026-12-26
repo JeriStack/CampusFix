@@ -31,3 +31,7 @@ campusfix-staging.zip.sha256
 public/assets/uploads/*
 !public/assets/uploads/.gitkeep
 !public/assets/uploads/.htaccess
+storage/uploads/requests/*
+!storage/uploads/requests/.gitkeep
+storage/logs/*
+!storage/logs/.gitkeep

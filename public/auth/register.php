@@ -1,45 +1,126 @@
 <?php
-require_once dirname(__DIR__, 2) . '/src/includes/auth.php';
-requireSuperAdmin();
+
+declare(strict_types=1);
+
+require_once dirname(__DIR__, 2) . '/config/database.php';
+
+use CampusFix\Helpers\Security;
+use CampusFix\Helpers\Validator;
+use CampusFix\Services\AuthService;
+
+$isAdminProvisioning = false;
+$allowPublicRegistration = (bool) constant('ALLOW_PUBLIC_REGISTRATION');
+
+if (!$allowPublicRegistration) {
+    require_once dirname(__DIR__, 2) . '/src/includes/auth.php';
+    requireSuperAdmin();
+    $isAdminProvisioning = true;
+} elseif (isset($_SESSION['user_id'])) {
+    $authService = new AuthService($pdo);
+    $activeUser = $authService->validateActiveSession();
+
+    if ($activeUser !== null) {
+        if ((string) $activeUser['role'] === 'admin') {
+            $isAdminProvisioning = true;
+        } else {
+            Security::safeRedirect(Security::roleDashboardPath((string) $activeUser['role']));
+        }
+    } else {
+        $authService->logout();
+        if (session_status() === PHP_SESSION_NONE && PHP_SAPI !== 'cli' && !headers_sent()) {
+            session_start();
+        }
+        Security::rotateCsrfToken();
+    }
+}
+
+$roleLabels = $isAdminProvisioning
+    ? [
+        'student' => 'Student',
+        'teacher' => 'Teacher',
+        'staff' => 'Staff',
+        'maintenance' => 'Maintenance',
+        'admin' => 'Admin',
+    ]
+    : [
+        'student' => 'Student',
+        'teacher' => 'Teacher',
+        'staff' => 'Staff',
+    ];
+
+$allowedRoles = array_keys($roleLabels);
 
 $error = '';
 $success = '';
+$fullNameValue = '';
+$emailValue = '';
+$selectedRole = 'student';
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $full_name = trim($_POST['full_name'] ?? '');
-    $email = trim($_POST['email'] ?? '');
-    $password = $_POST['password'] ?? '';
-    $role = $_POST['role'] ?? 'student'; // Default role
-    $csrf = $_POST['csrf_token'] ?? '';
-    $valid_roles = ['student', 'teacher', 'staff', 'maintenance', 'admin'];
+if (Security::isPost()) {
+    $rawFullName = $_POST['full_name'] ?? '';
+    $rawEmail = $_POST['email'] ?? '';
+    $rawPassword = is_string($_POST['password'] ?? null) ? $_POST['password'] : '';
+    $rawRole = $_POST['role'] ?? 'student';
+    $csrf = is_string($_POST['csrf_token'] ?? null) ? $_POST['csrf_token'] : '';
 
-    if (!hash_equals($_SESSION['csrf_token'] ?? '', $csrf)) {
+    $fullNameValue = is_string($rawFullName) ? trim($rawFullName) : '';
+    $emailValue = is_string($rawEmail) ? trim($rawEmail) : '';
+    $selectedRole = is_string($rawRole) ? trim($rawRole) : 'student';
+
+    $fullName = Validator::requiredString($rawFullName, 2, 255);
+    $email = Validator::email($rawEmail);
+    $role = Validator::inAllowlist($rawRole, $allowedRoles);
+
+    if (!hash_equals(Security::csrfToken(), $csrf)) {
         $error = 'Invalid CSRF token.';
-    } elseif (empty($full_name) || empty($email) || empty($password)) {
-        $error = 'All fields are required.';
-    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+    } elseif ($fullName === null) {
+        $error = 'Please enter a valid full name (2 to 255 characters).';
+    } elseif ($email === null) {
         $error = 'Please enter a valid email address.';
-    } elseif (!in_array($role, $valid_roles, true)) {
+    } elseif (!Validator::password($rawPassword, 8, 128)) {
+        $error = 'Password must be between 8 and 128 characters.';
+    } elseif ($role === null) {
         $error = 'Invalid role selected.';
     } else {
-        // Check if email already exists
-        $stmt = $pdo->prepare("SELECT id FROM users WHERE email = ?");
+        $stmt = $pdo->prepare('SELECT id FROM users WHERE email = ? LIMIT 1');
         $stmt->execute([$email]);
-        if ($stmt->fetch()) {
+
+        if ($stmt->fetch() !== false) {
             $error = 'Email is already registered.';
         } else {
-            // Hash the password
-            $hashed_password = password_hash($password, PASSWORD_DEFAULT);
+            $hashedPassword = password_hash($rawPassword, PASSWORD_DEFAULT);
 
-            $stmt = $pdo->prepare("INSERT INTO users (full_name, email, password, role) VALUES (?, ?, ?, ?)");
-            if ($stmt->execute([$full_name, $email, $hashed_password, $role])) {
-                $success = 'User registered successfully! <a href="../admin/users.php" class="alert-link">Back to Manage Users</a>.';
-            } else {
-                $error = 'Something went wrong. Please try again.';
+            try {
+                $insertStmt = $pdo->prepare(
+                    "INSERT INTO users (full_name, email, password, role, status) VALUES (?, ?, ?, ?, 'active')"
+                );
+                if ($insertStmt->execute([$fullName, $email, $hashedPassword, $role])) {
+                    Security::rotateCsrfToken();
+                    Security::clearOldInput();
+                    $success = 'User registered successfully!';
+                    $fullNameValue = '';
+                    $emailValue = '';
+                    $selectedRole = 'student';
+                } else {
+                    $error = 'Something went wrong. Please try again.';
+                }
+            } catch (\PDOException $e) {
+                if ((string) $e->getCode() === '23000') {
+                    $error = 'Email is already registered.';
+                } else {
+                    throw $e;
+                }
             }
         }
     }
+
+    if ($error !== '') {
+        Security::flashOldInput($_POST);
+    }
 }
+
+$pageTitle = $isAdminProvisioning ? 'Register User' : 'Register';
+$csrfToken = Security::csrfToken();
 
 require_once dirname(__DIR__, 2) . '/src/includes/header.php';
 ?>
@@ -55,43 +136,55 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
             </div>
             <div class="card shadow-sm border-0">
                 <div class="card-header bg-primary text-white">
-                    <h4 class="mb-0"><i class="fa-solid fa-user-plus me-2"></i>Register</h4>
+                    <h4 class="mb-0"><i class="fa-solid fa-user-plus me-2" aria-hidden="true"></i>Register</h4>
                 </div>
                 <div class="card-body p-4">
-                    <?php if ($error): ?>
-                        <div class="alert alert-danger"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></div>
+                    <?php if ($error !== ''): ?>
+                        <div class="alert alert-danger" role="alert"><?= Security::e($error) ?></div>
                     <?php endif; ?>
-                    <?php if ($success): ?>
-                        <div class="alert alert-success"><?= $success ?></div>
+                    <?php if ($success !== ''): ?>
+                        <div class="alert alert-success" role="status">
+                            <?= Security::e($success) ?>
+                            <?php if ($isAdminProvisioning): ?>
+                                <a href="<?= Security::e(BASE_URL . '/admin/users.php') ?>" class="alert-link">Back to Manage Users</a>.
+                            <?php else: ?>
+                                <a href="<?= Security::e(BASE_URL . '/auth/login.php') ?>" class="alert-link">Proceed to Login</a>.
+                            <?php endif; ?>
+                        </div>
                     <?php else: ?>
                     <form method="POST" action="">
-                        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
+                        <input type="hidden" name="csrf_token" value="<?= Security::e($csrfToken) ?>">
                         <div class="mb-3">
                             <label for="full_name" class="form-label">Full Name</label>
-                            <input type="text" class="form-control" id="full_name" name="full_name" required>
+                            <input type="text" class="form-control" id="full_name" name="full_name" minlength="2" maxlength="255" autocomplete="name" value="<?= Security::e($fullNameValue) ?>" required>
                         </div>
                         <div class="mb-3">
                             <label for="email" class="form-label">Email address</label>
-                            <input type="email" class="form-control" id="email" name="email" required>
+                            <input type="email" class="form-control" id="email" name="email" maxlength="255" autocomplete="email" value="<?= Security::e($emailValue) ?>" required>
                         </div>
                         <div class="mb-3">
                             <label for="password" class="form-label">Password</label>
-                            <input type="password" class="form-control" id="password" name="password" required>
+                            <input type="password" class="form-control" id="password" name="password" minlength="8" maxlength="128" autocomplete="new-password" required>
+                            <div class="form-text">Must be at least 8 characters.</div>
                         </div>
                         <div class="mb-4">
                             <label for="role" class="form-label">Role</label>
                             <select class="form-select" id="role" name="role" required>
-                                <option value="student">Student</option>
-                                <option value="teacher">Teacher</option>
-                                <option value="staff">Staff</option>
-                                <option value="maintenance">Maintenance</option>
-                                <option value="admin">Admin</option>
+                                <?php foreach ($roleLabels as $roleKey => $roleLabel): ?>
+                                    <option value="<?= Security::e($roleKey) ?>" <?= $selectedRole === $roleKey ? 'selected' : '' ?>>
+                                        <?= Security::e($roleLabel) ?>
+                                    </option>
+                                <?php endforeach; ?>
                             </select>
                         </div>
                         <button type="submit" class="btn btn-primary w-100 py-2">Register</button>
                     </form>
                     <div class="mt-4 text-center">
-                        <p class="mb-0">Already have an account? <a href="login.php">Login here</a>.</p>
+                        <?php if ($isAdminProvisioning): ?>
+                            <p class="mb-0"><a href="<?= Security::e(BASE_URL . '/admin/users.php') ?>">Back to Manage Users</a></p>
+                        <?php else: ?>
+                            <p class="mb-0">Already have an account? <a href="login.php">Login here</a>.</p>
+                        <?php endif; ?>
                     </div>
                     <?php endif; ?>
                 </div>

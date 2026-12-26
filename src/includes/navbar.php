@@ -1,8 +1,70 @@
 <?php
-$user_role = isset($_SESSION['user_role']) ? $_SESSION['user_role'] : '';
+
+declare(strict_types=1);
+
+use CampusFix\Helpers\Badges;
+use CampusFix\Helpers\Security;
+use CampusFix\Services\NotificationService;
+
+$navUserId = isset($_SESSION['user_id']) && is_numeric($_SESSION['user_id'])
+    ? (int) $_SESSION['user_id']
+    : 0;
+$navUserRole = isset($_SESSION['user_role']) && is_string($_SESSION['user_role'])
+    ? $_SESSION['user_role']
+    : '';
+$navFullName = isset($_SESSION['full_name']) && is_string($_SESSION['full_name']) && trim($_SESSION['full_name']) !== ''
+    ? trim($_SESSION['full_name'])
+    : 'User';
+$navIsAuthenticated = $navUserId > 0 && $navUserRole !== '';
+
+$navNameParts = preg_split('/\s+/', $navFullName);
+$navFirstName = (is_array($navNameParts) && isset($navNameParts[0]) && $navNameParts[0] !== '')
+    ? $navNameParts[0]
+    : $navFullName;
+$navInitials = '';
+if (is_array($navNameParts)) {
+    foreach ($navNameParts as $part) {
+        if ($part !== '') {
+            $navInitials .= mb_strtoupper(mb_substr($part, 0, 1));
+        }
+    }
+}
+$navInitials = mb_substr($navInitials !== '' ? $navInitials : 'U', 0, 2);
+
+$navCurrentPath = str_replace(
+    '\\',
+    '/',
+    isset($_SERVER['PHP_SELF']) && is_string($_SERVER['PHP_SELF']) ? $_SERVER['PHP_SELF'] : ''
+);
+
+$navIsActive = static function (string ...$suffixes) use ($navCurrentPath): bool {
+    foreach ($suffixes as $suffix) {
+        if (str_ends_with($navCurrentPath, $suffix)) {
+            return true;
+        }
+    }
+
+    return false;
+};
+
+$navUnreadCount = 0;
+if ($navIsAuthenticated && isset($pdo) && $pdo instanceof \PDO) {
+    try {
+        $navNotificationService = new NotificationService($pdo);
+        $navUnreadCount = $navNotificationService->unreadCount($navUserId);
+    } catch (\Throwable) {
+        $navUnreadCount = 0;
+    }
+}
+
+$navUnreadBadgeText = $navUnreadCount > 99 ? '99+' : (string) $navUnreadCount;
+$navNotificationsAriaLabel = $navUnreadCount > 0
+    ? sprintf('Notifications (%d unread)', $navUnreadCount)
+    : 'Notifications';
+$navCsrfToken = $navIsAuthenticated ? Security::csrfToken() : '';
 ?>
-<div class="container px-0">
-    <nav class="navbar navbar-expand-lg glass-navbar sticky-top w-100 px-3 px-lg-4">
+<div class="container-lg px-0 cf-navbar-wrap">
+    <nav class="navbar navbar-expand-lg glass-navbar w-100 px-3 px-xl-4" aria-label="Main navigation">
         <div class="container-fluid px-0">
             <a class="navbar-brand d-flex align-items-center" href="<?= BASE_URL ?>/index.php">
                 <span class="brand-logo-switch me-2" aria-hidden="true">
@@ -17,47 +79,67 @@ $user_role = isset($_SESSION['user_role']) ? $_SESSION['user_role'] : '';
 
             <div class="collapse navbar-collapse" id="navbarCollapse">
                 <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-                    <?php if ($user_role === 'student' || $user_role === 'teacher' || $user_role === 'staff'): ?>
-                        <!-- Regular User Links -->
+                    <?php if (in_array($navUserRole, ['student', 'teacher', 'staff'], true)): ?>
                         <li class="nav-item">
-                            <a class="nav-link" href="<?= BASE_URL ?>/user/dashboard.php">Dashboard</a>
+                            <a class="nav-link text-nowrap <?= $navIsActive('/user/dashboard.php') ? 'active' : '' ?>" href="<?= BASE_URL ?>/user/dashboard.php" <?= $navIsActive('/user/dashboard.php') ? 'aria-current="page"' : '' ?>>Dashboard</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" href="<?= BASE_URL ?>/user/submit_request.php">Submit Request</a>
+                            <a class="nav-link text-nowrap <?= $navIsActive('/user/submit_request.php') ? 'active' : '' ?>" href="<?= BASE_URL ?>/user/submit_request.php" <?= $navIsActive('/user/submit_request.php') ? 'aria-current="page"' : '' ?>>Submit Request</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" href="<?= BASE_URL ?>/user/my_requests.php">My Requests</a>
+                            <a class="nav-link text-nowrap <?= $navIsActive('/user/my_requests.php', '/user/request_view.php') ? 'active' : '' ?>" href="<?= BASE_URL ?>/user/my_requests.php" <?= $navIsActive('/user/my_requests.php', '/user/request_view.php') ? 'aria-current="page"' : '' ?>>My Requests</a>
                         </li>
-                    <?php elseif ($user_role === 'admin' || $user_role === 'maintenance'): ?>
-                        <!-- Admin / Maintenance Links -->
+                    <?php elseif ($navUserRole === 'maintenance'): ?>
                         <li class="nav-item">
-                            <a class="nav-link" href="<?= BASE_URL ?>/admin/dashboard.php">Dashboard</a>
+                            <a class="nav-link text-nowrap <?= $navIsActive('/maintenance/dashboard.php') ? 'active' : '' ?>" href="<?= BASE_URL ?>/maintenance/dashboard.php" <?= $navIsActive('/maintenance/dashboard.php') ? 'aria-current="page"' : '' ?>>Dashboard</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" href="<?= BASE_URL ?>/admin/requests.php">All Requests</a>
+                            <a class="nav-link text-nowrap <?= $navIsActive('/maintenance/requests.php', '/maintenance/request_view.php') ? 'active' : '' ?>" href="<?= BASE_URL ?>/maintenance/requests.php" <?= $navIsActive('/maintenance/requests.php', '/maintenance/request_view.php') ? 'aria-current="page"' : '' ?>>Request Queue</a>
                         </li>
-                        <?php if ($user_role === 'admin'): ?>
-                            <li class="nav-item">
-                                <a class="nav-link" href="<?= BASE_URL ?>/admin/users.php">Manage Users</a>
-                            </li>
-                        <?php endif; ?>
+                        <li class="nav-item">
+                            <a class="nav-link text-nowrap <?= $navIsActive('/maintenance/history.php') ? 'active' : '' ?>" href="<?= BASE_URL ?>/maintenance/history.php" <?= $navIsActive('/maintenance/history.php') ? 'aria-current="page"' : '' ?>>My History</a>
+                        </li>
+                    <?php elseif ($navUserRole === 'admin'): ?>
+                        <li class="nav-item">
+                            <a class="nav-link text-nowrap <?= $navIsActive('/admin/dashboard.php') ? 'active' : '' ?>" href="<?= BASE_URL ?>/admin/dashboard.php" <?= $navIsActive('/admin/dashboard.php') ? 'aria-current="page"' : '' ?>>Dashboard</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-nowrap <?= $navIsActive('/admin/requests.php', '/admin/request_view.php') ? 'active' : '' ?>" href="<?= BASE_URL ?>/admin/requests.php" <?= $navIsActive('/admin/requests.php', '/admin/request_view.php') ? 'aria-current="page"' : '' ?>>All Requests</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-nowrap <?= $navIsActive('/admin/categories.php') ? 'active' : '' ?>" href="<?= BASE_URL ?>/admin/categories.php" <?= $navIsActive('/admin/categories.php') ? 'aria-current="page"' : '' ?>>Categories</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-nowrap <?= $navIsActive('/admin/users.php', '/admin/user_view.php') ? 'active' : '' ?>" href="<?= BASE_URL ?>/admin/users.php" <?= $navIsActive('/admin/users.php', '/admin/user_view.php') ? 'aria-current="page"' : '' ?>>Users</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-nowrap <?= $navIsActive('/admin/reports.php') ? 'active' : '' ?>" href="<?= BASE_URL ?>/admin/reports.php" <?= $navIsActive('/admin/reports.php') ? 'aria-current="page"' : '' ?>>Reports</a>
+                        </li>
                     <?php else: ?>
-                        <!-- Guest Links -->
                         <li class="nav-item">
-                            <a class="nav-link <?= basename($_SERVER['PHP_SELF']) == 'index.php' ? 'active' : '' ?>" href="<?= BASE_URL ?>/index.php" aria-label="Home">
+                            <a class="nav-link <?= $navIsActive('/index.php') ? 'active' : '' ?>" href="<?= BASE_URL ?>/index.php" aria-label="Home" <?= $navIsActive('/index.php') ? 'aria-current="page"' : '' ?>>
                                 <i class="fa-solid fa-house" aria-hidden="true"></i>
                             </a>
                         </li>
                     <?php endif; ?>
                 </ul>
 
-                <ul class="navbar-nav ms-auto align-items-lg-center gap-2">
-                    <?php if ($user_role): ?>
-                        <li class="nav-item">
-                            <span class="nav-link navbar-user-label me-lg-1">
-                                <i class="fa-solid fa-user me-1" aria-hidden="true"></i>
-                                <?= htmlspecialchars($_SESSION['full_name'] ?? 'User', ENT_QUOTES, 'UTF-8') ?>
-                            </span>
+                <ul class="navbar-nav cf-nav-controls ms-auto align-items-lg-center gap-2 mt-2 mt-lg-0 pt-2 pt-lg-0">
+                    <?php if ($navIsAuthenticated): ?>
+                        <li class="nav-item d-flex align-items-center">
+                            <a
+                                class="nav-link nav-notif-btn position-relative d-inline-flex align-items-center justify-content-center <?= $navIsActive('/notifications.php') ? 'active' : '' ?>"
+                                href="<?= BASE_URL ?>/notifications.php"
+                                aria-label="<?= Security::e($navNotificationsAriaLabel) ?>"
+                                title="<?= Security::e($navNotificationsAriaLabel) ?>"
+                                <?= $navIsActive('/notifications.php') ? 'aria-current="page"' : '' ?>
+                            >
+                                <i class="fa-solid fa-bell" aria-hidden="true"></i>
+                                <span class="d-lg-none ms-2">Notifications</span>
+                                <?php if ($navUnreadCount > 0): ?>
+                                    <span class="badge rounded-pill bg-danger nav-notif-badge ms-1"><?= Security::e($navUnreadBadgeText) ?></span>
+                                <?php endif; ?>
+                            </a>
                         </li>
                     <?php endif; ?>
 
@@ -78,9 +160,62 @@ $user_role = isset($_SESSION['user_role']) ? $_SESSION['user_role'] : '';
                         </button>
                     </li>
 
-                    <?php if ($user_role): ?>
-                        <li class="nav-item d-flex align-items-center">
-                            <a class="nav-link btn btn-danger text-white px-3 py-2 rounded-pill glass-btn-logout" href="<?= BASE_URL ?>/auth/logout.php">Logout</a>
+                    <?php if ($navIsAuthenticated): ?>
+                        <li class="nav-item dropdown cf-account-dropdown d-lg-flex align-items-lg-center">
+                            <button
+                                type="button"
+                                id="navAccountDropdown"
+                                class="btn cf-account-pill dropdown-toggle d-inline-flex align-items-center gap-2 <?= $navIsActive('/profile.php') ? 'active' : '' ?>"
+                                data-bs-toggle="dropdown"
+                                data-bs-auto-close="true"
+                                aria-expanded="false"
+                                aria-label="Account menu for <?= Security::e($navFullName) ?>"
+                            >
+                                <span class="cf-account-avatar" aria-hidden="true"><?= Security::e($navInitials) ?></span>
+                                <span class="cf-account-name"><?= Security::e($navFirstName) ?></span>
+                            </button>
+
+                            <ul class="dropdown-menu dropdown-menu-end cf-account-menu shadow-lg" aria-labelledby="navAccountDropdown">
+                                <li class="cf-account-menu-header px-3 py-2">
+                                    <div class="fw-semibold cf-account-menu-fullname text-break"><?= Security::e($navFullName) ?></div>
+                                    <div class="mt-1"><?= Badges::roleBadge($navUserRole) ?></div>
+                                </li>
+                                <li><hr class="dropdown-divider my-1"></li>
+                                <li>
+                                    <a
+                                        class="dropdown-item cf-account-menu-item d-flex align-items-center gap-2 <?= $navIsActive('/profile.php') ? 'active' : '' ?>"
+                                        href="<?= BASE_URL ?>/profile.php"
+                                        <?= $navIsActive('/profile.php') ? 'aria-current="page"' : '' ?>
+                                    >
+                                        <i class="fa-solid fa-user-shield cf-account-menu-icon" aria-hidden="true"></i>
+                                        <span>Account &amp; Password</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a
+                                        class="dropdown-item cf-account-menu-item d-flex align-items-center justify-content-between gap-2 <?= $navIsActive('/notifications.php') ? 'active' : '' ?>"
+                                        href="<?= BASE_URL ?>/notifications.php"
+                                    >
+                                        <span class="d-inline-flex align-items-center gap-2">
+                                            <i class="fa-solid fa-bell cf-account-menu-icon" aria-hidden="true"></i>
+                                            <span>Notifications</span>
+                                        </span>
+                                        <?php if ($navUnreadCount > 0): ?>
+                                            <span class="badge rounded-pill bg-danger"><?= Security::e($navUnreadBadgeText) ?></span>
+                                        <?php endif; ?>
+                                    </a>
+                                </li>
+                                <li><hr class="dropdown-divider my-1"></li>
+                                <li class="px-2 pb-1">
+                                    <form method="POST" action="<?= BASE_URL ?>/auth/logout.php" class="m-0">
+                                        <input type="hidden" name="csrf_token" value="<?= Security::e($navCsrfToken) ?>">
+                                        <button type="submit" class="dropdown-item cf-dropdown-danger rounded-2 d-flex align-items-center gap-2">
+                                            <i class="fa-solid fa-right-from-bracket cf-account-menu-icon" aria-hidden="true"></i>
+                                            <span>Logout</span>
+                                        </button>
+                                    </form>
+                                </li>
+                            </ul>
                         </li>
                     <?php endif; ?>
                 </ul>

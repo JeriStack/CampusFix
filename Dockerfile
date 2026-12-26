@@ -14,6 +14,9 @@ WORKDIR /var/www/html
 COPY config/ /var/www/html/config/
 COPY src/ /var/www/html/src/
 COPY public/ /var/www/html/public/
+COPY storage/ /var/www/html/storage/
 
 RUN mkdir -p /var/www/html/public/assets/uploads \
-    && chown -R www-data:www-data /var/www/html/public/assets/uploads
+        /var/www/html/storage/uploads/requests \
+        /var/www/html/storage/logs \
+    && chown -R www-data:www-data /var/www/html/public/assets/uploads /var/www/html/storage

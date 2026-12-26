@@ -1,5 +1,11 @@
 <?php
+
+declare(strict_types=1);
+
 require_once dirname(__DIR__, 2) . '/config/database.php';
+
+use CampusFix\Helpers\Security;
+use CampusFix\Services\AuthService;
 
 $acceptHeader = isset($_SERVER['HTTP_ACCEPT']) && is_string($_SERVER['HTTP_ACCEPT'])
     ? $_SERVER['HTTP_ACCEPT']
@@ -21,63 +27,56 @@ $sendJson = static function (int $statusCode, array $payload): never {
     exit();
 };
 
-// Redirect if already logged in (must run before any HTML output)
-if (isset($_SESSION['user_id'])) {
-    $alreadyLoggedInRedirect = ($_SESSION['user_role'] === 'admin' || $_SESSION['user_role'] === 'maintenance')
-        ? BASE_URL . '/admin/dashboard.php'
-        : BASE_URL . '/user/dashboard.php';
+$authService = new AuthService($pdo);
 
-    if ($_SERVER['REQUEST_METHOD'] === 'POST' && $isJsonRequest) {
-        $sendJson(200, [
-            'ok' => true,
-            'redirect' => $alreadyLoggedInRedirect,
-        ]);
+// Redirect if already logged in with a valid active session (must run before any HTML output)
+if (isset($_SESSION['user_id'])) {
+    $activeUser = $authService->validateActiveSession();
+
+    if ($activeUser !== null) {
+        $alreadyLoggedInRedirect = Security::roleDashboardPath((string) $activeUser['role']);
+
+        if (Security::isPost() && $isJsonRequest) {
+            $sendJson(200, [
+                'ok' => true,
+                'redirect' => $alreadyLoggedInRedirect,
+            ]);
+        }
+
+        Security::safeRedirect($alreadyLoggedInRedirect);
     }
 
-    header('Location: ' . $alreadyLoggedInRedirect);
-    exit();
+    // Stale or deactivated session: clean up and start a fresh guest session for login
+    $authService->logout();
+    if (session_status() === PHP_SESSION_NONE && PHP_SAPI !== 'cli' && !headers_sent()) {
+        session_start();
+    }
+    Security::rotateCsrfToken();
 }
 
 $error = '';
 $emailValue = '';
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $email = trim((string) ($_POST['email'] ?? ''));
-    $password = (string) ($_POST['password'] ?? '');
-    $csrf = (string) ($_POST['csrf_token'] ?? '');
+if (Security::isPost()) {
+    $email = isset($_POST['email']) && is_string($_POST['email']) ? trim($_POST['email']) : '';
+    $password = is_string($_POST['password'] ?? null) ? $_POST['password'] : '';
+    $csrf = is_string($_POST['csrf_token'] ?? null) ? $_POST['csrf_token'] : '';
     $emailValue = $email;
 
-    if (empty($_SESSION['csrf_token']) || !is_string($_SESSION['csrf_token'])) {
-        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
-    }
-
+    $sessionCsrf = Security::csrfToken();
     $statusCode = 200;
 
-    if (!hash_equals($_SESSION['csrf_token'], $csrf)) {
+    if (!hash_equals($sessionCsrf, $csrf)) {
         $error = 'Invalid CSRF token.';
         $statusCode = 403;
     } elseif ($email === '' || $password === '') {
         $error = 'Please enter both email and password.';
         $statusCode = 400;
     } else {
-        $stmt = $pdo->prepare('SELECT * FROM users WHERE email = ?');
-        $stmt->execute([$email]);
-        $user = $stmt->fetch();
+        $result = $authService->attemptLogin($email, $password, Security::clientIp());
 
-        // Verify user exists and password is correct
-        if (is_array($user) && password_verify($password, (string) $user['password'])) {
-            // Prevent session fixation and rotate CSRF token
-            session_regenerate_id(true);
-            $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
-
-            // Store authenticated session variables
-            $_SESSION['user_id'] = $user['id'];
-            $_SESSION['full_name'] = $user['full_name'];
-            $_SESSION['user_role'] = $user['role'];
-
-            $redirectUrl = ($user['role'] === 'admin' || $user['role'] === 'maintenance')
-                ? BASE_URL . '/admin/dashboard.php'
-                : BASE_URL . '/user/dashboard.php';
+        if ($result['ok'] && isset($result['user'])) {
+            $redirectUrl = Security::roleDashboardPath((string) $result['user']['role']);
 
             if ($isJsonRequest) {
                 $sendJson(200, [
@@ -86,23 +85,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 ]);
             }
 
-            // Redirect based on role
-            header('Location: ' . $redirectUrl);
-            exit();
-        } else {
-            $error = 'Invalid email or password.';
-            $statusCode = 401;
+            Security::safeRedirect($redirectUrl);
         }
+
+        $error = $result['error'] ?? 'Invalid email or password.';
+        $statusCode = $result['status'];
     }
 
     if ($isJsonRequest) {
         $sendJson($statusCode, [
             'ok' => false,
             'error' => $error,
-            'csrf_token' => $_SESSION['csrf_token'],
+            'csrf_token' => Security::csrfToken(),
         ]);
     }
+
+    http_response_code($statusCode);
 }
+
+$pageTitle = 'Sign In';
+$csrfToken = Security::csrfToken();
+$allowPublicRegistration = (bool) constant('ALLOW_PUBLIC_REGISTRATION');
 
 require_once dirname(__DIR__, 2) . '/src/includes/header.php';
 ?>
@@ -118,17 +121,17 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
             </div>
             <div class="card shadow-sm border-0">
                 <div class="card-header bg-primary text-white">
-                    <h4 class="mb-0"><i class="fa-solid fa-right-to-bracket me-2"></i>Login</h4>
+                    <h4 class="mb-0"><i class="fa-solid fa-right-to-bracket me-2" aria-hidden="true"></i>Login</h4>
                 </div>
                 <div class="card-body p-4">
-                    <?php if ($error): ?>
-                        <div class="alert alert-danger" role="alert"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></div>
+                    <?php if ($error !== ''): ?>
+                        <div class="alert alert-danger" role="alert"><?= Security::e($error) ?></div>
                     <?php endif; ?>
                     <form method="POST" action="">
-                        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars((string) $_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
+                        <input type="hidden" name="csrf_token" value="<?= Security::e($csrfToken) ?>">
                         <div class="mb-3">
                             <label for="email" class="form-label">Email address</label>
-                            <input type="email" class="form-control" id="email" name="email" autocomplete="email" value="<?= htmlspecialchars($emailValue, ENT_QUOTES, 'UTF-8') ?>" required>
+                            <input type="email" class="form-control" id="email" name="email" autocomplete="email" value="<?= Security::e($emailValue) ?>" required>
                         </div>
                         <div class="mb-4">
                             <label for="password" class="form-label">Password</label>
@@ -136,6 +139,11 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
                         </div>
                         <button type="submit" class="btn btn-success w-100 py-2">Login</button>
                     </form>
+                    <?php if ($allowPublicRegistration): ?>
+                        <div class="mt-4 text-center">
+                            <p class="mb-0">Need an account? <a href="register.php">Register here</a>.</p>
+                        </div>
+                    <?php endif; ?>
                 </div>
             </div>
         </div>

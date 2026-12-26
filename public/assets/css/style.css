@@ -127,6 +127,26 @@
 
     --campus-table-light-bg: var(--campus-surface-subtle-dark);
     --campus-table-dark-bg: #0b1322;
+
+    /* Bootstrap 5.3 Dark Mode Semantic Token Overrides */
+    --bs-body-color: var(--campus-ink-dark);
+    --bs-body-color-rgb: 230, 237, 246;
+    --bs-body-bg: var(--campus-background-dark);
+    --bs-body-bg-rgb: 8, 17, 32;
+    --bs-secondary-color: var(--campus-muted-dark);
+    --bs-secondary-bg-subtle: rgba(148, 163, 184, 0.22);
+    --bs-secondary-text-emphasis: #e2e8f0;
+    --bs-dark-bg-subtle: rgba(148, 163, 184, 0.22);
+    --bs-dark-text-emphasis: #f1f5f9;
+    --bs-primary-bg-subtle: rgba(56, 189, 248, 0.16);
+    --bs-primary-text-emphasis: #7dd3fc;
+    --bs-warning-bg-subtle: rgba(245, 158, 11, 0.2);
+    --bs-warning-text-emphasis: #fcd34d;
+    --bs-info-bg-subtle: rgba(56, 189, 248, 0.18);
+    --bs-info-text-emphasis: #7dd3fc;
+    --bs-success-bg-subtle: rgba(16, 185, 129, 0.2);
+    --bs-success-text-emphasis: #6ee7b7;
+    --bs-border-color: var(--campus-border-dark);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -171,6 +191,25 @@
 
         --campus-table-light-bg: var(--campus-surface-subtle-dark);
         --campus-table-dark-bg: #0b1322;
+
+        --bs-body-color: var(--campus-ink-dark);
+        --bs-body-color-rgb: 230, 237, 246;
+        --bs-body-bg: var(--campus-background-dark);
+        --bs-body-bg-rgb: 8, 17, 32;
+        --bs-secondary-color: var(--campus-muted-dark);
+        --bs-secondary-bg-subtle: rgba(148, 163, 184, 0.22);
+        --bs-secondary-text-emphasis: #e2e8f0;
+        --bs-dark-bg-subtle: rgba(148, 163, 184, 0.22);
+        --bs-dark-text-emphasis: #f1f5f9;
+        --bs-primary-bg-subtle: rgba(56, 189, 248, 0.16);
+        --bs-primary-text-emphasis: #7dd3fc;
+        --bs-warning-bg-subtle: rgba(245, 158, 11, 0.2);
+        --bs-warning-text-emphasis: #fcd34d;
+        --bs-info-bg-subtle: rgba(56, 189, 248, 0.18);
+        --bs-info-text-emphasis: #7dd3fc;
+        --bs-success-bg-subtle: rgba(16, 185, 129, 0.2);
+        --bs-success-text-emphasis: #6ee7b7;
+        --bs-border-color: var(--campus-border-dark);
     }
 }
 
@@ -373,6 +412,23 @@ a {
     color: #ffffff;
 }
 
+.btn-outline-warning {
+    color: #92400e;
+    border-color: #d97706;
+}
+
+.btn-outline-warning:hover,
+.btn-outline-warning:focus-visible {
+    background-color: #d97706;
+    border-color: #d97706;
+    color: #ffffff;
+}
+
+.form-select option {
+    background-color: var(--campus-surface);
+    color: var(--campus-ink);
+}
+
 .table {
     --bs-table-color: var(--campus-ink);
     --bs-table-bg: var(--campus-surface);
@@ -409,6 +465,19 @@ a {
 }
 
 /* System-Wide Dark Mode Utility & Bootstrap Component Overrides */
+:root[data-theme="dark"] .text-body {
+    color: var(--campus-ink) !important;
+}
+
+:root[data-theme="dark"] .bg-secondary-subtle,
+:root[data-theme="dark"] .bg-dark-subtle {
+    background-color: rgba(148, 163, 184, 0.22) !important;
+}
+
+:root[data-theme="dark"] .text-secondary-emphasis {
+    color: #e2e8f0 !important;
+}
+
 :root[data-theme="dark"] .text-muted,
 :root[data-theme="dark"] .text-secondary,
 :root[data-theme="dark"] .text-black-50 {
@@ -458,10 +527,63 @@ a {
     color: #f8fafc;
 }
 
+:root[data-theme="dark"] .btn-outline-warning {
+    color: #fcd34d;
+    border-color: rgba(251, 191, 36, 0.65);
+}
+
+:root[data-theme="dark"] .btn-outline-warning:hover,
+:root[data-theme="dark"] .btn-outline-warning:focus-visible {
+    background-color: #f59e0b;
+    border-color: #f59e0b;
+    color: #0f172a;
+}
+
+:root[data-theme="dark"] .btn-close {
+    filter: invert(1) grayscale(100%) brightness(200%);
+}
+
+:root[data-theme="dark"] .alert-success {
+    background-color: #0b2e22;
+    border-color: #166534;
+    color: #a7f3d0;
+}
+
+:root[data-theme="dark"] .alert-danger {
+    background-color: #35141a;
+    border-color: #991b1b;
+    color: #fecaca;
+}
+
+:root[data-theme="dark"] .alert-warning {
+    background-color: #33260b;
+    border-color: #92400e;
+    color: #fde68a;
+}
+
+:root[data-theme="dark"] .alert-info {
+    background-color: #0c283d;
+    border-color: #075985;
+    color: #bae6fd;
+}
+
+:root[data-theme="dark"] .glass-navbar {
+    --bs-navbar-toggler-icon-bg: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba%28255, 255, 255, 0.85%29' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+}
+
+:root[data-theme="dark"] .form-control[type="date"]::-webkit-calendar-picker-indicator {
+    filter: invert(0.88) brightness(1.1);
+    opacity: 0.9;
+}
+
 :root[data-theme="dark"] .dropdown-menu {
     background-color: var(--campus-surface);
     border-color: var(--campus-border);
     color: var(--campus-ink);
+}
+
+:root[data-theme="dark"] .dropdown-divider {
+    border-top-color: var(--campus-border);
 }
 
 :root[data-theme="dark"] .dropdown-item {
@@ -474,7 +596,26 @@ a {
     color: #ffffff;
 }
 
+:root[data-theme="dark"] .dropdown-item.active,
+:root[data-theme="dark"] .dropdown-item:active {
+    background-color: rgba(56, 189, 248, 0.18);
+    color: #7dd3fc;
+}
+
 @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .text-body {
+        color: var(--campus-ink) !important;
+    }
+
+    :root:not([data-theme="light"]) .bg-secondary-subtle,
+    :root:not([data-theme="light"]) .bg-dark-subtle {
+        background-color: rgba(148, 163, 184, 0.22) !important;
+    }
+
+    :root:not([data-theme="light"]) .text-secondary-emphasis {
+        color: #e2e8f0 !important;
+    }
+
     :root:not([data-theme="light"]) .text-muted,
     :root:not([data-theme="light"]) .text-secondary,
     :root:not([data-theme="light"]) .text-black-50 {
@@ -524,6 +665,49 @@ a {
         color: #f8fafc;
     }
 
+    :root:not([data-theme="light"]) .btn-outline-warning {
+        color: #fcd34d;
+        border-color: rgba(251, 191, 36, 0.65);
+    }
+
+    :root:not([data-theme="light"]) .btn-outline-warning:hover,
+    :root:not([data-theme="light"]) .btn-outline-warning:focus-visible {
+        background-color: #f59e0b;
+        border-color: #f59e0b;
+        color: #0f172a;
+    }
+
+    :root:not([data-theme="light"]) .form-control[type="date"]::-webkit-calendar-picker-indicator {
+        filter: invert(0.88) brightness(1.1);
+        opacity: 0.9;
+    }
+
+    :root:not([data-theme="light"]) .dropdown-menu {
+        background-color: var(--campus-surface);
+        border-color: var(--campus-border);
+        color: var(--campus-ink);
+    }
+
+    :root:not([data-theme="light"]) .dropdown-divider {
+        border-top-color: var(--campus-border);
+    }
+
+    :root:not([data-theme="light"]) .dropdown-item {
+        color: var(--campus-ink);
+    }
+
+    :root:not([data-theme="light"]) .dropdown-item:hover,
+    :root:not([data-theme="light"]) .dropdown-item:focus {
+        background-color: var(--campus-surface-subtle);
+        color: #ffffff;
+    }
+
+    :root:not([data-theme="light"]) .dropdown-item.active,
+    :root:not([data-theme="light"]) .dropdown-item:active {
+        background-color: rgba(56, 189, 248, 0.18);
+        color: #7dd3fc;
+    }
+
     :root:not([data-theme="light"]) .btn-close {
         filter: invert(1) grayscale(100%) brightness(200%);
     }
@@ -558,7 +742,14 @@ a {
 }
 
 /* Glassmorphism Navbar - Adaptive Light & Dark Glass */
+.cf-navbar-wrap {
+    position: relative;
+    z-index: 1030;
+}
+
 .glass-navbar {
+    position: relative;
+    z-index: 1030;
     background: var(--campus-nav-bg) !important;
     backdrop-filter: blur(18px);
     -webkit-backdrop-filter: blur(18px);
@@ -583,6 +774,16 @@ a {
         border-right: none;
         border-top: none;
     }
+
+    .glass-navbar .cf-nav-controls {
+        border-top: 1px solid var(--campus-border);
+    }
+
+    .glass-navbar .cf-account-menu {
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+    }
 }
 
 /* Navbar branding */
@@ -590,8 +791,9 @@ a {
     font-weight: 700;
     color: var(--campus-nav-brand) !important;
     transition: color 0.25s ease, opacity 0.25s ease;
-    font-size: 1.4rem;
+    font-size: 1.35rem;
     letter-spacing: -0.5px;
+    margin-right: 1rem;
 }
 
 .glass-navbar .navbar-brand:hover {
@@ -611,9 +813,16 @@ a {
 .glass-navbar .nav-link {
     color: var(--campus-nav-link) !important;
     font-weight: 500;
-    font-size: 1.02rem;
+    font-size: 0.96rem;
     transition: color 0.25s ease, text-shadow 0.25s ease;
-    padding: 0.5rem 1rem !important;
+    padding: 0.5rem 0.72rem !important;
+}
+
+@media (min-width: 1200px) {
+    .glass-navbar .nav-link {
+        font-size: 0.98rem;
+        padding: 0.5rem 0.85rem !important;
+    }
 }
 
 .glass-navbar a.nav-link:not(.btn):hover,
@@ -1347,11 +1556,627 @@ a {
     }
 }
 
+/* ==========================================================================
+   Wave 2 Shared UI Components: Timeline, Notifications, Reports, Pagination, Image Preview
+   ========================================================================== */
+
+/* Timeline (.cf-timeline / .cf-timeline-item) */
+.cf-timeline {
+    position: relative;
+    padding-left: 1.5rem;
+    margin: 0;
+}
+
+.cf-timeline::before {
+    content: "";
+    position: absolute;
+    top: 0.4rem;
+    bottom: 0.4rem;
+    left: 0.42rem;
+    width: 2px;
+    background-color: var(--campus-border);
+}
+
+.cf-timeline-item {
+    position: relative;
+    padding: 0.85rem 1rem;
+    margin-bottom: 0.85rem;
+    border-radius: 12px;
+    background-color: var(--campus-surface-subtle);
+    border: 1px solid var(--campus-border);
+}
+
+.cf-timeline-item:last-child {
+    margin-bottom: 0;
+}
+
+.cf-timeline-item::before {
+    content: "";
+    position: absolute;
+    left: -1.42rem;
+    top: 1.05rem;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background-color: var(--campus-blue);
+    border: 2px solid var(--campus-surface);
+    box-shadow: 0 0 0 2px var(--campus-border);
+}
+
+.cf-timeline-item-internal {
+    background-color: rgba(245, 158, 11, 0.08);
+    border-color: rgba(245, 158, 11, 0.35);
+}
+
+.cf-timeline-item-internal::before {
+    background-color: #d97706;
+}
+
+/* Navbar Notifications Bell (.nav-notif-btn / .nav-notif-badge) */
+.glass-navbar .nav-notif-btn {
+    min-height: 40px;
+    padding: 0.45rem 0.75rem !important;
+    border-radius: 999px;
+    transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.glass-navbar .nav-notif-btn:hover {
+    background-color: rgba(0, 120, 215, 0.1);
+}
+
+.glass-navbar .nav-notif-btn.active::after,
+.glass-navbar .nav-notif-btn:hover::after {
+    display: none;
+}
+
+.nav-notif-badge {
+    font-size: 0.68rem;
+    font-weight: 700;
+    line-height: 1;
+    padding: 0.28em 0.5em;
+    min-width: 1.25rem;
+}
+
+/* Notification Center Items (.cf-notif-item) */
+.cf-notif-item {
+    background-color: var(--campus-surface);
+    color: var(--campus-ink);
+    border-color: var(--campus-border);
+    transition: background-color 0.2s ease;
+}
+
+.cf-notif-item:hover {
+    background-color: var(--campus-surface-subtle) !important;
+}
+
+.cf-notif-item.cf-notif-unread {
+    background-color: rgba(0, 120, 215, 0.05) !important;
+}
+
+/* Analytics & Reports Progress Bars (.cf-report-bar) */
+.cf-report-bar {
+    width: 100%;
+    height: 8px;
+    border-radius: 999px;
+    background-color: rgba(148, 163, 184, 0.22);
+    overflow: hidden;
+}
+
+.cf-report-bar-fill {
+    height: 100%;
+    min-width: 0;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #0078d7, #38bdf8);
+    transition: width 0.35s ease;
+}
+
+.cf-report-bar-fill-success {
+    background: linear-gradient(90deg, #16a34a, #34d399);
+}
+
+.cf-report-bar-fill-warning {
+    background: linear-gradient(90deg, #d97706, #fbbf24);
+}
+
+/* Image Upload & Attachment Previews (.cf-image-preview) */
+img.cf-image-preview,
+.cf-image-preview img {
+    display: block;
+    max-width: 100%;
+    max-height: 260px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    margin-inline: auto;
+    border-radius: 10px;
+    border: 1px solid var(--campus-border);
+    background-color: var(--campus-surface-subtle);
+}
+
+/* Dark Mode Overrides for Wave 2 Components & Bootstrap Pagination */
+:root[data-theme="dark"] .cf-timeline-item::before {
+    background-color: #38bdf8;
+}
+
+:root[data-theme="dark"] .cf-timeline-item-internal {
+    background-color: rgba(245, 158, 11, 0.14);
+    border-color: rgba(251, 191, 36, 0.35);
+}
+
+:root[data-theme="dark"] .cf-timeline-item-internal::before {
+    background-color: #fbbf24;
+}
+
+:root[data-theme="dark"] .glass-navbar .nav-notif-btn:hover {
+    background-color: rgba(56, 189, 248, 0.16);
+}
+
+:root[data-theme="dark"] .cf-notif-item.cf-notif-unread {
+    background-color: rgba(56, 189, 248, 0.09) !important;
+}
+
+:root[data-theme="dark"] .cf-report-bar {
+    background-color: rgba(148, 163, 184, 0.18);
+}
+
+:root[data-theme="dark"] .pagination {
+    --bs-pagination-color: var(--campus-ink);
+    --bs-pagination-bg: var(--campus-surface);
+    --bs-pagination-border-color: var(--campus-border);
+    --bs-pagination-hover-color: #ffffff;
+    --bs-pagination-hover-bg: var(--campus-surface-subtle);
+    --bs-pagination-hover-border-color: rgba(56, 189, 248, 0.45);
+    --bs-pagination-focus-color: #ffffff;
+    --bs-pagination-focus-bg: var(--campus-surface-subtle);
+    --bs-pagination-active-color: #ffffff;
+    --bs-pagination-active-bg: var(--campus-blue);
+    --bs-pagination-active-border-color: var(--campus-blue);
+    --bs-pagination-disabled-color: var(--campus-muted);
+    --bs-pagination-disabled-bg: rgba(15, 23, 42, 0.55);
+    --bs-pagination-disabled-border-color: var(--campus-border);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .cf-timeline-item::before {
+        background-color: #38bdf8;
+    }
+
+    :root:not([data-theme="light"]) .cf-timeline-item-internal {
+        background-color: rgba(245, 158, 11, 0.14);
+        border-color: rgba(251, 191, 36, 0.35);
+    }
+
+    :root:not([data-theme="light"]) .cf-timeline-item-internal::before {
+        background-color: #fbbf24;
+    }
+
+    :root:not([data-theme="light"]) .glass-navbar .nav-notif-btn:hover {
+        background-color: rgba(56, 189, 248, 0.16);
+    }
+
+    :root:not([data-theme="light"]) .cf-notif-item.cf-notif-unread {
+        background-color: rgba(56, 189, 248, 0.09) !important;
+    }
+
+    :root:not([data-theme="light"]) .cf-report-bar {
+        background-color: rgba(148, 163, 184, 0.18);
+    }
+
+    :root:not([data-theme="light"]) .pagination {
+        --bs-pagination-color: var(--campus-ink);
+        --bs-pagination-bg: var(--campus-surface);
+        --bs-pagination-border-color: var(--campus-border);
+        --bs-pagination-hover-color: #ffffff;
+        --bs-pagination-hover-bg: var(--campus-surface-subtle);
+        --bs-pagination-hover-border-color: rgba(56, 189, 248, 0.45);
+        --bs-pagination-focus-color: #ffffff;
+        --bs-pagination-focus-bg: var(--campus-surface-subtle);
+        --bs-pagination-active-color: #ffffff;
+        --bs-pagination-active-bg: var(--campus-blue);
+        --bs-pagination-active-border-color: var(--campus-blue);
+        --bs-pagination-disabled-color: var(--campus-muted);
+        --bs-pagination-disabled-bg: rgba(15, 23, 42, 0.55);
+        --bs-pagination-disabled-border-color: var(--campus-border);
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
     *::after {
         transition-duration: 0.01ms !important;
         animation-duration: 0.01ms !important;
+    }
+}
+
+/* ==========================================================================
+   Wave 3 UI/UX Polish: Account Dropdown Pill, Profile Page, Confirm Dialog, Copy Button
+   ========================================================================== */
+
+/* Account Dropdown Pill */
+.cf-account-dropdown {
+    position: relative;
+}
+
+.cf-account-pill {
+    min-height: 40px;
+    padding: 0.3rem 0.85rem 0.3rem 0.38rem;
+    border-radius: 999px !important;
+    background: var(--campus-toggle-bg) !important;
+    color: var(--campus-toggle-color) !important;
+    border: 1.5px solid var(--campus-toggle-border) !important;
+    box-shadow: var(--campus-toggle-shadow) !important;
+    font-family: "Inter", sans-serif;
+    font-weight: 600;
+    font-size: 0.92rem;
+    line-height: 1.2;
+    white-space: nowrap;
+    transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.cf-account-pill:hover,
+.cf-account-pill.show,
+.cf-account-pill.active {
+    background: var(--campus-toggle-bg-hover) !important;
+    color: var(--campus-toggle-color) !important;
+    border-color: var(--campus-toggle-border-hover) !important;
+    box-shadow: var(--campus-toggle-shadow-hover) !important;
+}
+
+.cf-account-pill:hover {
+    transform: translateY(-1px);
+}
+
+.cf-account-pill:focus-visible {
+    outline: 2px solid var(--campus-link);
+    outline-offset: 2px;
+}
+
+.cf-account-pill::after {
+    margin-left: 0.15rem;
+    opacity: 0.78;
+}
+
+.cf-account-avatar {
+    width: 28px;
+    height: 28px;
+    flex: 0 0 28px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #0078d7, #0284c7);
+    color: #ffffff;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+}
+
+.cf-account-name {
+    display: inline-block;
+    max-width: 110px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.cf-account-menu {
+    z-index: 1040;
+    min-width: 245px;
+    max-width: calc(100vw - 2rem);
+    margin-top: 0.5rem !important;
+    padding: 0.45rem 0;
+    border-radius: 14px;
+    background-color: var(--campus-surface);
+    border: 1px solid var(--campus-border);
+    color: var(--campus-ink);
+    box-shadow: 0 18px 44px rgba(15, 23, 42, 0.18);
+}
+
+.cf-account-menu-fullname {
+    color: var(--campus-ink);
+    font-size: 0.94rem;
+    line-height: 1.3;
+}
+
+.cf-account-menu-item {
+    padding: 0.55rem 1rem;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--campus-ink);
+    transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.cf-account-menu-icon {
+    width: 1.1rem;
+    text-align: center;
+    opacity: 0.82;
+}
+
+.cf-dropdown-danger {
+    padding: 0.52rem 0.85rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #dc2626 !important;
+    transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.cf-dropdown-danger:hover,
+.cf-dropdown-danger:focus {
+    background-color: rgba(220, 38, 38, 0.1) !important;
+    color: #b91c1c !important;
+}
+
+:root[data-theme="dark"] .cf-account-menu {
+    background-color: #132036;
+    border-color: rgba(148, 163, 184, 0.28);
+    box-shadow: 0 22px 54px rgba(2, 6, 23, 0.62);
+}
+
+:root[data-theme="dark"] .cf-dropdown-danger {
+    color: #fca5a5 !important;
+}
+
+:root[data-theme="dark"] .cf-dropdown-danger:hover,
+:root[data-theme="dark"] .cf-dropdown-danger:focus {
+    background-color: rgba(239, 68, 68, 0.18) !important;
+    color: #fecaca !important;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .cf-account-menu {
+        background-color: #132036;
+        border-color: rgba(148, 163, 184, 0.28);
+        box-shadow: 0 22px 54px rgba(2, 6, 23, 0.62);
+    }
+
+    :root:not([data-theme="light"]) .cf-dropdown-danger {
+        color: #fca5a5 !important;
+    }
+
+    :root:not([data-theme="light"]) .cf-dropdown-danger:hover,
+    :root:not([data-theme="light"]) .cf-dropdown-danger:focus {
+        background-color: rgba(239, 68, 68, 0.18) !important;
+        color: #fecaca !important;
+    }
+}
+
+/* Profile Page & Shared Password Field Controls */
+.cf-profile-hero {
+    background: linear-gradient(135deg, rgba(0, 120, 215, 0.1), transparent 60%), var(--campus-surface-subtle);
+    border-bottom: 1px solid var(--campus-border);
+}
+
+.cf-profile-avatar {
+    width: 68px;
+    height: 68px;
+    border-radius: 18px;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(145deg, #247cff, #0d58ca);
+    color: #ffffff;
+    font-size: 1.35rem;
+    font-weight: 750;
+    letter-spacing: 0.04em;
+    box-shadow: 0 12px 24px rgba(0, 120, 215, 0.25);
+}
+
+.cf-profile-meta {
+    background-color: var(--campus-surface-subtle);
+    border: 1px solid var(--campus-border);
+}
+
+.cf-password-field {
+    position: relative;
+}
+
+.cf-password-input {
+    padding-right: 2.9rem;
+}
+
+.cf-password-toggle {
+    position: absolute;
+    top: 50%;
+    right: 0.35rem;
+    transform: translateY(-50%);
+    width: 34px;
+    height: 34px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--campus-muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.cf-password-toggle:hover {
+    background-color: var(--campus-surface-subtle);
+    color: var(--campus-ink);
+}
+
+.cf-password-toggle:focus-visible {
+    outline: 2px solid var(--campus-link);
+    outline-offset: 1px;
+    color: var(--campus-ink);
+}
+
+/* Copy Ticket Reference Button */
+.cf-copy-btn {
+    padding: 0.24rem 0.68rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    line-height: 1.3;
+    transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.cf-copy-btn.cf-copy-copied {
+    background-color: rgba(22, 163, 74, 0.14) !important;
+    border-color: #16a34a !important;
+    color: #15803d !important;
+}
+
+:root[data-theme="dark"] .cf-copy-btn.cf-copy-copied {
+    background-color: rgba(34, 197, 94, 0.18) !important;
+    border-color: #4ade80 !important;
+    color: #86efac !important;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .cf-copy-btn.cf-copy-copied {
+        background-color: rgba(34, 197, 94, 0.18) !important;
+        border-color: #4ade80 !important;
+        color: #86efac !important;
+    }
+}
+
+/* Accessible Styled Confirmation <dialog> */
+body:has(dialog.cf-confirm-dialog[open]) {
+    overflow: hidden;
+}
+
+dialog.cf-confirm-dialog {
+    width: min(440px, calc(100vw - 2rem));
+    max-width: 100%;
+    padding: 0;
+    margin: auto;
+    border: 0;
+    background: transparent;
+    color: var(--campus-ink);
+    overflow: visible;
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+    transition:
+        opacity 0.2s ease,
+        transform 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+        overlay 0.22s allow-discrete,
+        display 0.22s allow-discrete;
+}
+
+dialog.cf-confirm-dialog[open] {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+}
+
+@starting-style {
+    dialog.cf-confirm-dialog[open] {
+        opacity: 0;
+        transform: translateY(12px) scale(0.97);
+    }
+}
+
+dialog.cf-confirm-dialog::backdrop {
+    background: rgba(8, 17, 32, 0.56);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+    opacity: 0;
+    transition:
+        opacity 0.2s ease,
+        overlay 0.2s allow-discrete,
+        display 0.2s allow-discrete;
+}
+
+dialog.cf-confirm-dialog[open]::backdrop {
+    opacity: 1;
+}
+
+@starting-style {
+    dialog.cf-confirm-dialog[open]::backdrop {
+        opacity: 0;
+    }
+}
+
+.cf-confirm-card {
+    background-color: var(--campus-surface);
+    color: var(--campus-ink);
+    border: 1px solid var(--campus-border);
+    border-radius: 18px;
+    padding: 1.5rem;
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.26);
+    text-align: left;
+}
+
+.cf-confirm-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.95rem;
+    margin-bottom: 1.35rem;
+}
+
+.cf-confirm-icon {
+    width: 44px;
+    height: 44px;
+    flex: 0 0 44px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(220, 38, 38, 0.12);
+    color: #dc2626;
+    font-size: 1.15rem;
+}
+
+.cf-confirm-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--campus-ink);
+    margin: 0 0 0.3rem;
+}
+
+.cf-confirm-message {
+    font-size: 0.92rem;
+    line-height: 1.5;
+    color: var(--campus-muted);
+    overflow-wrap: anywhere;
+}
+
+.cf-confirm-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.6rem;
+}
+
+:root[data-theme="dark"] dialog.cf-confirm-dialog::backdrop {
+    background: rgba(2, 8, 20, 0.74);
+}
+
+:root[data-theme="dark"] .cf-confirm-card {
+    background-color: #132036;
+    border-color: rgba(148, 163, 184, 0.26);
+    box-shadow: 0 28px 70px rgba(0, 0, 0, 0.6);
+}
+
+:root[data-theme="dark"] .cf-confirm-icon {
+    background-color: rgba(239, 68, 68, 0.2);
+    color: #fca5a5;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) dialog.cf-confirm-dialog::backdrop {
+        background: rgba(2, 8, 20, 0.74);
+    }
+
+    :root:not([data-theme="light"]) .cf-confirm-card {
+        background-color: #132036;
+        border-color: rgba(148, 163, 184, 0.26);
+        box-shadow: 0 28px 70px rgba(0, 0, 0, 0.6);
+    }
+
+    :root:not([data-theme="light"]) .cf-confirm-icon {
+        background-color: rgba(239, 68, 68, 0.2);
+        color: #fca5a5;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .cf-confirm-actions {
+        flex-direction: column-reverse;
+    }
+
+    .cf-confirm-actions .btn {
+        width: 100%;
     }
 }

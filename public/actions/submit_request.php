@@ -1,104 +1,75 @@
 <?php
-require_once dirname(__DIR__, 2) . '/src/includes/auth.php'; // Guard
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    verifyCsrfToken($_POST['csrf_token'] ?? '');
-    $user_id = $_SESSION['user_id'];
-    $location = trim($_POST['location'] ?? '');
-    $problem_type = trim($_POST['problem_type'] ?? '');
-    $description = trim($_POST['description'] ?? '');
-    $status = 'Pending'; // Default status for new requests
-    $imagePath = null;
+declare(strict_types=1);
 
-    // Basic validation
-    if (empty($location) || empty($problem_type) || empty($description)) {
-        $_SESSION['flash_error'] = "All fields are required.";
-        header("Location: ../user/submit_request.php");
-        exit();
+require_once dirname(__DIR__, 2) . '/src/includes/auth.php';
+
+use CampusFix\Helpers\Logger;
+use CampusFix\Helpers\Security;
+use CampusFix\Helpers\Validator;
+use CampusFix\Services\RequestService;
+
+requireReporter();
+
+$formUrl = BASE_URL . '/user/submit_request.php';
+
+if (!Security::isPost()) {
+    Security::safeRedirect($formUrl);
+}
+
+// Detect oversized multipart requests that exceed PHP post_max_size (8M) before CSRF check,
+// because PHP discards both $_POST and $_FILES when post_max_size is exceeded.
+$contentLength = isset($_SERVER['CONTENT_LENGTH']) && is_numeric($_SERVER['CONTENT_LENGTH'])
+    ? (int) $_SERVER['CONTENT_LENGTH']
+    : 0;
+if ($contentLength > 0 && $_POST === [] && $_FILES === []) {
+    $_SESSION['flash_error'] = 'Uploaded file exceeds maximum allowed size (5 MB).';
+    Security::safeRedirect($formUrl);
+}
+
+$csrfToken = isset($_POST['csrf_token']) && is_string($_POST['csrf_token']) ? $_POST['csrf_token'] : null;
+verifyCsrfToken($csrfToken);
+
+$userId = (int) ($_SESSION['user_id'] ?? 0);
+$categoryId = Validator::positiveInt($_POST['category_id'] ?? null);
+$location = isset($_POST['location']) && is_string($_POST['location']) ? $_POST['location'] : '';
+$problemTitle = isset($_POST['problem_title']) && is_string($_POST['problem_title']) ? $_POST['problem_title'] : '';
+$description = isset($_POST['description']) && is_string($_POST['description']) ? $_POST['description'] : '';
+$priority = isset($_POST['priority']) && is_string($_POST['priority']) && trim($_POST['priority']) !== ''
+    ? trim($_POST['priority'])
+    : 'Medium';
+$uploadedFile = isset($_FILES['image']) && is_array($_FILES['image']) ? $_FILES['image'] : null;
+
+if ($categoryId === null) {
+    Security::flashOldInput($_POST);
+    $_SESSION['flash_error'] = 'Please select a valid maintenance category.';
+    Security::safeRedirect($formUrl);
+}
+
+try {
+    $requestService = new RequestService($pdo);
+    $res = $requestService->create(
+        $userId,
+        $categoryId,
+        $location,
+        $problemTitle,
+        $description,
+        $priority,
+        $uploadedFile
+    );
+
+    if ($res['ok'] && isset($res['id'], $res['request_number'])) {
+        Security::clearOldInput();
+        $_SESSION['flash_success'] = "Request {$res['request_number']} submitted successfully.";
+        Security::safeRedirect(BASE_URL . '/user/request_view.php?id=' . $res['id']);
     }
 
-    if (isset($_FILES['image']) && $_FILES['image']['error'] !== UPLOAD_ERR_NO_FILE) {
-        if ($_FILES['image']['error'] !== UPLOAD_ERR_OK || $_FILES['image']['size'] > 5 * 1024 * 1024) {
-            $_SESSION['flash_error'] = "The picture must be smaller than 5 MB.";
-            header("Location: ../user/submit_request.php");
-            exit();
-        }
-
-        $imageInfo = getimagesize($_FILES['image']['tmp_name']);
-        $allowedMimeTypes = [
-            'image/jpeg' => 'jpg',
-            'image/png' => 'png',
-            'image/gif' => 'gif',
-            'image/webp' => 'webp'
-        ];
-
-        if ($imageInfo === false || !isset($allowedMimeTypes[$imageInfo['mime']])) {
-            $_SESSION['flash_error'] = "Please upload a valid JPG, PNG, GIF, or WebP picture.";
-            header("Location: ../user/submit_request.php");
-            exit();
-        }
-
-        $uploadDirectory = PUBLIC_ROOT . '/assets/uploads';
-        if (!is_dir($uploadDirectory) && !mkdir($uploadDirectory, 0755, true)) {
-            $_SESSION['flash_error'] = "The picture could not be uploaded. Please try again.";
-            header("Location: ../user/submit_request.php");
-            exit();
-        }
-
-        $fileName = bin2hex(random_bytes(16)) . '.' . $allowedMimeTypes[$imageInfo['mime']];
-        $imagePath = 'assets/uploads/' . $fileName;
-
-        if (!move_uploaded_file($_FILES['image']['tmp_name'], $uploadDirectory . '/' . $fileName)) {
-            $_SESSION['flash_error'] = "The picture could not be uploaded. Please try again.";
-            header("Location: ../user/submit_request.php");
-            exit();
-        }
-    }
-
-    try {
-        $dailyCountStmt = $pdo->prepare("SELECT COUNT(*) FROM maintenance_requests WHERE user_id = ? AND DATE(created_at) = CURDATE()");
-        $dailyCountStmt->execute([$user_id]);
-
-        if ((int) $dailyCountStmt->fetchColumn() >= 2) {
-            $_SESSION['flash_error'] = "You can submit only two maintenance requests per day.";
-            header("Location: ../user/submit_request.php");
-            exit();
-        }
-
-        $dailyTypeStmt = $pdo->prepare("SELECT COUNT(*) FROM maintenance_requests WHERE user_id = ? AND problem_type = ? AND DATE(created_at) = CURDATE()");
-        $dailyTypeStmt->execute([$user_id, $problem_type]);
-
-        if ((int) $dailyTypeStmt->fetchColumn() >= 1) {
-            $_SESSION['flash_error'] = "Your requests for the day must have different problem types.";
-            header("Location: ../user/submit_request.php");
-            exit();
-        }
-
-        $issueCountStmt = $pdo->prepare("SELECT COUNT(*) FROM maintenance_requests WHERE location = ? AND problem_type = ?");
-        $issueCountStmt->execute([$location, $problem_type]);
-
-        if ((int) $issueCountStmt->fetchColumn() >= 15) {
-            $_SESSION['flash_error'] = "This issue has reached the maximum of 15 requests.";
-            header("Location: ../user/submit_request.php");
-            exit();
-        }
-
-        // Prepare and execute the PDO insert statement
-        $stmt = $pdo->prepare("INSERT INTO maintenance_requests (user_id, location, problem_type, description, status, image_path) VALUES (?, ?, ?, ?, ?, ?)");
-        $stmt->execute([$user_id, $location, $problem_type, $description, $status, $imagePath]);
-        
-        // Redirect on success
-        $_SESSION['flash_success'] = "Maintenance request submitted successfully.";
-        header("Location: ../user/my_requests.php");
-        exit();
-    } catch (PDOException $e) {
-        // For development, you might log the error. Redirecting back to form with error for the user.
-        $_SESSION['flash_error'] = "Database error. Please try again later.";
-        header("Location: ../user/submit_request.php");
-        exit();
-    }
-} else {
-    // Redirect if someone tries to access this script via GET
-    header("Location: ../user/submit_request.php");
-    exit();
+    Security::flashOldInput($_POST);
+    $_SESSION['flash_error'] = (string) ($res['error'] ?? 'Unable to submit your request.');
+    Security::safeRedirect($formUrl);
+} catch (\Throwable $e) {
+    Logger::exception($e, 'actions/submit_request');
+    Security::flashOldInput($_POST);
+    $_SESSION['flash_error'] = 'An unexpected error occurred while submitting your request.';
+    Security::safeRedirect($formUrl);
 }

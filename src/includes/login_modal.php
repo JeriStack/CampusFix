@@ -1,7 +1,10 @@
 <?php
-$loginModalCsrf = isset($_SESSION['csrf_token']) && is_string($_SESSION['csrf_token'])
-    ? $_SESSION['csrf_token']
-    : '';
+
+declare(strict_types=1);
+
+use CampusFix\Helpers\Security;
+
+$loginModalCsrf = Security::csrfToken();
 ?>
 <dialog id="loginModal" class="cf-login-dialog" aria-labelledby="loginModalTitle" closedby="any">
     <div class="cf-login-card">

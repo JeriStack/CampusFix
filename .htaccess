@@ -4,8 +4,8 @@ Options -Indexes
     RewriteEngine On
 
     # Block direct web access to internal directories and dotfiles when served under XAMPP htdocs
-    RewriteRule ^(config|src|database|docker|docs|\.git|\.github)(/|$) - [F,L]
-    RewriteRule ^(\.env.*|Dockerfile|docker-compose\.yml|\.dockerignore|\.gitignore|\.gitattributes|README\.md|LICENSE)$ - [F,L]
+    RewriteRule ^(config|src|database|docker|docs|storage|tests|vendor|\.git|\.github)(/|$) - [F,L]
+    RewriteRule ^(\.env.*|Dockerfile|docker-compose.*|composer\.(json|lock)|phpstan\.neon|phpunit\.xml|\.dockerignore|\.gitignore|\.gitattributes|README\.md|LICENSE)$ - [F,L]
 
     # Redirect repository root requests to public/
     RewriteRule ^$ public/ [R=302,L]

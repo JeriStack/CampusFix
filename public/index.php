@@ -1,21 +1,25 @@
 <?php
+
+declare(strict_types=1);
+
 require_once dirname(__DIR__) . '/config/bootstrap.php';
+
+use CampusFix\Helpers\Security;
 
 // Route logged-in users to their respective dashboards
 if (isset($_SESSION['user_id'])) {
-    if ($_SESSION['user_role'] === 'admin' || $_SESSION['user_role'] === 'maintenance') {
-        header('Location: admin/dashboard.php');
-    } else {
-        header('Location: user/dashboard.php');
-    }
-    exit();
+    $userRole = isset($_SESSION['user_role']) && is_string($_SESSION['user_role'])
+        ? $_SESSION['user_role']
+        : '';
+    Security::safeRedirect(Security::roleDashboardPath($userRole));
 }
+
+require_once dirname(__DIR__) . '/src/includes/header.php';
 ?>
-<?php require_once dirname(__DIR__) . '/src/includes/header.php'; ?>
 
 <main class="container landing-viewport text-center">
-    <div class="row justify-content-center w-100">
-        <div class="col-11 col-sm-10 col-md-8 col-lg-7 landing-content landing-hero-card">
+    <div class="row justify-content-center w-100 mx-0">
+        <div class="col-12 col-sm-10 col-md-8 col-lg-7 landing-content landing-hero-card">
             <span class="brand-logo-switch">
                 <img src="assets/images/logo.png" alt="CampusFix Maintenance Request System" width="240" height="215" fetchpriority="high" class="theme-logo-light brand-logo-hero landing-logo">
                 <img src="assets/images/logo-dark.png" alt="CampusFix Maintenance Request System" width="240" height="215" fetchpriority="high" class="theme-logo-dark brand-logo-hero landing-logo">
