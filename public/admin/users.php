@@ -72,55 +72,50 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
     </div>
 
     <!-- Filter Bar -->
-    <div class="card border-0 shadow-sm rounded-4 mb-4">
-        <div class="card-body p-3 p-md-4">
-            <form method="GET" action="users.php" class="row g-3 align-items-end">
-                <div class="col-md-5">
-                    <label for="search" class="form-label small fw-semibold text-muted">Search Name or Email</label>
-                    <input
-                        type="text"
-                        class="form-control"
-                        id="search"
-                        name="search"
-                        value="<?= Security::e($search) ?>"
-                        placeholder="e.g., Jane Doe or @campusfix.local"
-                    >
-                </div>
+    <div class="cf-filter-bar mb-4">
+        <form method="GET" action="users.php" class="cf-filter-row">
+            <div class="cf-search-field">
+                <label for="search" class="visually-hidden">Search name or email</label>
+                <i class="fa-solid fa-magnifying-glass cf-search-icon" aria-hidden="true"></i>
+                <input
+                    type="search"
+                    class="cf-search-input"
+                    id="search"
+                    name="search"
+                    value="<?= Security::e($search) ?>"
+                    placeholder="Search name or email..."
+                >
+            </div>
 
-                <div class="col-sm-6 col-md-2">
-                    <label for="role" class="form-label small fw-semibold text-muted">Role</label>
-                    <select class="form-select" id="role" name="role">
-                        <option value="">All Roles</option>
-                        <?php foreach (UserService::ROLES as $roleOpt): ?>
-                            <option value="<?= Security::e($roleOpt) ?>" <?= $role === $roleOpt ? 'selected' : '' ?>>
-                                <?= Security::e(ucfirst($roleOpt)) ?>
-                            </option>
-                        <?php endforeach; ?>
-                    </select>
-                </div>
+            <label for="role" class="visually-hidden">Role</label>
+            <select class="form-select cf-filter-select" id="role" name="role" data-auto-submit>
+                <option value="">All roles</option>
+                <?php foreach (UserService::ROLES as $roleOpt): ?>
+                    <option value="<?= Security::e($roleOpt) ?>" <?= $role === $roleOpt ? 'selected' : '' ?>>
+                        <?= Security::e(ucfirst($roleOpt)) ?>
+                    </option>
+                <?php endforeach; ?>
+            </select>
 
-                <div class="col-sm-6 col-md-2">
-                    <label for="status" class="form-label small fw-semibold text-muted">Account Status</label>
-                    <select class="form-select" id="status" name="status">
-                        <option value="">All Statuses</option>
-                        <option value="active" <?= $status === 'active' ? 'selected' : '' ?>>Active</option>
-                        <option value="inactive" <?= $status === 'inactive' ? 'selected' : '' ?>>Inactive</option>
-                    </select>
-                </div>
+            <label for="status" class="visually-hidden">Account status</label>
+            <select class="form-select cf-filter-select" id="status" name="status" data-auto-submit>
+                <option value="">All statuses</option>
+                <option value="active" <?= $status === 'active' ? 'selected' : '' ?>>Active</option>
+                <option value="inactive" <?= $status === 'inactive' ? 'selected' : '' ?>>Inactive</option>
+            </select>
 
-                <div class="col-md-3 d-flex flex-wrap gap-2">
-                    <button type="submit" class="btn btn-primary flex-grow-1 shadow-sm">
-                        <i class="fa-solid fa-filter me-1" aria-hidden="true"></i>Filter
-                    </button>
-                    <?php if ($hasActiveFilters): ?>
-                        <a href="users.php" class="btn btn-outline-secondary">
-                            <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
-                            <span class="visually-hidden">Reset filters</span>
-                        </a>
-                    <?php endif; ?>
-                </div>
-            </form>
-        </div>
+            <div class="cf-filter-actions">
+                <button type="submit" class="btn btn-primary cf-filter-submit">
+                    <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                    <span>Search</span>
+                </button>
+                <?php if ($hasActiveFilters): ?>
+                    <a href="users.php" class="cf-filter-clear" aria-label="Clear filters">
+                        <i class="fa-solid fa-xmark" aria-hidden="true"></i>Clear
+                    </a>
+                <?php endif; ?>
+            </div>
+        </form>
     </div>
 
     <!-- Users Table -->

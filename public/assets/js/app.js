@@ -563,6 +563,42 @@
         });
     }
 
+    /**
+     * Progressive enhancement: instant GET form submission when filter dropdowns
+     * or date inputs marked `[data-auto-submit]` change.
+     */
+    function initAutoFilterForms() {
+        document.addEventListener('change', function (event) {
+            var target = event.target;
+            if (
+                !(target instanceof HTMLSelectElement)
+                && !(target instanceof HTMLInputElement && target.type === 'date')
+            ) {
+                return;
+            }
+
+            if (!target.hasAttribute('data-auto-submit')) {
+                return;
+            }
+
+            var form = target.form || target.closest('form');
+            if (!(form instanceof HTMLFormElement)) {
+                return;
+            }
+
+            var method = (form.getAttribute('method') || 'get').toLowerCase();
+            if (method !== 'get') {
+                return;
+            }
+
+            if (typeof form.requestSubmit === 'function') {
+                form.requestSubmit();
+            } else {
+                HTMLFormElement.prototype.submit.call(form);
+            }
+        });
+    }
+
     function bootstrapApp() {
         initConfirmDialog();
         initDoubleSubmitPrevention();
@@ -570,6 +606,7 @@
         initPasswordToggles();
         initImagePreviews();
         initAutoDismissAlerts();
+        initAutoFilterForms();
     }
 
     if (document.readyState === 'loading') {

@@ -90,69 +90,62 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
     </div>
 
     <!-- Filter Bar -->
-    <div class="card shadow-sm border-0 mb-4">
-        <div class="card-body p-3 p-md-4">
-            <form method="GET" action="my_requests.php" class="row g-3 align-items-end">
-                <div class="col-md-4">
-                    <label for="search" class="form-label small fw-semibold">Search</label>
-                    <div class="input-group">
-                        <span class="input-group-text"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></span>
-                        <input
-                            type="search"
-                            class="form-control"
-                            id="search"
-                            name="search"
-                            value="<?= Security::e($search) ?>"
-                            placeholder="Ref #, title, location..."
-                        >
-                    </div>
-                </div>
+    <div class="cf-filter-bar mb-4">
+        <form method="GET" action="my_requests.php" class="cf-filter-row">
+            <div class="cf-search-field">
+                <label for="search" class="visually-hidden">Search requests</label>
+                <i class="fa-solid fa-magnifying-glass cf-search-icon" aria-hidden="true"></i>
+                <input
+                    type="search"
+                    class="cf-search-input"
+                    id="search"
+                    name="search"
+                    value="<?= Security::e($search) ?>"
+                    placeholder="Search requests..."
+                >
+            </div>
 
-                <div class="col-6 col-md-2">
-                    <label for="status" class="form-label small fw-semibold">Status</label>
-                    <select class="form-select" id="status" name="status">
-                        <option value="">All Statuses</option>
-                        <?php foreach (RequestService::STATUSES as $statusOpt): ?>
-                            <option value="<?= Security::e($statusOpt) ?>" <?= $status === $statusOpt ? 'selected' : '' ?>>
-                                <?= Security::e($statusOpt) ?>
-                            </option>
-                        <?php endforeach; ?>
-                    </select>
-                </div>
+            <label for="status" class="visually-hidden">Status</label>
+            <select class="form-select cf-filter-select" id="status" name="status" data-auto-submit>
+                <option value="">All statuses</option>
+                <?php foreach (RequestService::STATUSES as $statusOpt): ?>
+                    <option value="<?= Security::e($statusOpt) ?>" <?= $status === $statusOpt ? 'selected' : '' ?>>
+                        <?= Security::e($statusOpt) ?>
+                    </option>
+                <?php endforeach; ?>
+            </select>
 
-                <div class="col-6 col-md-2">
-                    <label for="category_id" class="form-label small fw-semibold">Category</label>
-                    <select class="form-select" id="category_id" name="category_id">
-                        <option value="">All Categories</option>
-                        <?php foreach ($categories as $cat): ?>
-                            <?php $catId = (int) ($cat['id'] ?? 0); ?>
-                            <option value="<?= $catId ?>" <?= $categoryId === $catId ? 'selected' : '' ?>>
-                                <?= Security::e((string) ($cat['name'] ?? '')) ?>
-                            </option>
-                        <?php endforeach; ?>
-                    </select>
-                </div>
+            <label for="category_id" class="visually-hidden">Category</label>
+            <select class="form-select cf-filter-select" id="category_id" name="category_id" data-auto-submit>
+                <option value="">All categories</option>
+                <?php foreach ($categories as $cat): ?>
+                    <?php $catId = (int) ($cat['id'] ?? 0); ?>
+                    <option value="<?= $catId ?>" <?= $categoryId === $catId ? 'selected' : '' ?>>
+                        <?= Security::e((string) ($cat['name'] ?? '')) ?>
+                    </option>
+                <?php endforeach; ?>
+            </select>
 
-                <div class="col-6 col-md-2">
-                    <label for="sort" class="form-label small fw-semibold">Sort By</label>
-                    <select class="form-select" id="sort" name="sort">
-                        <option value="newest" <?= $selectedSort === 'newest' ? 'selected' : '' ?>>Newest First</option>
-                        <option value="oldest" <?= $selectedSort === 'oldest' ? 'selected' : '' ?>>Oldest First</option>
-                        <option value="updated" <?= $selectedSort === 'updated' ? 'selected' : '' ?>>Recently Updated</option>
-                        <option value="priority" <?= $selectedSort === 'priority' ? 'selected' : '' ?>>Highest Priority</option>
-                    </select>
-                </div>
+            <label for="sort" class="visually-hidden">Sort by</label>
+            <select class="form-select cf-filter-select" id="sort" name="sort" data-auto-submit>
+                <option value="newest" <?= $selectedSort === 'newest' ? 'selected' : '' ?>>Newest</option>
+                <option value="oldest" <?= $selectedSort === 'oldest' ? 'selected' : '' ?>>Oldest</option>
+                <option value="updated" <?= $selectedSort === 'updated' ? 'selected' : '' ?>>Recently updated</option>
+                <option value="priority" <?= $selectedSort === 'priority' ? 'selected' : '' ?>>Highest priority</option>
+            </select>
 
-                <div class="col-6 col-md-2 d-flex gap-2">
-                    <button type="submit" class="btn btn-primary flex-grow-1">Apply</button>
-                    <?php if ($hasActiveFilters): ?>
-                        <a href="my_requests.php" class="btn btn-outline-secondary" aria-label="Reset filters" title="Reset filters">
-                            <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
-                        </a>
-                    <?php endif; ?>
-                </div>
-            </form>
-        </div>
+            <div class="cf-filter-actions">
+                <button type="submit" class="btn btn-primary cf-filter-submit">
+                    <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                    <span>Search</span>
+                </button>
+                <?php if ($hasActiveFilters): ?>
+                    <a href="my_requests.php" class="cf-filter-clear" aria-label="Clear filters">
+                        <i class="fa-solid fa-xmark" aria-hidden="true"></i>Clear
+                    </a>
+                <?php endif; ?>
+            </div>
+        </form>
     </div>
 
     <!-- Results Table -->

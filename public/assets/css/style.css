@@ -3329,3 +3329,432 @@ dialog.cf-submit-dialog[open]::backdrop {
     padding-block: 0.85rem;
     color: var(--campus-ink);
 }
+
+/* ==========================================================================
+   Unified Glassmorphic Filter Toolbar (.cf-filter-bar)
+   ========================================================================== */
+.cf-scope-pills {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    margin-bottom: 0.75rem;
+}
+
+.cf-scope-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    height: 34px;
+    padding: 0 0.9rem;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    color: var(--campus-muted);
+    background: rgba(255, 255, 255, 0.72);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--campus-border);
+    box-shadow: 0 2px 8px rgba(15, 41, 74, 0.04);
+    transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.cf-scope-pill:hover {
+    color: var(--campus-ink);
+    border-color: rgba(0, 120, 215, 0.35);
+    background: rgba(255, 255, 255, 0.92);
+}
+
+.cf-scope-pill.is-active {
+    color: #ffffff;
+    background: var(--campus-blue);
+    border-color: var(--campus-blue);
+    box-shadow: 0 4px 12px rgba(0, 120, 215, 0.25);
+}
+
+.cf-scope-pill.is-active:hover {
+    color: #ffffff;
+    background: var(--campus-blue-dark);
+    border-color: var(--campus-blue-dark);
+}
+
+.cf-scope-pill:focus-visible {
+    outline: 2px solid var(--campus-link);
+    outline-offset: 2px;
+}
+
+.cf-filter-bar {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 100%;
+    padding: 0.75rem 0.9rem;
+    border-radius: 16px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(248, 251, 255, 0.82) 100%);
+    backdrop-filter: blur(16px) saturate(150%);
+    -webkit-backdrop-filter: blur(16px) saturate(150%);
+    border: 1px solid var(--campus-border);
+    box-shadow: 0 8px 24px rgba(15, 41, 74, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.cf-filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.55rem;
+    min-width: 0;
+}
+
+.cf-search-field {
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex: 1 1 220px;
+    min-width: 0;
+    max-width: 100%;
+    height: 40px;
+    border-radius: 10px;
+    background-color: var(--campus-input-bg);
+    border: 1px solid var(--campus-input-border);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.cf-search-field:hover {
+    border-color: rgba(0, 120, 215, 0.42);
+}
+
+.cf-search-field:focus-within {
+    border-color: var(--campus-blue);
+    box-shadow: 0 0 0 0.2rem rgba(0, 120, 215, 0.18);
+}
+
+.cf-search-icon {
+    position: absolute;
+    left: 0.8rem;
+    font-size: 0.84rem;
+    color: var(--campus-muted);
+    pointer-events: none;
+    transition: color 0.2s ease;
+}
+
+.cf-search-field:focus-within .cf-search-icon {
+    color: var(--campus-link);
+}
+
+.cf-search-input {
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--campus-ink);
+    font-size: 0.885rem;
+    padding: 0 0.75rem 0 2.25rem;
+    border-radius: 10px;
+}
+
+.cf-search-input::placeholder {
+    color: var(--campus-muted);
+    opacity: 0.82;
+}
+
+.cf-filter-select {
+    flex: 0 1 auto;
+    width: auto;
+    min-width: 0;
+    max-width: 210px;
+    height: 40px;
+    border-radius: 10px;
+    font-size: 0.86rem;
+    font-weight: 500;
+    padding: 0 2.05rem 0 0.78rem;
+    background-color: var(--campus-input-bg);
+    border: 1px solid var(--campus-input-border);
+    color: var(--campus-ink);
+    cursor: pointer;
+    text-overflow: ellipsis;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.cf-filter-select:hover {
+    border-color: rgba(0, 120, 215, 0.42);
+}
+
+.cf-filter-select:focus {
+    border-color: var(--campus-blue);
+    box-shadow: 0 0 0 0.2rem rgba(0, 120, 215, 0.18);
+}
+
+.cf-filter-date-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.38rem;
+    flex: 0 0 auto;
+    min-width: 0;
+    max-width: 100%;
+    height: 40px;
+    padding: 0 0.65rem;
+    border-radius: 10px;
+    background-color: var(--campus-input-bg);
+    border: 1px solid var(--campus-input-border);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.cf-filter-date-group:hover {
+    border-color: rgba(0, 120, 215, 0.42);
+}
+
+.cf-filter-date-group:focus-within {
+    border-color: var(--campus-blue);
+    box-shadow: 0 0 0 0.2rem rgba(0, 120, 215, 0.18);
+}
+
+.cf-filter-date-label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--campus-muted);
+    margin: 0;
+    user-select: none;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.cf-filter-date-input {
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--campus-ink);
+    font-size: 0.84rem;
+    font-weight: 500;
+    height: 100%;
+    min-width: 0;
+    max-width: 100%;
+    padding: 0;
+}
+
+.cf-filter-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex: 0 0 auto;
+    max-width: 100%;
+}
+
+.cf-filter-submit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    height: 40px;
+    padding: 0 0.95rem;
+    border-radius: 10px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.cf-filter-clear {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    height: 40px;
+    padding: 0 0.85rem;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    color: var(--campus-muted);
+    background-color: rgba(24, 50, 77, 0.045);
+    border: 1px solid rgba(24, 50, 77, 0.16);
+    transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.cf-filter-clear:hover {
+    color: var(--campus-ink);
+    background-color: rgba(24, 50, 77, 0.09);
+    border-color: rgba(24, 50, 77, 0.3);
+}
+
+.cf-filter-clear:focus-visible {
+    outline: 2px solid var(--campus-link);
+    outline-offset: 2px;
+}
+
+:root[data-theme="dark"] .cf-scope-pill {
+    color: #cbd5e1;
+    background: rgba(19, 32, 54, 0.72);
+    border-color: rgba(148, 163, 184, 0.22);
+    box-shadow: 0 4px 12px rgba(2, 6, 23, 0.28);
+}
+
+:root[data-theme="dark"] .cf-scope-pill:hover {
+    color: #f8fafc;
+    border-color: rgba(56, 189, 248, 0.45);
+    background: rgba(25, 42, 70, 0.86);
+}
+
+:root[data-theme="dark"] .cf-scope-pill.is-active {
+    color: #ffffff;
+    background: var(--campus-blue);
+    border-color: #38bdf8;
+    box-shadow: 0 4px 14px rgba(0, 120, 215, 0.36);
+}
+
+:root[data-theme="dark"] .cf-filter-bar {
+    background: linear-gradient(180deg, rgba(19, 32, 54, 0.84) 0%, rgba(13, 23, 40, 0.78) 100%);
+    border-color: rgba(148, 163, 184, 0.2);
+    box-shadow: 0 12px 30px rgba(2, 6, 23, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+:root[data-theme="dark"] .cf-search-field:hover,
+:root[data-theme="dark"] .cf-filter-select:hover,
+:root[data-theme="dark"] .cf-filter-date-group:hover {
+    border-color: rgba(56, 189, 248, 0.45);
+}
+
+:root[data-theme="dark"] .cf-search-field:focus-within,
+:root[data-theme="dark"] .cf-filter-select:focus,
+:root[data-theme="dark"] .cf-filter-date-group:focus-within {
+    border-color: #38bdf8;
+    box-shadow: 0 0 0 0.2rem rgba(56, 189, 248, 0.22);
+}
+
+:root[data-theme="dark"] .cf-filter-date-input {
+    color-scheme: dark;
+}
+
+:root[data-theme="dark"] .cf-filter-date-input::-webkit-calendar-picker-indicator {
+    opacity: 0.85;
+    cursor: pointer;
+}
+
+:root[data-theme="dark"] .cf-filter-clear {
+    color: #cbd5e1;
+    background-color: rgba(148, 163, 184, 0.08);
+    border-color: rgba(148, 163, 184, 0.26);
+}
+
+:root[data-theme="dark"] .cf-filter-clear:hover {
+    color: #f8fafc;
+    background-color: rgba(148, 163, 184, 0.18);
+    border-color: rgba(148, 163, 184, 0.44);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .cf-scope-pill {
+        color: #cbd5e1;
+        background: rgba(19, 32, 54, 0.72);
+        border-color: rgba(148, 163, 184, 0.22);
+        box-shadow: 0 4px 12px rgba(2, 6, 23, 0.28);
+    }
+
+    :root:not([data-theme="light"]) .cf-scope-pill:hover {
+        color: #f8fafc;
+        border-color: rgba(56, 189, 248, 0.45);
+        background: rgba(25, 42, 70, 0.86);
+    }
+
+    :root:not([data-theme="light"]) .cf-scope-pill.is-active {
+        color: #ffffff;
+        background: var(--campus-blue);
+        border-color: #38bdf8;
+        box-shadow: 0 4px 14px rgba(0, 120, 215, 0.36);
+    }
+
+    :root:not([data-theme="light"]) .cf-filter-bar {
+        background: linear-gradient(180deg, rgba(19, 32, 54, 0.84) 0%, rgba(13, 23, 40, 0.78) 100%);
+        border-color: rgba(148, 163, 184, 0.2);
+        box-shadow: 0 12px 30px rgba(2, 6, 23, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    }
+
+    :root:not([data-theme="light"]) .cf-search-field:hover,
+    :root:not([data-theme="light"]) .cf-filter-select:hover,
+    :root:not([data-theme="light"]) .cf-filter-date-group:hover {
+        border-color: rgba(56, 189, 248, 0.45);
+    }
+
+    :root:not([data-theme="light"]) .cf-search-field:focus-within,
+    :root:not([data-theme="light"]) .cf-filter-select:focus,
+    :root:not([data-theme="light"]) .cf-filter-date-group:focus-within {
+        border-color: #38bdf8;
+        box-shadow: 0 0 0 0.2rem rgba(56, 189, 248, 0.22);
+    }
+
+    :root:not([data-theme="light"]) .cf-filter-date-input {
+        color-scheme: dark;
+    }
+
+    :root:not([data-theme="light"]) .cf-filter-date-input::-webkit-calendar-picker-indicator {
+        opacity: 0.85;
+        cursor: pointer;
+    }
+
+    :root:not([data-theme="light"]) .cf-filter-clear {
+        color: #cbd5e1;
+        background-color: rgba(148, 163, 184, 0.08);
+        border-color: rgba(148, 163, 184, 0.26);
+    }
+
+    :root:not([data-theme="light"]) .cf-filter-clear:hover {
+        color: #f8fafc;
+        background-color: rgba(148, 163, 184, 0.18);
+        border-color: rgba(148, 163, 184, 0.44);
+    }
+}
+
+@media (max-width: 767.98px) {
+    .cf-search-field {
+        flex: 1 1 100%;
+    }
+
+    .cf-filter-select {
+        flex: 1 1 calc(50% - 0.3rem);
+        max-width: 100%;
+    }
+
+    .cf-filter-date-group {
+        flex: 1 1 calc(50% - 0.3rem);
+    }
+
+    .cf-filter-date-input {
+        width: 100%;
+    }
+
+    .cf-filter-actions {
+        flex: 1 1 100%;
+    }
+
+    .cf-filter-actions .cf-filter-submit {
+        flex: 1 1 auto;
+    }
+}
+
+@media (max-width: 420px) {
+    .cf-filter-bar {
+        padding: 0.7rem 0.75rem;
+    }
+
+    .cf-filter-date-group {
+        flex: 1 1 100%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cf-scope-pill,
+    .cf-filter-bar,
+    .cf-search-field,
+    .cf-search-icon,
+    .cf-filter-select,
+    .cf-filter-date-group,
+    .cf-filter-clear {
+        transition: none;
+    }
+}
