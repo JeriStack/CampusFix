@@ -122,7 +122,7 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
     <!-- Users Table -->
     <div class="cf-glass-panel overflow-hidden">
         <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0 cf-glass-table">
+            <table class="table table-hover align-middle mb-0 cf-table-centered">
                 <thead>
                     <tr>
                         <th scope="col">ID</th>
@@ -131,7 +131,7 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
                         <th scope="col">Role</th>
                         <th scope="col">Account Status</th>
                         <th scope="col">Registered</th>
-                        <th scope="col" class="text-end">Action</th>
+                        <th scope="col">Action</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -173,7 +173,7 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
                                 <td class="text-nowrap"><?= Badges::roleBadge($userRole) ?></td>
                                 <td class="text-nowrap"><?= Badges::accountStatusBadge($userStatus) ?></td>
                                 <td class="text-muted small text-nowrap"><?= Security::e($createdFormatted) ?></td>
-                                <td class="text-end text-nowrap">
+                                <td class="text-nowrap">
                                     <a href="user_view.php?id=<?= $uid ?>" class="cf-table-action-btn">
                                         Manage
                                     </a>

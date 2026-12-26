@@ -3680,7 +3680,8 @@ dialog.cf-submit-dialog[open]::backdrop {
     transition: background-color 0.16s ease, box-shadow 0.16s ease;
 }
 
-.cf-glass-table .cf-account-id-code {
+.cf-glass-table .cf-account-id-code,
+.cf-table-centered .cf-account-id-code {
     font-size: 0.8rem;
     padding: 0.14rem 0.42rem;
 }
