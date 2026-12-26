@@ -65,11 +65,13 @@
         }
     }
 
-    function openModal(trigger) {
+    function openModal(trigger, preserveError) {
         if (trigger instanceof HTMLElement) {
             lastTrigger = trigger;
         }
-        hideError();
+        if (!preserveError) {
+            hideError();
+        }
         setLoading(false);
 
         if (!dialog.open) {
@@ -224,9 +226,9 @@
         });
     }
 
-    // Auto-open modal when ?login=1 is present in the URL
+    // Auto-open modal when ?login=1 is present or page marks data-auto-open="true" (e.g. /auth/login.php)
     const params = new URLSearchParams(window.location.search);
-    if (params.get('login') === '1') {
-        openModal(null);
+    if (params.get('login') === '1' || dialog.dataset.autoOpen === 'true') {
+        openModal(null, true);
     }
 })();

@@ -104,50 +104,29 @@ if (Security::isPost()) {
 }
 
 $pageTitle = 'Sign In';
-$csrfToken = Security::csrfToken();
-$allowPublicRegistration = (bool) constant('ALLOW_PUBLIC_REGISTRATION');
+$loginModalAutoOpen = true;
+$loginModalError = $error;
+$loginModalEmail = $emailValue;
 
 require_once dirname(__DIR__, 2) . '/src/includes/header.php';
 ?>
 
-<div class="container mt-5">
-    <div class="row justify-content-center">
-        <div class="col-md-5">
-            <div class="text-center mb-4">
-                <span class="brand-logo-switch">
-                    <img src="../assets/images/logo.png" alt="CampusFix Maintenance Request System" width="180" height="162" fetchpriority="high" class="theme-logo-light brand-logo-auth">
-                    <img src="../assets/images/logo-dark.png" alt="CampusFix Maintenance Request System" width="180" height="162" fetchpriority="high" class="theme-logo-dark brand-logo-auth">
-                </span>
-            </div>
-            <div class="card shadow-sm border-0">
-                <div class="card-header bg-primary text-white">
-                    <h4 class="mb-0"><i class="fa-solid fa-right-to-bracket me-2" aria-hidden="true"></i>Login</h4>
-                </div>
-                <div class="card-body p-4">
-                    <?php if ($error !== ''): ?>
-                        <div class="alert alert-danger" role="alert"><?= Security::e($error) ?></div>
-                    <?php endif; ?>
-                    <form method="POST" action="">
-                        <input type="hidden" name="csrf_token" value="<?= Security::e($csrfToken) ?>">
-                        <div class="mb-3">
-                            <label for="email" class="form-label">Email address</label>
-                            <input type="email" class="form-control" id="email" name="email" autocomplete="email" value="<?= Security::e($emailValue) ?>" required>
-                        </div>
-                        <div class="mb-4">
-                            <label for="password" class="form-label">Password</label>
-                            <input type="password" class="form-control" id="password" name="password" autocomplete="current-password" required>
-                        </div>
-                        <button type="submit" class="btn btn-success w-100 py-2">Login</button>
-                    </form>
-                    <?php if ($allowPublicRegistration): ?>
-                        <div class="mt-4 text-center">
-                            <p class="mb-0">Need an account? <a href="register.php">Register here</a>.</p>
-                        </div>
-                    <?php endif; ?>
-                </div>
+<main class="container landing-viewport text-center">
+    <div class="row justify-content-center w-100 mx-0">
+        <div class="col-12 col-sm-10 col-md-8 col-lg-7 landing-content landing-hero-card">
+            <span class="brand-logo-switch">
+                <img src="<?= BASE_URL ?>/assets/images/logo.png" alt="CampusFix Maintenance Request System" width="240" height="215" fetchpriority="high" class="theme-logo-light brand-logo-hero landing-logo">
+                <img src="<?= BASE_URL ?>/assets/images/logo-dark.png" alt="CampusFix Maintenance Request System" width="240" height="215" fetchpriority="high" class="theme-logo-dark brand-logo-hero landing-logo">
+            </span>
+            <p class="lead landing-tagline text-muted">Welcome to the CampusFix Maintenance Request System. Please login to submit and track maintenance issues across the campus.</p>
+
+            <div class="d-grid gap-3 d-sm-flex justify-content-sm-center">
+                <a href="<?= BASE_URL ?>/auth/login.php" class="btn btn-primary btn-lg px-5 shadow-sm rounded-pill landing-login-btn" data-open-login-modal aria-haspopup="dialog" aria-controls="loginModal">
+                    <i class="fa-solid fa-right-to-bracket me-2" aria-hidden="true"></i>Login
+                </a>
             </div>
         </div>
     </div>
-</div>
+</main>
 
 <?php require_once dirname(__DIR__, 2) . '/src/includes/footer.php'; ?>

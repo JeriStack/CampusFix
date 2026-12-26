@@ -1651,27 +1651,29 @@ a {
 /* Timeline (.cf-timeline / .cf-timeline-item) */
 .cf-timeline {
     position: relative;
-    padding-left: 1.5rem;
+    padding-left: 1.6rem;
     margin: 0;
 }
 
 .cf-timeline::before {
     content: "";
     position: absolute;
-    top: 0.4rem;
-    bottom: 0.4rem;
-    left: 0.42rem;
+    top: 0.5rem;
+    bottom: 0.5rem;
+    left: 0.375rem;
     width: 2px;
-    background-color: var(--campus-border);
+    border-radius: 999px;
+    background-color: rgba(15, 41, 74, 0.12);
 }
 
 .cf-timeline-item {
     position: relative;
-    padding: 0.85rem 1rem;
+    padding: 0.9rem 1.05rem;
     margin-bottom: 0.85rem;
     border-radius: 12px;
-    background-color: var(--campus-surface-subtle);
-    border: 1px solid var(--campus-border);
+    background: rgba(248, 251, 255, 0.76);
+    border: 1px solid rgba(0, 120, 215, 0.12);
+    box-shadow: 0 2px 10px rgba(15, 41, 74, 0.035), inset 0 1px 0 rgba(255, 255, 255, 0.8);
 }
 
 .cf-timeline-item:last-child {
@@ -1681,23 +1683,181 @@ a {
 .cf-timeline-item::before {
     content: "";
     position: absolute;
-    left: -1.42rem;
-    top: 1.05rem;
-    width: 11px;
-    height: 11px;
+    left: calc(-1.225rem - 5px);
+    top: 1.12rem;
+    width: 10px;
+    height: 10px;
     border-radius: 50%;
     background-color: var(--campus-blue);
     border: 2px solid var(--campus-surface);
-    box-shadow: 0 0 0 2px var(--campus-border);
+    box-shadow: 0 0 0 2px rgba(0, 120, 215, 0.22);
 }
 
 .cf-timeline-item-internal {
-    background-color: rgba(245, 158, 11, 0.08);
-    border-color: rgba(245, 158, 11, 0.35);
+    background: rgba(245, 158, 11, 0.075);
+    border-color: rgba(217, 119, 6, 0.28);
 }
 
 .cf-timeline-item-internal::before {
     background-color: #d97706;
+    box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.22);
+}
+
+.cf-timeline-item.cf-timeline-pending::before {
+    background-color: #d97706;
+    box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.24);
+}
+
+.cf-timeline-item.cf-timeline-progress::before {
+    background-color: #0284c7;
+    box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.24);
+}
+
+.cf-timeline-item.cf-timeline-completed::before {
+    background-color: #059669;
+    box-shadow: 0 0 0 2px rgba(5, 150, 105, 0.24);
+}
+
+.cf-timeline-time {
+    font-size: 0.76rem;
+    color: var(--campus-muted);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.cf-timeline-arrow {
+    font-size: 0.7rem;
+    color: var(--campus-muted);
+    opacity: 0.85;
+}
+
+.cf-timeline-note {
+    margin: 0;
+    font-size: 0.875rem;
+    line-height: 1.55;
+    color: var(--campus-ink);
+    overflow-wrap: break-word;
+}
+
+.cf-panel-count-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.22rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 600;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    color: var(--campus-muted);
+    background: rgba(15, 41, 74, 0.06);
+    border: 1px solid rgba(15, 41, 74, 0.1);
+}
+
+/* Request Detail Sidebar Utilities */
+.cf-sidebar-meta-label {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 650;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--campus-muted);
+}
+
+.cf-sidebar-avatar {
+    width: 42px;
+    height: 42px;
+    flex: 0 0 42px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(145deg, #247cff, #0d58ca);
+    color: #ffffff;
+    font-size: 0.92rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    box-shadow: 0 8px 18px rgba(0, 120, 215, 0.22);
+}
+
+.cf-sidebar-avatar-sm {
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+    border-radius: 10px;
+    font-size: 0.78rem;
+    box-shadow: 0 5px 12px rgba(0, 120, 215, 0.18);
+}
+
+.cf-sidebar-assignee-row {
+    display: flex;
+    align-items: center;
+    gap: 0.72rem;
+    padding: 0.7rem 0.85rem;
+    border-radius: 12px;
+    background: rgba(248, 251, 255, 0.76);
+    border: 1px solid rgba(0, 120, 215, 0.12);
+}
+
+.cf-sidebar-divider {
+    height: 1px;
+    background: var(--campus-border);
+    margin: 1rem 0;
+}
+
+.cf-sidebar-email-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.86rem;
+    font-weight: 500;
+    color: var(--campus-link);
+    text-decoration: none;
+    word-break: break-all;
+}
+
+.cf-sidebar-email-link:hover {
+    text-decoration: underline;
+}
+
+.cf-status-locked {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.78rem;
+    padding: 0.95rem 1.05rem;
+    border-radius: 12px;
+    background: rgba(16, 185, 129, 0.09);
+    border: 1px solid rgba(5, 150, 105, 0.28);
+    color: #065f46;
+}
+
+.cf-status-locked-icon {
+    width: 30px;
+    height: 30px;
+    flex: 0 0 30px;
+    border-radius: 9px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(16, 185, 129, 0.16);
+    color: #059669;
+    font-size: 0.9rem;
+}
+
+.cf-status-locked-title {
+    font-size: 0.88rem;
+    font-weight: 700;
+    line-height: 1.3;
+    margin-bottom: 0.2rem;
+    color: #065f46;
+}
+
+.cf-status-locked-meta {
+    margin: 0;
+    font-size: 0.8rem;
+    line-height: 1.45;
+    color: #047857;
 }
 
 /* Navbar Notifications Bell (.nav-notif-btn / .nav-notif-badge) */
@@ -1782,17 +1942,74 @@ img.cf-image-preview,
 }
 
 /* Dark Mode Overrides for Wave 2 Components & Bootstrap Pagination */
+:root[data-theme="dark"] .cf-timeline::before {
+    background-color: rgba(148, 163, 184, 0.22);
+}
+
+:root[data-theme="dark"] .cf-timeline-item {
+    background: rgba(15, 26, 44, 0.48);
+    border-color: rgba(148, 163, 184, 0.16);
+    box-shadow: 0 4px 14px rgba(2, 6, 23, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
 :root[data-theme="dark"] .cf-timeline-item::before {
     background-color: #38bdf8;
+    box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.24);
 }
 
 :root[data-theme="dark"] .cf-timeline-item-internal {
-    background-color: rgba(245, 158, 11, 0.14);
-    border-color: rgba(251, 191, 36, 0.35);
+    background: rgba(245, 158, 11, 0.11);
+    border-color: rgba(251, 191, 36, 0.3);
 }
 
 :root[data-theme="dark"] .cf-timeline-item-internal::before {
     background-color: #fbbf24;
+    box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.26);
+}
+
+:root[data-theme="dark"] .cf-timeline-item.cf-timeline-pending::before {
+    background-color: #fbbf24;
+    box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.26);
+}
+
+:root[data-theme="dark"] .cf-timeline-item.cf-timeline-progress::before {
+    background-color: #38bdf8;
+    box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.26);
+}
+
+:root[data-theme="dark"] .cf-timeline-item.cf-timeline-completed::before {
+    background-color: #34d399;
+    box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.26);
+}
+
+:root[data-theme="dark"] .cf-panel-count-pill {
+    background: rgba(148, 163, 184, 0.12);
+    border-color: rgba(148, 163, 184, 0.22);
+    color: #cbd5e1;
+}
+
+:root[data-theme="dark"] .cf-sidebar-assignee-row {
+    background: rgba(15, 26, 44, 0.48);
+    border-color: rgba(148, 163, 184, 0.16);
+}
+
+:root[data-theme="dark"] .cf-status-locked {
+    background: rgba(16, 185, 129, 0.13);
+    border-color: rgba(52, 211, 153, 0.3);
+    color: #a7f3d0;
+}
+
+:root[data-theme="dark"] .cf-status-locked-icon {
+    background: rgba(52, 211, 153, 0.18);
+    color: #34d399;
+}
+
+:root[data-theme="dark"] .cf-status-locked-title {
+    color: #a7f3d0;
+}
+
+:root[data-theme="dark"] .cf-status-locked-meta {
+    color: #6ee7b7;
 }
 
 :root[data-theme="dark"] .glass-navbar .nav-notif-btn:hover {
@@ -1825,17 +2042,74 @@ img.cf-image-preview,
 }
 
 @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .cf-timeline::before {
+        background-color: rgba(148, 163, 184, 0.22);
+    }
+
+    :root:not([data-theme="light"]) .cf-timeline-item {
+        background: rgba(15, 26, 44, 0.48);
+        border-color: rgba(148, 163, 184, 0.16);
+        box-shadow: 0 4px 14px rgba(2, 6, 23, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    }
+
     :root:not([data-theme="light"]) .cf-timeline-item::before {
         background-color: #38bdf8;
+        box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.24);
     }
 
     :root:not([data-theme="light"]) .cf-timeline-item-internal {
-        background-color: rgba(245, 158, 11, 0.14);
-        border-color: rgba(251, 191, 36, 0.35);
+        background: rgba(245, 158, 11, 0.11);
+        border-color: rgba(251, 191, 36, 0.3);
     }
 
     :root:not([data-theme="light"]) .cf-timeline-item-internal::before {
         background-color: #fbbf24;
+        box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.26);
+    }
+
+    :root:not([data-theme="light"]) .cf-timeline-item.cf-timeline-pending::before {
+        background-color: #fbbf24;
+        box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.26);
+    }
+
+    :root:not([data-theme="light"]) .cf-timeline-item.cf-timeline-progress::before {
+        background-color: #38bdf8;
+        box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.26);
+    }
+
+    :root:not([data-theme="light"]) .cf-timeline-item.cf-timeline-completed::before {
+        background-color: #34d399;
+        box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.26);
+    }
+
+    :root:not([data-theme="light"]) .cf-panel-count-pill {
+        background: rgba(148, 163, 184, 0.12);
+        border-color: rgba(148, 163, 184, 0.22);
+        color: #cbd5e1;
+    }
+
+    :root:not([data-theme="light"]) .cf-sidebar-assignee-row {
+        background: rgba(15, 26, 44, 0.48);
+        border-color: rgba(148, 163, 184, 0.16);
+    }
+
+    :root:not([data-theme="light"]) .cf-status-locked {
+        background: rgba(16, 185, 129, 0.13);
+        border-color: rgba(52, 211, 153, 0.3);
+        color: #a7f3d0;
+    }
+
+    :root:not([data-theme="light"]) .cf-status-locked-icon {
+        background: rgba(52, 211, 153, 0.18);
+        color: #34d399;
+    }
+
+    :root:not([data-theme="light"]) .cf-status-locked-title {
+        color: #a7f3d0;
+    }
+
+    :root:not([data-theme="light"]) .cf-status-locked-meta {
+        color: #6ee7b7;
     }
 
     :root:not([data-theme="light"]) .glass-navbar .nav-notif-btn:hover {
@@ -3464,9 +3738,11 @@ dialog.cf-submit-dialog[open]::backdrop {
     outline-offset: 2px;
 }
 
-/* Soft-Tinted Semantic Badges inside Frosted Glass Tables */
+/* Soft-Tinted Semantic Badges inside Frosted Glass Tables, Timelines & Request Sidebars */
 .cf-table-centered .badge,
-.cf-glass-table .badge {
+.cf-glass-table .badge,
+.cf-timeline .badge,
+.cf-request-sidebar .badge {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -3479,15 +3755,24 @@ dialog.cf-submit-dialog[open]::backdrop {
     border: 1px solid transparent;
 }
 
+.cf-timeline .badge {
+    padding: 0.28rem 0.64rem;
+    font-size: 0.74rem;
+}
+
 .cf-table-centered .badge.bg-primary,
-.cf-glass-table .badge.bg-primary {
+.cf-glass-table .badge.bg-primary,
+.cf-timeline .badge.bg-primary,
+.cf-request-sidebar .badge.bg-primary {
     background-color: rgba(0, 120, 215, 0.11) !important;
     border-color: rgba(0, 120, 215, 0.28);
     color: #005fa3 !important;
 }
 
 .cf-table-centered .badge.bg-success,
-.cf-glass-table .badge.bg-success {
+.cf-glass-table .badge.bg-success,
+.cf-timeline .badge.bg-success,
+.cf-request-sidebar .badge.bg-success {
     background-color: rgba(16, 185, 129, 0.12) !important;
     border-color: rgba(5, 150, 105, 0.28);
     color: #047857 !important;
@@ -3496,7 +3781,11 @@ dialog.cf-submit-dialog[open]::backdrop {
 .cf-table-centered .badge.bg-info,
 .cf-table-centered .badge.bg-info.text-dark,
 .cf-glass-table .badge.bg-info,
-.cf-glass-table .badge.bg-info.text-dark {
+.cf-glass-table .badge.bg-info.text-dark,
+.cf-timeline .badge.bg-info,
+.cf-timeline .badge.bg-info.text-dark,
+.cf-request-sidebar .badge.bg-info,
+.cf-request-sidebar .badge.bg-info.text-dark {
     background-color: rgba(14, 165, 233, 0.12) !important;
     border-color: rgba(2, 132, 199, 0.28);
     color: #0369a1 !important;
@@ -3505,21 +3794,29 @@ dialog.cf-submit-dialog[open]::backdrop {
 .cf-table-centered .badge.bg-warning,
 .cf-table-centered .badge.bg-warning.text-dark,
 .cf-glass-table .badge.bg-warning,
-.cf-glass-table .badge.bg-warning.text-dark {
+.cf-glass-table .badge.bg-warning.text-dark,
+.cf-timeline .badge.bg-warning,
+.cf-timeline .badge.bg-warning.text-dark,
+.cf-request-sidebar .badge.bg-warning,
+.cf-request-sidebar .badge.bg-warning.text-dark {
     background-color: rgba(245, 158, 11, 0.14) !important;
     border-color: rgba(217, 119, 6, 0.32);
-    color: #b45309 !important;
+    color: #9a4408 !important;
 }
 
 .cf-table-centered .badge.bg-danger,
-.cf-glass-table .badge.bg-danger {
+.cf-glass-table .badge.bg-danger,
+.cf-timeline .badge.bg-danger,
+.cf-request-sidebar .badge.bg-danger {
     background-color: rgba(239, 68, 68, 0.12) !important;
     border-color: rgba(220, 38, 38, 0.28);
     color: #b91c1c !important;
 }
 
 .cf-table-centered .badge.bg-secondary,
-.cf-glass-table .badge.bg-secondary {
+.cf-glass-table .badge.bg-secondary,
+.cf-timeline .badge.bg-secondary,
+.cf-request-sidebar .badge.bg-secondary {
     background-color: rgba(100, 116, 139, 0.12) !important;
     border-color: rgba(100, 116, 139, 0.28);
     color: #475569 !important;
@@ -3600,14 +3897,18 @@ dialog.cf-submit-dialog[open]::backdrop {
 }
 
 :root[data-theme="dark"] .cf-table-centered .badge.bg-primary,
-:root[data-theme="dark"] .cf-glass-table .badge.bg-primary {
+:root[data-theme="dark"] .cf-glass-table .badge.bg-primary,
+:root[data-theme="dark"] .cf-timeline .badge.bg-primary,
+:root[data-theme="dark"] .cf-request-sidebar .badge.bg-primary {
     background-color: rgba(56, 189, 248, 0.16) !important;
     border-color: rgba(56, 189, 248, 0.34);
     color: #7dd3fc !important;
 }
 
 :root[data-theme="dark"] .cf-table-centered .badge.bg-success,
-:root[data-theme="dark"] .cf-glass-table .badge.bg-success {
+:root[data-theme="dark"] .cf-glass-table .badge.bg-success,
+:root[data-theme="dark"] .cf-timeline .badge.bg-success,
+:root[data-theme="dark"] .cf-request-sidebar .badge.bg-success {
     background-color: rgba(16, 185, 129, 0.16) !important;
     border-color: rgba(52, 211, 153, 0.34);
     color: #6ee7b7 !important;
@@ -3616,7 +3917,11 @@ dialog.cf-submit-dialog[open]::backdrop {
 :root[data-theme="dark"] .cf-table-centered .badge.bg-info,
 :root[data-theme="dark"] .cf-table-centered .badge.bg-info.text-dark,
 :root[data-theme="dark"] .cf-glass-table .badge.bg-info,
-:root[data-theme="dark"] .cf-glass-table .badge.bg-info.text-dark {
+:root[data-theme="dark"] .cf-glass-table .badge.bg-info.text-dark,
+:root[data-theme="dark"] .cf-timeline .badge.bg-info,
+:root[data-theme="dark"] .cf-timeline .badge.bg-info.text-dark,
+:root[data-theme="dark"] .cf-request-sidebar .badge.bg-info,
+:root[data-theme="dark"] .cf-request-sidebar .badge.bg-info.text-dark {
     background-color: rgba(56, 189, 248, 0.16) !important;
     border-color: rgba(56, 189, 248, 0.34);
     color: #7dd3fc !important;
@@ -3625,21 +3930,29 @@ dialog.cf-submit-dialog[open]::backdrop {
 :root[data-theme="dark"] .cf-table-centered .badge.bg-warning,
 :root[data-theme="dark"] .cf-table-centered .badge.bg-warning.text-dark,
 :root[data-theme="dark"] .cf-glass-table .badge.bg-warning,
-:root[data-theme="dark"] .cf-glass-table .badge.bg-warning.text-dark {
+:root[data-theme="dark"] .cf-glass-table .badge.bg-warning.text-dark,
+:root[data-theme="dark"] .cf-timeline .badge.bg-warning,
+:root[data-theme="dark"] .cf-timeline .badge.bg-warning.text-dark,
+:root[data-theme="dark"] .cf-request-sidebar .badge.bg-warning,
+:root[data-theme="dark"] .cf-request-sidebar .badge.bg-warning.text-dark {
     background-color: rgba(245, 158, 11, 0.18) !important;
     border-color: rgba(251, 191, 36, 0.34);
     color: #fcd34d !important;
 }
 
 :root[data-theme="dark"] .cf-table-centered .badge.bg-danger,
-:root[data-theme="dark"] .cf-glass-table .badge.bg-danger {
+:root[data-theme="dark"] .cf-glass-table .badge.bg-danger,
+:root[data-theme="dark"] .cf-timeline .badge.bg-danger,
+:root[data-theme="dark"] .cf-request-sidebar .badge.bg-danger {
     background-color: rgba(239, 68, 68, 0.18) !important;
     border-color: rgba(248, 113, 113, 0.36);
     color: #fca5a5 !important;
 }
 
 :root[data-theme="dark"] .cf-table-centered .badge.bg-secondary,
-:root[data-theme="dark"] .cf-glass-table .badge.bg-secondary {
+:root[data-theme="dark"] .cf-glass-table .badge.bg-secondary,
+:root[data-theme="dark"] .cf-timeline .badge.bg-secondary,
+:root[data-theme="dark"] .cf-request-sidebar .badge.bg-secondary {
     background-color: rgba(148, 163, 184, 0.16) !important;
     border-color: rgba(148, 163, 184, 0.3);
     color: #cbd5e1 !important;
@@ -3701,14 +4014,18 @@ dialog.cf-submit-dialog[open]::backdrop {
     }
 
     :root:not([data-theme="light"]) .cf-table-centered .badge.bg-primary,
-    :root:not([data-theme="light"]) .cf-glass-table .badge.bg-primary {
+    :root:not([data-theme="light"]) .cf-glass-table .badge.bg-primary,
+    :root:not([data-theme="light"]) .cf-timeline .badge.bg-primary,
+    :root:not([data-theme="light"]) .cf-request-sidebar .badge.bg-primary {
         background-color: rgba(56, 189, 248, 0.16) !important;
         border-color: rgba(56, 189, 248, 0.34);
         color: #7dd3fc !important;
     }
 
     :root:not([data-theme="light"]) .cf-table-centered .badge.bg-success,
-    :root:not([data-theme="light"]) .cf-glass-table .badge.bg-success {
+    :root:not([data-theme="light"]) .cf-glass-table .badge.bg-success,
+    :root:not([data-theme="light"]) .cf-timeline .badge.bg-success,
+    :root:not([data-theme="light"]) .cf-request-sidebar .badge.bg-success {
         background-color: rgba(16, 185, 129, 0.16) !important;
         border-color: rgba(52, 211, 153, 0.34);
         color: #6ee7b7 !important;
@@ -3717,7 +4034,11 @@ dialog.cf-submit-dialog[open]::backdrop {
     :root:not([data-theme="light"]) .cf-table-centered .badge.bg-info,
     :root:not([data-theme="light"]) .cf-table-centered .badge.bg-info.text-dark,
     :root:not([data-theme="light"]) .cf-glass-table .badge.bg-info,
-    :root:not([data-theme="light"]) .cf-glass-table .badge.bg-info.text-dark {
+    :root:not([data-theme="light"]) .cf-glass-table .badge.bg-info.text-dark,
+    :root:not([data-theme="light"]) .cf-timeline .badge.bg-info,
+    :root:not([data-theme="light"]) .cf-timeline .badge.bg-info.text-dark,
+    :root:not([data-theme="light"]) .cf-request-sidebar .badge.bg-info,
+    :root:not([data-theme="light"]) .cf-request-sidebar .badge.bg-info.text-dark {
         background-color: rgba(56, 189, 248, 0.16) !important;
         border-color: rgba(56, 189, 248, 0.34);
         color: #7dd3fc !important;
@@ -3726,21 +4047,29 @@ dialog.cf-submit-dialog[open]::backdrop {
     :root:not([data-theme="light"]) .cf-table-centered .badge.bg-warning,
     :root:not([data-theme="light"]) .cf-table-centered .badge.bg-warning.text-dark,
     :root:not([data-theme="light"]) .cf-glass-table .badge.bg-warning,
-    :root:not([data-theme="light"]) .cf-glass-table .badge.bg-warning.text-dark {
+    :root:not([data-theme="light"]) .cf-glass-table .badge.bg-warning.text-dark,
+    :root:not([data-theme="light"]) .cf-timeline .badge.bg-warning,
+    :root:not([data-theme="light"]) .cf-timeline .badge.bg-warning.text-dark,
+    :root:not([data-theme="light"]) .cf-request-sidebar .badge.bg-warning,
+    :root:not([data-theme="light"]) .cf-request-sidebar .badge.bg-warning.text-dark {
         background-color: rgba(245, 158, 11, 0.18) !important;
         border-color: rgba(251, 191, 36, 0.34);
         color: #fcd34d !important;
     }
 
     :root:not([data-theme="light"]) .cf-table-centered .badge.bg-danger,
-    :root:not([data-theme="light"]) .cf-glass-table .badge.bg-danger {
+    :root:not([data-theme="light"]) .cf-glass-table .badge.bg-danger,
+    :root:not([data-theme="light"]) .cf-timeline .badge.bg-danger,
+    :root:not([data-theme="light"]) .cf-request-sidebar .badge.bg-danger {
         background-color: rgba(239, 68, 68, 0.18) !important;
         border-color: rgba(248, 113, 113, 0.36);
         color: #fca5a5 !important;
     }
 
     :root:not([data-theme="light"]) .cf-table-centered .badge.bg-secondary,
-    :root:not([data-theme="light"]) .cf-glass-table .badge.bg-secondary {
+    :root:not([data-theme="light"]) .cf-glass-table .badge.bg-secondary,
+    :root:not([data-theme="light"]) .cf-timeline .badge.bg-secondary,
+    :root:not([data-theme="light"]) .cf-request-sidebar .badge.bg-secondary {
         background-color: rgba(148, 163, 184, 0.16) !important;
         border-color: rgba(148, 163, 184, 0.3);
         color: #cbd5e1 !important;
@@ -5688,5 +6017,116 @@ dialog.cf-submit-dialog[open]::backdrop {
     .cf-admin-module-card:hover,
     .cf-admin-module-card:hover .cf-admin-module-chevron {
         transform: none;
+    }
+}
+
+/* ==========================================================================
+   Frosted Glass Panel Danger Variant (Admin Danger Zone)
+   ========================================================================== */
+.cf-glass-panel.cf-glass-panel-danger,
+.cf-glass-panel-danger {
+    border-color: rgba(220, 38, 38, 0.24);
+    box-shadow: 0 8px 28px rgba(185, 28, 28, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+}
+
+.cf-glass-panel.cf-glass-panel-danger .cf-glass-panel-header,
+.cf-glass-panel-danger .cf-glass-panel-header {
+    background: rgba(254, 242, 242, 0.65);
+    border-bottom-color: rgba(220, 38, 38, 0.16);
+}
+
+.cf-glass-panel.cf-glass-panel-danger .cf-panel-icon,
+.cf-glass-panel-danger .cf-panel-icon {
+    background: rgba(220, 38, 38, 0.11);
+    color: #dc2626;
+    border-color: rgba(220, 38, 38, 0.2);
+}
+
+.cf-glass-panel.cf-glass-panel-danger .cf-glass-panel-heading,
+.cf-glass-panel-danger .cf-glass-panel-heading {
+    color: #b91c1c;
+}
+
+:root[data-theme="dark"] .cf-glass-panel.cf-glass-panel-danger,
+:root[data-theme="dark"] .cf-glass-panel-danger {
+    border-color: rgba(248, 113, 113, 0.28);
+    box-shadow: 0 12px 32px rgba(2, 6, 23, 0.44), inset 0 1px 0 rgba(248, 113, 113, 0.08);
+}
+
+:root[data-theme="dark"] .cf-glass-panel.cf-glass-panel-danger .cf-glass-panel-header,
+:root[data-theme="dark"] .cf-glass-panel-danger .cf-glass-panel-header {
+    background: rgba(127, 29, 29, 0.22);
+    border-bottom-color: rgba(248, 113, 113, 0.2);
+}
+
+:root[data-theme="dark"] .cf-glass-panel.cf-glass-panel-danger .cf-panel-icon,
+:root[data-theme="dark"] .cf-glass-panel-danger .cf-panel-icon {
+    background: rgba(248, 113, 113, 0.16);
+    color: #f87171;
+    border-color: rgba(248, 113, 113, 0.28);
+}
+
+:root[data-theme="dark"] .cf-glass-panel.cf-glass-panel-danger .cf-glass-panel-heading,
+:root[data-theme="dark"] .cf-glass-panel-danger .cf-glass-panel-heading {
+    color: #fca5a5;
+}
+
+:root[data-theme="dark"] .cf-glass-panel.cf-glass-panel-danger .btn-outline-danger,
+:root[data-theme="dark"] .cf-glass-panel-danger .btn-outline-danger {
+    color: #fca5a5;
+    border-color: rgba(248, 113, 113, 0.45);
+    background-color: rgba(239, 68, 68, 0.08);
+}
+
+:root[data-theme="dark"] .cf-glass-panel.cf-glass-panel-danger .btn-outline-danger:hover,
+:root[data-theme="dark"] .cf-glass-panel.cf-glass-panel-danger .btn-outline-danger:focus-visible,
+:root[data-theme="dark"] .cf-glass-panel-danger .btn-outline-danger:hover,
+:root[data-theme="dark"] .cf-glass-panel-danger .btn-outline-danger:focus-visible {
+    color: #ffffff;
+    background-color: #dc2626;
+    border-color: #ef4444;
+    box-shadow: 0 4px 14px rgba(220, 38, 38, 0.32);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .cf-glass-panel.cf-glass-panel-danger,
+    :root:not([data-theme="light"]) .cf-glass-panel-danger {
+        border-color: rgba(248, 113, 113, 0.28);
+        box-shadow: 0 12px 32px rgba(2, 6, 23, 0.44), inset 0 1px 0 rgba(248, 113, 113, 0.08);
+    }
+
+    :root:not([data-theme="light"]) .cf-glass-panel.cf-glass-panel-danger .cf-glass-panel-header,
+    :root:not([data-theme="light"]) .cf-glass-panel-danger .cf-glass-panel-header {
+        background: rgba(127, 29, 29, 0.22);
+        border-bottom-color: rgba(248, 113, 113, 0.2);
+    }
+
+    :root:not([data-theme="light"]) .cf-glass-panel.cf-glass-panel-danger .cf-panel-icon,
+    :root:not([data-theme="light"]) .cf-glass-panel-danger .cf-panel-icon {
+        background: rgba(248, 113, 113, 0.16);
+        color: #f87171;
+        border-color: rgba(248, 113, 113, 0.28);
+    }
+
+    :root:not([data-theme="light"]) .cf-glass-panel.cf-glass-panel-danger .cf-glass-panel-heading,
+    :root:not([data-theme="light"]) .cf-glass-panel-danger .cf-glass-panel-heading {
+        color: #fca5a5;
+    }
+
+    :root:not([data-theme="light"]) .cf-glass-panel.cf-glass-panel-danger .btn-outline-danger,
+    :root:not([data-theme="light"]) .cf-glass-panel-danger .btn-outline-danger {
+        color: #fca5a5;
+        border-color: rgba(248, 113, 113, 0.45);
+        background-color: rgba(239, 68, 68, 0.08);
+    }
+
+    :root:not([data-theme="light"]) .cf-glass-panel.cf-glass-panel-danger .btn-outline-danger:hover,
+    :root:not([data-theme="light"]) .cf-glass-panel.cf-glass-panel-danger .btn-outline-danger:focus-visible,
+    :root:not([data-theme="light"]) .cf-glass-panel-danger .btn-outline-danger:hover,
+    :root:not([data-theme="light"]) .cf-glass-panel-danger .btn-outline-danger:focus-visible {
+        color: #ffffff;
+        background-color: #dc2626;
+        border-color: #ef4444;
+        box-shadow: 0 4px 14px rgba(220, 38, 38, 0.32);
     }
 }

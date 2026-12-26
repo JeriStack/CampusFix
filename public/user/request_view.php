@@ -59,6 +59,24 @@ $formatDateTime = static function (?string $raw): string {
     return $ts !== false ? date('M j, Y \a\t g:i A', $ts) : '—';
 };
 
+$formatTimelineTime = static function (?string $raw): string {
+    if ($raw === null || trim($raw) === '') {
+        return '—';
+    }
+    $ts = strtotime($raw);
+
+    return $ts !== false ? date('M j, Y · g:i A', $ts) : '—';
+};
+
+$timelineStatusClass = static function (string $statusValue): string {
+    return match ($statusValue) {
+        'Completed' => 'cf-timeline-completed',
+        'In Progress' => 'cf-timeline-progress',
+        'Pending' => 'cf-timeline-pending',
+        default => '',
+    };
+};
+
 $createdFormatted = $formatDateTime(isset($request['created_at']) && is_string($request['created_at']) ? $request['created_at'] : null);
 $updatedFormatted = $formatDateTime(isset($request['updated_at']) && is_string($request['updated_at']) ? $request['updated_at'] : null);
 $completedFormatted = isset($request['completed_at']) && is_string($request['completed_at']) && trim($request['completed_at']) !== ''
@@ -108,11 +126,14 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
     <div class="row g-4">
         <!-- Main Request Details + Pending Actions -->
         <div class="col-lg-8">
-            <div class="card shadow-sm border-0 mb-4">
-                <div class="card-header py-3 px-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
-                    <h2 class="h5 fw-bold mb-0">
-                        <i class="fa-solid fa-ticket me-2 text-primary" aria-hidden="true"></i>Request Details
-                    </h2>
+            <section class="cf-glass-panel mb-4">
+                <div class="cf-glass-panel-header flex-wrap">
+                    <div class="cf-glass-panel-title">
+                        <span class="cf-panel-icon" aria-hidden="true">
+                            <i class="fa-solid fa-ticket"></i>
+                        </span>
+                        <h2 class="cf-glass-panel-heading">Request Details</h2>
+                    </div>
                     <?php if ($isPending): ?>
                         <div class="d-flex align-items-center gap-2 flex-wrap">
                             <button
@@ -138,7 +159,7 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
                     <?php endif; ?>
                 </div>
 
-                <div class="card-body p-4">
+                <div class="p-4">
                     <div class="cf-meta-grid">
                         <div class="cf-meta-item">
                             <span class="cf-meta-label"><i class="fa-solid fa-tag" aria-hidden="true"></i>Category</span>
@@ -179,7 +200,7 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
                         <?php endif; ?>
                     </div>
 
-                    <div class="mb-4">
+                    <div class="<?= $attachments !== [] ? 'mb-4' : '' ?>">
                         <h3 class="cf-section-label">
                             <i class="fa-solid fa-align-left" aria-hidden="true"></i>Description
                         </h3>
@@ -190,8 +211,8 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
 
                     <?php if ($attachments !== []): ?>
                         <div>
-                            <h3 class="h6 fw-bold text-muted text-uppercase mb-3">
-                                <i class="fa-solid fa-paperclip me-1" aria-hidden="true"></i>Attachments (<?= count($attachments) ?>)
+                            <h3 class="cf-section-label">
+                                <i class="fa-solid fa-paperclip" aria-hidden="true"></i>Attachments (<?= count($attachments) ?>)
                             </h3>
                             <div class="row g-3">
                                 <?php foreach ($attachments as $att): ?>
@@ -226,19 +247,24 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
                         </div>
                     <?php endif; ?>
                 </div>
-            </div>
-
+            </section>
         </div>
 
         <!-- Activity Timeline Sidebar -->
-        <div class="col-lg-4">
-            <div class="card shadow-sm border-0">
-                <div class="card-header py-3 px-4">
-                    <h2 class="h5 fw-bold mb-0">
-                        <i class="fa-solid fa-clock-rotate-left me-2 text-primary" aria-hidden="true"></i>Activity Timeline
-                    </h2>
+        <div class="col-lg-4 cf-request-sidebar">
+            <section class="cf-glass-panel">
+                <div class="cf-glass-panel-header">
+                    <div class="cf-glass-panel-title">
+                        <span class="cf-panel-icon" aria-hidden="true">
+                            <i class="fa-solid fa-clock-rotate-left"></i>
+                        </span>
+                        <h2 class="cf-glass-panel-heading">Activity Timeline</h2>
+                    </div>
+                    <span class="cf-panel-count-pill">
+                        <?= count($history) ?> entr<?= count($history) === 1 ? 'y' : 'ies' ?>
+                    </span>
                 </div>
-                <div class="card-body p-4">
+                <div class="p-4">
                     <?php if ($history === []): ?>
                         <p class="text-muted small mb-0">No status updates recorded yet.</p>
                     <?php else: ?>
@@ -251,31 +277,39 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
                                     : null;
                                 $newStatus = (string) ($entry['new_status'] ?? '');
                                 $notes = isset($entry['notes']) && is_string($entry['notes']) ? trim($entry['notes']) : '';
-                                $entryTime = $formatDateTime(isset($entry['created_at']) && is_string($entry['created_at']) ? $entry['created_at'] : null);
+                                $entryTime = $formatTimelineTime(isset($entry['created_at']) && is_string($entry['created_at']) ? $entry['created_at'] : null);
+                                $itemClasses = trim('cf-timeline-item ' . $timelineStatusClass($newStatus));
                                 ?>
-                                <li class="cf-timeline-item">
-                                    <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                                <li class="<?= Security::e($itemClasses) ?>">
+                                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
                                         <span class="fw-semibold small"><?= Security::e($actorName) ?></span>
-                                        <span class="small text-muted text-nowrap"><?= Security::e($entryTime) ?></span>
+                                        <span class="cf-timeline-time"><?= Security::e($entryTime) ?></span>
                                     </div>
-                                    <div class="d-flex align-items-center gap-1 flex-wrap mb-2">
+                                    <div class="d-flex align-items-center gap-2 flex-wrap <?= $notes !== '' ? 'mb-2' : '' ?>">
                                         <?php if ($oldStatus !== null && $oldStatus !== $newStatus): ?>
                                             <?= Badges::statusBadge($oldStatus) ?>
-                                            <i class="fa-solid fa-arrow-right small text-muted mx-1" aria-hidden="true"></i>
+                                            <i class="fa-solid fa-arrow-right cf-timeline-arrow" aria-hidden="true"></i>
                                             <?= Badges::statusBadge($newStatus) ?>
-                                        <?php elseif ($newStatus !== ''): ?>
+                                        <?php elseif ($oldStatus === null && $newStatus !== ''): ?>
                                             <?= Badges::statusBadge($newStatus) ?>
+                                        <?php else: ?>
+                                            <?php if ($newStatus !== ''): ?>
+                                                <?= Badges::statusBadge($newStatus) ?>
+                                            <?php endif; ?>
+                                            <span class="badge bg-secondary">
+                                                <i class="fa-solid fa-note-sticky me-1" aria-hidden="true"></i>Note
+                                            </span>
                                         <?php endif; ?>
                                     </div>
                                     <?php if ($notes !== ''): ?>
-                                        <p class="small mb-0"><?= nl2br(Security::e($notes)) ?></p>
+                                        <p class="cf-timeline-note"><?= nl2br(Security::e($notes)) ?></p>
                                     <?php endif; ?>
                                 </li>
                             <?php endforeach; ?>
                         </ol>
                     <?php endif; ?>
                 </div>
-            </div>
+            </section>
         </div>
     </div>
 </main>

@@ -148,7 +148,7 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
                             <?php if ($isAdminProvisioning): ?>
                                 <a href="<?= Security::e(BASE_URL . '/admin/users.php') ?>" class="alert-link">Back to Manage Users</a>.
                             <?php else: ?>
-                                <a href="<?= Security::e(BASE_URL . '/auth/login.php') ?>" class="alert-link">Proceed to Login</a>.
+                                <a href="<?= Security::e(BASE_URL . '/auth/login.php') ?>" class="alert-link" data-open-login-modal>Proceed to Login</a>.
                             <?php endif; ?>
                         </div>
                     <?php else: ?>

@@ -5,8 +5,12 @@ declare(strict_types=1);
 use CampusFix\Helpers\Security;
 
 $loginModalCsrf = Security::csrfToken();
+$shouldAutoOpenLogin = isset($loginModalAutoOpen) && $loginModalAutoOpen === true;
+$initialLoginError = isset($loginModalError) && is_string($loginModalError) ? trim($loginModalError) : '';
+$initialLoginEmail = isset($loginModalEmail) && is_string($loginModalEmail) ? trim($loginModalEmail) : '';
+$allowPublicRegistration = defined('ALLOW_PUBLIC_REGISTRATION') && (bool) constant('ALLOW_PUBLIC_REGISTRATION');
 ?>
-<dialog id="loginModal" class="cf-login-dialog" aria-labelledby="loginModalTitle" closedby="any">
+<dialog id="loginModal" class="cf-login-dialog" aria-labelledby="loginModalTitle" closedby="any"<?= $shouldAutoOpenLogin ? ' data-auto-open="true"' : '' ?>>
     <div class="cf-login-card">
         <button type="button" class="cf-login-close" data-close-login-modal aria-label="Close login dialog">
             <i class="fa-solid fa-xmark" aria-hidden="true"></i>
@@ -21,9 +25,9 @@ $loginModalCsrf = Security::csrfToken();
             <p class="cf-login-subtitle">Enter your campus credentials to continue.</p>
         </div>
 
-        <div id="loginModalError" class="cf-login-error" role="alert" aria-live="assertive" hidden>
+        <div id="loginModalError" class="cf-login-error" role="alert" aria-live="assertive"<?= $initialLoginError === '' ? ' hidden' : '' ?>>
             <i class="fa-solid fa-circle-exclamation cf-login-error-icon" aria-hidden="true"></i>
-            <span id="loginModalErrorText"></span>
+            <span id="loginModalErrorText"><?= Security::e($initialLoginError) ?></span>
         </div>
 
         <form id="loginModalForm" class="cf-login-form" action="<?= BASE_URL ?>/auth/login.php" method="POST" novalidate>
@@ -38,6 +42,7 @@ $loginModalCsrf = Security::csrfToken();
                         id="loginModalEmail"
                         name="email"
                         autocomplete="email"
+                        value="<?= Security::e($initialLoginEmail) ?>"
                         placeholder="name@campus.edu"
                         required
                     >
@@ -80,5 +85,10 @@ $loginModalCsrf = Security::csrfToken();
                 </span>
             </button>
         </form>
+        <?php if ($allowPublicRegistration): ?>
+            <p class="text-center small text-muted mt-3 mb-0">
+                Need an account? <a href="<?= BASE_URL ?>/auth/register.php" class="text-decoration-none fw-semibold">Register here</a>
+            </p>
+        <?php endif; ?>
     </div>
 </dialog>

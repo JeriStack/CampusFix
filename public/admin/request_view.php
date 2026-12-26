@@ -65,6 +65,41 @@ $completedAtRaw = isset($request['completed_at']) && is_string($request['complet
 $completedTs = $completedAtRaw !== '' ? strtotime($completedAtRaw) : false;
 $completedFormatted = $completedTs !== false ? date('F j, Y, g:i a', $completedTs) : '';
 
+$formatTimelineTime = static function (?string $raw): string {
+    if ($raw === null || $raw === '') {
+        return '—';
+    }
+    $ts = strtotime($raw);
+
+    return $ts !== false ? date('M j, Y · g:i A', $ts) : '—';
+};
+
+$getInitials = static function (string $name): string {
+    $parts = preg_split('/\s+/', trim($name));
+    $initials = '';
+    if (is_array($parts)) {
+        foreach ($parts as $part) {
+            if ($part !== '') {
+                $initials .= mb_strtoupper(mb_substr($part, 0, 1));
+            }
+        }
+    }
+
+    return mb_substr($initials !== '' ? $initials : 'U', 0, 2);
+};
+
+$timelineStatusClass = static function (string $statusValue): string {
+    return match ($statusValue) {
+        'Completed' => 'cf-timeline-completed',
+        'In Progress' => 'cf-timeline-progress',
+        'Pending' => 'cf-timeline-pending',
+        default => '',
+    };
+};
+
+$reporterInitials = $getInitials($reporterName);
+$assigneeInitials = $assigneeName !== '' ? $getInitials($assigneeName) : '';
+
 $csrfToken = Security::csrfToken();
 $isCompleted = $status === 'Completed';
 
@@ -114,13 +149,16 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
     <div class="row g-4">
         <!-- Main Column: Details + Attachments + Timeline -->
         <div class="col-lg-8">
-            <div class="card border-0 shadow-sm rounded-4 mb-4">
-                <div class="card-header py-3 px-4">
-                    <h2 class="h5 fw-bold mb-0">
-                        <i class="fa-solid fa-file-lines me-2 text-primary" aria-hidden="true"></i>Request Details
-                    </h2>
+            <section class="cf-glass-panel mb-4">
+                <div class="cf-glass-panel-header">
+                    <div class="cf-glass-panel-title">
+                        <span class="cf-panel-icon" aria-hidden="true">
+                            <i class="fa-solid fa-file-lines"></i>
+                        </span>
+                        <h2 class="cf-glass-panel-heading">Request Details</h2>
+                    </div>
                 </div>
-                <div class="card-body p-4">
+                <div class="p-4">
                     <div class="cf-meta-grid">
                         <div class="cf-meta-item">
                             <span class="cf-meta-label"><i class="fa-solid fa-tag" aria-hidden="true"></i>Category</span>
@@ -171,8 +209,8 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
                     </div>
 
                     <div>
-                        <div class="small text-muted fw-semibold text-uppercase mb-2">
-                            Attachments (<?= count($attachments) ?>)
+                        <div class="cf-section-label">
+                            <i class="fa-solid fa-paperclip" aria-hidden="true"></i>Attachments (<?= count($attachments) ?>)
                         </div>
                         <?php if ($attachments === []): ?>
                             <p class="text-muted small mb-0">No attachments uploaded for this request.</p>
@@ -208,93 +246,118 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
                         <?php endif; ?>
                     </div>
                 </div>
-            </div>
+            </section>
 
             <!-- Maintenance Updates Timeline (includes internal notes) -->
-            <div class="card border-0 shadow-sm rounded-4">
-                <div class="card-header py-3 px-4 d-flex justify-content-between align-items-center">
-                    <h2 class="h5 fw-bold mb-0">
-                        <i class="fa-solid fa-timeline me-2 text-primary" aria-hidden="true"></i>Maintenance Timeline
-                    </h2>
-                    <span class="badge bg-secondary-subtle text-body rounded-pill"><?= count($history) ?> entr<?= count($history) === 1 ? 'y' : 'ies' ?></span>
+            <section class="cf-glass-panel">
+                <div class="cf-glass-panel-header">
+                    <div class="cf-glass-panel-title">
+                        <span class="cf-panel-icon" aria-hidden="true">
+                            <i class="fa-solid fa-timeline"></i>
+                        </span>
+                        <h2 class="cf-glass-panel-heading">Maintenance Timeline</h2>
+                    </div>
+                    <span class="cf-panel-count-pill"><?= count($history) ?> entr<?= count($history) === 1 ? 'y' : 'ies' ?></span>
                 </div>
-                <div class="card-body p-4">
+                <div class="p-4">
                     <?php if ($history === []): ?>
-                        <p class="text-muted mb-0">No status history recorded yet.</p>
+                        <p class="text-muted small mb-0">No status history recorded yet.</p>
                     <?php else: ?>
                         <div class="cf-timeline">
                             <?php foreach ($history as $entry): ?>
                                 <?php
                                 $actorName = (string) ($entry['actor_name'] ?? 'System');
                                 $actorRole = (string) ($entry['actor_role'] ?? '');
-                                $oldStatus = isset($entry['old_status']) && is_string($entry['old_status']) ? $entry['old_status'] : null;
+                                $oldStatus = isset($entry['old_status']) && is_string($entry['old_status']) && $entry['old_status'] !== ''
+                                    ? $entry['old_status']
+                                    : null;
                                 $newStatus = (string) ($entry['new_status'] ?? '');
                                 $notes = isset($entry['notes']) && is_string($entry['notes']) ? trim($entry['notes']) : '';
                                 $isInternal = (int) ($entry['is_internal'] ?? 0) === 1;
-                                $entryTs = strtotime((string) ($entry['created_at'] ?? ''));
-                                $entryTime = $entryTs !== false ? date('M j, Y \a\t g:i a', $entryTs) : '';
+                                $entryTime = $formatTimelineTime(isset($entry['created_at']) && is_string($entry['created_at']) ? $entry['created_at'] : null);
+                                $itemClasses = trim('cf-timeline-item ' . $timelineStatusClass($newStatus) . ($isInternal ? ' cf-timeline-item-internal' : ''));
                                 ?>
-                                <div class="cf-timeline-item <?= $isInternal ? 'cf-timeline-item-internal' : '' ?>">
-                                    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-1">
+                                <div class="<?= Security::e($itemClasses) ?>">
+                                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
                                         <div class="d-flex flex-wrap align-items-center gap-2">
-                                            <strong class="small"><?= Security::e($actorName) ?></strong>
+                                            <span class="fw-semibold small"><?= Security::e($actorName) ?></span>
                                             <?php if ($actorRole !== ''): ?>
                                                 <?= Badges::roleBadge($actorRole) ?>
                                             <?php endif; ?>
                                             <?php if ($isInternal): ?>
-                                                <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">
-                                                    <i class="fa-solid fa-eye-slash me-1" aria-hidden="true"></i>Internal Note
+                                                <span class="badge bg-warning">
+                                                    <i class="fa-solid fa-lock me-1" aria-hidden="true"></i>Internal Note
                                                 </span>
                                             <?php endif; ?>
                                         </div>
-                                        <span class="small text-muted text-nowrap"><?= Security::e($entryTime) ?></span>
+                                        <span class="cf-timeline-time"><?= Security::e($entryTime) ?></span>
                                     </div>
 
-                                    <div class="d-flex flex-wrap align-items-center gap-2 my-2">
+                                    <div class="d-flex flex-wrap align-items-center gap-2 <?= $notes !== '' ? 'mb-2' : '' ?>">
                                         <?php if ($oldStatus !== null && $oldStatus !== $newStatus): ?>
                                             <?= Badges::statusBadge($oldStatus) ?>
-                                            <i class="fa-solid fa-arrow-right small text-muted" aria-hidden="true"></i>
+                                            <i class="fa-solid fa-arrow-right cf-timeline-arrow" aria-hidden="true"></i>
                                             <?= Badges::statusBadge($newStatus) ?>
                                         <?php elseif ($oldStatus === null && $newStatus !== ''): ?>
                                             <?= Badges::statusBadge($newStatus) ?>
                                         <?php else: ?>
-                                            <span class="badge bg-secondary-subtle text-body">
-                                                <i class="fa-solid fa-comment-dots me-1" aria-hidden="true"></i>Note added
+                                            <?php if ($newStatus !== ''): ?>
+                                                <?= Badges::statusBadge($newStatus) ?>
+                                            <?php endif; ?>
+                                            <span class="badge bg-secondary">
+                                                <i class="fa-solid fa-note-sticky me-1" aria-hidden="true"></i>Note
                                             </span>
                                         <?php endif; ?>
                                     </div>
 
                                     <?php if ($notes !== ''): ?>
-                                        <p class="mb-0 small"><?= nl2br(Security::e($notes)) ?></p>
+                                        <p class="cf-timeline-note"><?= nl2br(Security::e($notes)) ?></p>
                                     <?php endif; ?>
                                 </div>
                             <?php endforeach; ?>
                         </div>
                     <?php endif; ?>
                 </div>
-            </div>
+            </section>
         </div>
 
         <!-- Sidebar -->
-        <div class="col-lg-4">
+        <div class="col-lg-4 cf-request-sidebar">
             <!-- Assign Worker Card -->
-            <div class="card border-0 shadow-sm rounded-4 mb-4">
-                <div class="card-header py-3 px-4">
-                    <h2 class="h6 fw-bold mb-0">
-                        <i class="fa-solid fa-user-gear me-2 text-primary" aria-hidden="true"></i>Assign Worker
-                    </h2>
+            <section class="cf-glass-panel mb-4">
+                <div class="cf-glass-panel-header">
+                    <div class="cf-glass-panel-title">
+                        <span class="cf-panel-icon" aria-hidden="true">
+                            <i class="fa-solid fa-user-gear"></i>
+                        </span>
+                        <h2 class="cf-glass-panel-heading">Assign Worker</h2>
+                    </div>
                 </div>
-                <div class="card-body p-4">
+                <div class="p-4">
+                    <div class="mb-3">
+                        <span class="cf-sidebar-meta-label mb-2">Current Assignee</span>
+                        <?php if ($assignedTo !== null && $assigneeName !== ''): ?>
+                            <div class="cf-sidebar-assignee-row">
+                                <span class="cf-sidebar-avatar cf-sidebar-avatar-sm" aria-hidden="true"><?= Security::e($assigneeInitials) ?></span>
+                                <div class="fw-semibold small text-break min-w-0"><?= Security::e($assigneeName) ?></div>
+                            </div>
+                        <?php else: ?>
+                            <span class="badge bg-secondary">
+                                <i class="fa-solid fa-user-slash me-1" aria-hidden="true"></i>Unassigned
+                            </span>
+                        <?php endif; ?>
+                    </div>
+
                     <?php if ($isCompleted): ?>
                         <p class="text-muted small mb-0">
-                            <i class="fa-solid fa-lock me-1" aria-hidden="true"></i>Completed tickets cannot be reassigned.
+                            <i class="fa-solid fa-lock me-1" aria-hidden="true"></i>Locked on completed tickets.
                         </p>
                     <?php else: ?>
                         <form method="POST" action="../actions/assign_request.php">
                             <input type="hidden" name="csrf_token" value="<?= Security::e($csrfToken) ?>">
                             <input type="hidden" name="id" value="<?= $id ?>">
                             <div class="mb-3">
-                                <label for="assigned_to" class="form-label small fw-semibold text-muted">Maintenance / Admin Assignee</label>
+                                <label for="assigned_to" class="form-label cf-sidebar-meta-label mb-1">Reassign Technician</label>
                                 <select class="form-select" id="assigned_to" name="assigned_to">
                                     <option value="">Unassigned</option>
                                     <?php foreach ($activeWorkers as $worker): ?>
@@ -309,35 +372,50 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
                                     <?php endforeach; ?>
                                 </select>
                             </div>
-                            <button type="submit" class="btn btn-outline-primary w-100">
+                            <button type="submit" class="btn btn-outline-primary rounded-pill w-100">
                                 <i class="fa-solid fa-user-check me-2" aria-hidden="true"></i>Save Assignment
                             </button>
                         </form>
                     <?php endif; ?>
                 </div>
-            </div>
+            </section>
 
             <!-- Update Status & Remarks Card -->
-            <div class="card border-0 shadow-sm rounded-4 mb-4 border-top border-4 border-primary">
-                <div class="card-header py-3 px-4">
-                    <h2 class="h6 fw-bold mb-0">
-                        <i class="fa-solid fa-sliders me-2 text-primary" aria-hidden="true"></i>Update Status &amp; Remarks
-                    </h2>
+            <section class="cf-glass-panel mb-4">
+                <div class="cf-glass-panel-header">
+                    <div class="cf-glass-panel-title">
+                        <span class="cf-panel-icon" aria-hidden="true">
+                            <i class="fa-solid fa-sliders"></i>
+                        </span>
+                        <h2 class="cf-glass-panel-heading">Status &amp; Remarks</h2>
+                    </div>
                 </div>
-                <div class="card-body p-4">
+                <div class="p-4">
                     <form method="POST" action="../actions/update_status.php">
                         <input type="hidden" name="csrf_token" value="<?= Security::e($csrfToken) ?>">
                         <input type="hidden" name="id" value="<?= $id ?>">
 
                         <?php if ($isCompleted): ?>
-                            <div class="alert alert-success small mb-3" role="status">
-                                <i class="fa-solid fa-circle-check me-1" aria-hidden="true"></i>
-                                This request is <strong>Completed</strong> and locked from status reopening. You may still add a follow-up remark below.
+                            <div class="cf-status-locked mb-3" role="status">
+                                <span class="cf-status-locked-icon" aria-hidden="true">
+                                    <i class="fa-solid fa-circle-check"></i>
+                                </span>
+                                <div class="min-w-0">
+                                    <div class="cf-status-locked-title">Completed &amp; Locked</div>
+                                    <p class="cf-status-locked-meta">
+                                        <?php if ($completedFormatted !== ''): ?>
+                                            <?= Security::e($completedFormatted) ?><?php if ($completerName !== ''): ?> by <strong><?= Security::e($completerName) ?></strong><?php endif; ?>.
+                                        <?php else: ?>
+                                            Locked · Cannot be reopened.
+                                        <?php endif; ?>
+                                        Follow-up remarks remain enabled.
+                                    </p>
+                                </div>
                             </div>
                             <input type="hidden" name="status" value="Completed">
                         <?php else: ?>
                             <div class="mb-3">
-                                <label for="status" class="form-label small fw-semibold text-muted">Next Action / Status</label>
+                                <label for="status" class="form-label cf-sidebar-meta-label mb-1">Next Action / Status</label>
                                 <select class="form-select" id="status" name="status" required>
                                     <?php if ($status === 'Pending'): ?>
                                         <option value="In Progress">Start Work &rarr; In Progress</option>
@@ -351,8 +429,8 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
                         <?php endif; ?>
 
                         <div class="mb-3">
-                            <label for="notes" class="form-label small fw-semibold text-muted">
-                                Remarks <?= $isCompleted ? '<span class="text-danger">*</span>' : '(optional on status change)' ?>
+                            <label for="notes" class="form-label cf-sidebar-meta-label mb-1">
+                                Remarks <?= $isCompleted ? '<span class="text-danger">*</span>' : '' ?>
                             </label>
                             <textarea
                                 class="form-control"
@@ -368,57 +446,69 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
                         <div class="form-check mb-3">
                             <input class="form-check-input" type="checkbox" value="1" id="is_internal" name="is_internal">
                             <label class="form-check-label small text-muted" for="is_internal">
-                                Internal staff note (hidden from reporter)
+                                Internal note — hidden from reporter
                             </label>
                         </div>
 
-                        <button type="submit" class="btn btn-primary w-100 shadow-sm">
+                        <button type="submit" class="btn btn-primary rounded-pill w-100 py-2 shadow-sm">
                             <i class="fa-solid fa-floppy-disk me-2" aria-hidden="true"></i><?= $isCompleted ? 'Add Remark' : 'Save Update' ?>
                         </button>
                     </form>
                 </div>
-            </div>
+            </section>
 
             <!-- Reporter Info Card -->
-            <div class="card border-0 shadow-sm rounded-4 mb-4">
-                <div class="card-header py-3 px-4">
-                    <h2 class="h6 fw-bold mb-0">
-                        <i class="fa-solid fa-user me-2 text-primary" aria-hidden="true"></i>Reporter Information
-                    </h2>
+            <section class="cf-glass-panel mb-4">
+                <div class="cf-glass-panel-header">
+                    <div class="cf-glass-panel-title">
+                        <span class="cf-panel-icon" aria-hidden="true">
+                            <i class="fa-solid fa-user"></i>
+                        </span>
+                        <h2 class="cf-glass-panel-heading">Reporter Information</h2>
+                    </div>
                 </div>
-                <div class="card-body p-4">
-                    <div class="d-flex align-items-center gap-3 mb-3">
-                        <div class="bg-primary text-white rounded-circle d-flex justify-content-center align-items-center flex-shrink-0 shadow-sm" style="width: 44px; height: 44px;">
-                            <i class="fa-solid fa-user" aria-hidden="true"></i>
-                        </div>
+                <div class="p-4">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="cf-sidebar-avatar" aria-hidden="true"><?= Security::e($reporterInitials) ?></div>
                         <div class="min-w-0">
-                            <div class="fw-bold text-truncate"><?= Security::e($reporterName) ?></div>
+                            <div class="fw-bold text-break"><?= Security::e($reporterName) ?></div>
                             <div class="mt-1"><?= Badges::roleBadge($reporterRole) ?></div>
                         </div>
                     </div>
-                    <hr class="my-3">
-                    <p class="small mb-3 text-break">
-                        <i class="fa-solid fa-envelope me-2 text-primary" aria-hidden="true"></i>
-                        <a href="mailto:<?= Security::e($reporterEmail) ?>" class="text-decoration-none"><?= Security::e($reporterEmail) ?></a>
-                    </p>
+                    <div class="cf-sidebar-divider" role="separator"></div>
+                    <div class="<?= $reporterId > 0 ? 'mb-3' : 'mb-0' ?>">
+                        <?php if ($reporterEmail !== ''): ?>
+                            <a href="mailto:<?= Security::e($reporterEmail) ?>" class="cf-sidebar-email-link">
+                                <i class="fa-solid fa-envelope text-primary" aria-hidden="true"></i>
+                                <span><?= Security::e($reporterEmail) ?></span>
+                            </a>
+                        <?php else: ?>
+                            <span class="small text-muted">
+                                <i class="fa-solid fa-envelope me-2" aria-hidden="true"></i>No email available
+                            </span>
+                        <?php endif; ?>
+                    </div>
                     <?php if ($reporterId > 0): ?>
-                        <a href="user_view.php?id=<?= $reporterId ?>" class="btn btn-sm btn-outline-secondary rounded-pill w-100">
-                            <i class="fa-solid fa-id-card me-1" aria-hidden="true"></i>View User Profile
+                        <a href="user_view.php?id=<?= $reporterId ?>" class="cf-table-action-btn w-100">
+                            <i class="fa-solid fa-id-card" aria-hidden="true"></i>View Profile
                         </a>
                     <?php endif; ?>
                 </div>
-            </div>
+            </section>
 
             <!-- Danger Zone (Admin Only) -->
-            <div class="card border-0 shadow-sm rounded-4 border-top border-4 border-danger">
-                <div class="card-header py-3 px-4">
-                    <h2 class="h6 fw-bold mb-0 text-danger">
-                        <i class="fa-solid fa-triangle-exclamation me-2" aria-hidden="true"></i>Danger Zone (Admin Only)
-                    </h2>
+            <section class="cf-glass-panel cf-glass-panel-danger">
+                <div class="cf-glass-panel-header">
+                    <div class="cf-glass-panel-title">
+                        <span class="cf-panel-icon" aria-hidden="true">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                        </span>
+                        <h2 class="cf-glass-panel-heading">Danger Zone</h2>
+                    </div>
                 </div>
-                <div class="card-body p-4">
+                <div class="p-4">
                     <p class="text-muted small mb-3">
-                        Permanently deleting this ticket removes the request, its timeline updates, and all uploaded attachments.
+                        Permanently deletes this ticket, its timeline history, and all uploaded attachments.
                     </p>
                     <form
                         method="POST"
@@ -427,12 +517,12 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
                     >
                         <input type="hidden" name="csrf_token" value="<?= Security::e($csrfToken) ?>">
                         <input type="hidden" name="id" value="<?= $id ?>">
-                        <button type="submit" class="btn btn-outline-danger w-100">
+                        <button type="submit" class="btn btn-outline-danger rounded-pill w-100">
                             <i class="fa-solid fa-trash-can me-2" aria-hidden="true"></i>Delete Request
                         </button>
                     </form>
                 </div>
-            </div>
+            </section>
         </div>
     </div>
 </main>
