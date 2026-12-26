@@ -43,7 +43,6 @@
 
     function syncToggleButtons(resolvedTheme) {
         var isDark = resolvedTheme === 'dark';
-        var nextLabel = isDark ? 'Light' : 'Dark';
         var ariaLabel = isDark ? 'Switch to light mode' : 'Switch to dark mode';
         var buttons = document.querySelectorAll('[data-theme-toggle]');
 
@@ -51,11 +50,6 @@
             button.setAttribute('aria-pressed', isDark ? 'true' : 'false');
             button.setAttribute('aria-label', ariaLabel);
             button.setAttribute('title', ariaLabel);
-
-            var labelEl = button.querySelector('[data-theme-label]');
-            if (labelEl) {
-                labelEl.textContent = nextLabel;
-            }
         });
     }
 

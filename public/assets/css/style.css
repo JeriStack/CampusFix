@@ -50,7 +50,14 @@
     --campus-toggle-border-hover: #0078d7;
     --campus-toggle-shadow: 0 2px 10px rgba(0, 120, 215, 0.12);
     --campus-toggle-shadow-hover: 0 4px 16px rgba(0, 120, 215, 0.22);
-    --campus-toggle-icon-color: #0078d7;
+
+    /* Theme Icon Toggle Tokens (Light default) */
+    --campus-theme-btn-bg: rgba(24, 50, 77, 0.045);
+    --campus-theme-btn-bg-hover: rgba(0, 120, 215, 0.1);
+    --campus-theme-btn-border: rgba(24, 50, 77, 0.14);
+    --campus-theme-btn-border-hover: rgba(0, 120, 215, 0.36);
+    --campus-theme-btn-icon: #334e68;
+    --campus-theme-btn-icon-hover: #0078d7;
 
     /* Table Tokens */
     --campus-table-light-bg: #f8fafc;
@@ -123,7 +130,12 @@
     --campus-toggle-border-hover: #38bdf8;
     --campus-toggle-shadow: 0 0 15px rgba(22, 119, 255, 0.22);
     --campus-toggle-shadow-hover: 0 0 20px rgba(56, 189, 248, 0.36);
-    --campus-toggle-icon-color: #fbbf24;
+    --campus-theme-btn-bg: rgba(255, 255, 255, 0.055);
+    --campus-theme-btn-bg-hover: rgba(255, 255, 255, 0.12);
+    --campus-theme-btn-border: rgba(255, 255, 255, 0.15);
+    --campus-theme-btn-border-hover: rgba(255, 255, 255, 0.3);
+    --campus-theme-btn-icon: #f5cf6b;
+    --campus-theme-btn-icon-hover: #fde68a;
 
     --campus-table-light-bg: var(--campus-surface-subtle-dark);
     --campus-table-dark-bg: #0b1322;
@@ -187,7 +199,12 @@
         --campus-toggle-border-hover: #38bdf8;
         --campus-toggle-shadow: 0 0 15px rgba(22, 119, 255, 0.22);
         --campus-toggle-shadow-hover: 0 0 20px rgba(56, 189, 248, 0.36);
-        --campus-toggle-icon-color: #fbbf24;
+        --campus-theme-btn-bg: rgba(255, 255, 255, 0.055);
+        --campus-theme-btn-bg-hover: rgba(255, 255, 255, 0.12);
+        --campus-theme-btn-border: rgba(255, 255, 255, 0.15);
+        --campus-theme-btn-border-hover: rgba(255, 255, 255, 0.3);
+        --campus-theme-btn-icon: #f5cf6b;
+        --campus-theme-btn-icon-hover: #fde68a;
 
         --campus-table-light-bg: var(--campus-surface-subtle-dark);
         --campus-table-dark-bg: #0b1322;
@@ -743,23 +760,24 @@ a {
 
 /* Glassmorphism Navbar - Adaptive Light & Dark Glass */
 .cf-navbar-wrap {
-    position: relative;
+    position: sticky;
+    top: 0.85rem;
     z-index: 1030;
+    width: calc(100% - 2rem);
+    margin: 0 auto 1.25rem;
 }
 
 .glass-navbar {
     position: relative;
     z-index: 1030;
-    background: var(--campus-nav-bg) !important;
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
+    background: linear-gradient(135deg, var(--campus-nav-bg), rgba(255, 255, 255, 0.08)) !important;
+    backdrop-filter: blur(22px) saturate(155%);
+    -webkit-backdrop-filter: blur(22px) saturate(155%);
     border: 1px solid var(--campus-nav-border);
     border-top: 1px solid var(--campus-nav-border-top);
     box-shadow: var(--campus-nav-shadow);
-    border-radius: 16px;
-    margin-top: 1.5rem;
-    margin-bottom: 1.5rem;
-    transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    border-radius: 999px;
+    transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
     --bs-navbar-color: var(--campus-nav-link);
     --bs-navbar-hover-color: var(--campus-nav-link-hover);
     --bs-navbar-active-color: var(--campus-nav-link-hover);
@@ -767,16 +785,26 @@ a {
 }
 
 @media (max-width: 991.98px) {
+    .cf-navbar-wrap {
+        top: 0.6rem;
+        width: calc(100% - 1.25rem);
+        margin-bottom: 1rem;
+    }
+
     .glass-navbar {
-        border-radius: 0;
-        margin-top: 0;
-        border-left: none;
-        border-right: none;
-        border-top: none;
+        border-radius: 24px;
+        padding-top: 0.15rem;
+        padding-bottom: 0.15rem;
+    }
+
+    .glass-navbar .navbar-collapse {
+        padding-top: 0.7rem;
     }
 
     .glass-navbar .cf-nav-controls {
-        border-top: 1px solid var(--campus-border);
+        margin-top: 0.65rem !important;
+        padding-top: 0.65rem !important;
+        border-top: 1px solid var(--campus-nav-border);
     }
 
     .glass-navbar .cf-account-menu {
@@ -814,8 +842,9 @@ a {
     color: var(--campus-nav-link) !important;
     font-weight: 500;
     font-size: 0.96rem;
-    transition: color 0.25s ease, text-shadow 0.25s ease;
-    padding: 0.5rem 0.72rem !important;
+    border-radius: 999px;
+    transition: color 0.2s ease, background-color 0.2s ease, text-shadow 0.2s ease;
+    padding: 0.55rem 0.8rem !important;
 }
 
 @media (min-width: 1200px) {
@@ -829,6 +858,7 @@ a {
 .glass-navbar a.nav-link:not(.btn).active {
     color: var(--campus-nav-link-hover) !important;
     text-shadow: var(--campus-nav-link-glow);
+    background-color: rgba(0, 120, 215, 0.1);
 }
 
 .glass-navbar .nav-link i {
@@ -844,16 +874,19 @@ a {
 /* Active State Underline Glow (links only, not buttons/user label) */
 .glass-navbar a.nav-link:not(.btn).active::after,
 .glass-navbar a.nav-link:not(.btn):hover::after {
-    content: "";
-    position: absolute;
-    bottom: 0;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 60%;
-    height: 3px;
-    background-color: var(--campus-nav-underline);
-    border-radius: 4px;
-    box-shadow: var(--campus-nav-underline-glow);
+    display: none;
+}
+
+:root[data-theme="dark"] .glass-navbar a.nav-link:not(.btn):hover,
+:root[data-theme="dark"] .glass-navbar a.nav-link:not(.btn).active {
+    background-color: rgba(56, 189, 248, 0.14);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .glass-navbar a.nav-link:not(.btn):hover,
+    :root:not([data-theme="light"]) .glass-navbar a.nav-link:not(.btn).active {
+        background-color: rgba(56, 189, 248, 0.14);
+    }
 }
 
 /* Navbar Pill Buttons (Theme Toggle & Legacy Auth Pills) */
@@ -870,19 +903,29 @@ a {
 }
 
 .glass-btn-theme {
-    background: var(--campus-toggle-bg) !important;
-    color: var(--campus-toggle-color) !important;
-    border: 1.5px solid var(--campus-toggle-border) !important;
-    box-shadow: var(--campus-toggle-shadow) !important;
-    white-space: nowrap;
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    min-height: 40px;
+    padding: 0 !important;
+    background: var(--campus-theme-btn-bg) !important;
+    color: var(--campus-theme-btn-icon) !important;
+    border: 1px solid var(--campus-theme-btn-border) !important;
+    box-shadow: none !important;
+    border-radius: 50% !important;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease !important;
 }
 
 .glass-btn-theme:hover {
-    background: var(--campus-toggle-bg-hover) !important;
-    color: var(--campus-toggle-color) !important;
-    border-color: var(--campus-toggle-border-hover) !important;
-    box-shadow: var(--campus-toggle-shadow-hover) !important;
+    background: var(--campus-theme-btn-bg-hover) !important;
+    color: var(--campus-theme-btn-icon-hover) !important;
+    border-color: var(--campus-theme-btn-border-hover) !important;
+    box-shadow: none !important;
     transform: translateY(-1px);
+}
+
+.glass-btn-theme:active {
+    transform: translateY(0) scale(0.96);
 }
 
 .glass-btn-theme:focus-visible {
@@ -891,36 +934,74 @@ a {
 }
 
 .glass-btn-theme .theme-toggle-icon {
+    position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 1.05rem;
-    color: var(--campus-toggle-icon-color);
+    width: 18px;
+    height: 18px;
+    color: currentColor;
+}
+
+.glass-btn-theme .theme-icon {
+    position: absolute;
+    inset: 0;
+    width: 18px;
+    height: 18px;
+    transition: opacity 0.22s ease, transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .glass-btn-theme .theme-icon-sun {
-    display: none;
+    opacity: 0;
+    transform: rotate(-35deg) scale(0.72);
+    pointer-events: none;
 }
 
 .glass-btn-theme .theme-icon-moon {
-    display: inline-block;
+    opacity: 1;
+    transform: rotate(0deg) scale(1);
+}
+
+.glass-btn-theme:hover .theme-icon-moon {
+    transform: rotate(-10deg) scale(1.04);
 }
 
 :root[data-theme="dark"] .glass-btn-theme .theme-icon-moon {
-    display: none;
+    opacity: 0;
+    transform: rotate(35deg) scale(0.72);
+    pointer-events: none;
 }
 
 :root[data-theme="dark"] .glass-btn-theme .theme-icon-sun {
-    display: inline-block;
+    opacity: 1;
+    transform: rotate(0deg) scale(1);
+}
+
+:root[data-theme="dark"] .glass-btn-theme:hover .theme-icon-sun {
+    transform: rotate(18deg) scale(1.04);
 }
 
 @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) .glass-btn-theme .theme-icon-moon {
-        display: none;
+        opacity: 0;
+        transform: rotate(35deg) scale(0.72);
+        pointer-events: none;
     }
 
     :root:not([data-theme="light"]) .glass-btn-theme .theme-icon-sun {
-        display: inline-block;
+        opacity: 1;
+        transform: rotate(0deg) scale(1);
+    }
+
+    :root:not([data-theme="light"]) .glass-btn-theme:hover .theme-icon-sun {
+        transform: rotate(18deg) scale(1.04);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .glass-btn-theme,
+    .glass-btn-theme .theme-icon {
+        transition: none !important;
     }
 }
 

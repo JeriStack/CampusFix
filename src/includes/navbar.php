@@ -147,16 +147,28 @@ $navCsrfToken = $navIsAuthenticated ? Security::csrfToken() : '';
                         <button
                             type="button"
                             id="themeToggle"
-                            class="btn glass-btn-theme d-inline-flex align-items-center gap-2 px-3 py-2"
+                            class="btn glass-btn-theme d-inline-flex align-items-center justify-content-center"
                             data-theme-toggle
                             aria-label="Switch to dark mode"
+                            title="Switch to dark mode"
                             aria-pressed="false"
                         >
                             <span class="theme-toggle-icon" aria-hidden="true">
-                                <i class="fa-solid fa-moon theme-icon-moon"></i>
-                                <i class="fa-solid fa-sun theme-icon-sun"></i>
+                                <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+                                    <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+                                </svg>
+                                <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+                                    <circle cx="12" cy="12" r="4"></circle>
+                                    <path d="M12 2v2"></path>
+                                    <path d="M12 20v2"></path>
+                                    <path d="m4.93 4.93 1.41 1.41"></path>
+                                    <path d="m17.66 17.66 1.41 1.41"></path>
+                                    <path d="M2 12h2"></path>
+                                    <path d="M20 12h2"></path>
+                                    <path d="m6.34 17.66-1.41 1.41"></path>
+                                    <path d="m19.07 4.93-1.41 1.41"></path>
+                                </svg>
                             </span>
-                            <span class="theme-toggle-label" data-theme-label>Dark</span>
                         </button>
                     </li>
 
