@@ -19,8 +19,8 @@
     --campus-input-border-dark: #334155;
     --campus-background-light: #f3f8ff;
     --campus-background-dark: #081120;
-    --campus-bg-image-light: url("../images/bg-light.jpg");
-    --campus-bg-image-dark: url("../images/bg-dark.jpg");
+    --campus-bg-image-light: url("../images/bg-light.jpg?v=2");
+    --campus-bg-image-dark: url("../images/bg-dark.jpg?v=2");
 
     /* Landing & Card Glass Tokens (Light default) */
     --campus-landing-bg: rgba(255, 255, 255, 0.86);
