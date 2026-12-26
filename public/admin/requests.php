@@ -224,9 +224,9 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
             </div>
 
             <div class="cf-filter-actions">
-                <button type="submit" class="btn btn-primary cf-filter-submit">
+                <button type="submit" class="btn btn-primary cf-filter-submit" aria-label="Search" title="Search">
                     <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-                    <span>Search</span>
+                    <span class="d-lg-none">Search</span>
                 </button>
                 <?php if ($hasActiveFilters): ?>
                     <a href="requests.php" class="cf-filter-clear" aria-label="Clear filters">
@@ -240,23 +240,22 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
     <!-- Requests Table -->
     <div class="cf-glass-panel overflow-hidden">
         <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0 cf-glass-table">
+            <table class="table table-hover align-middle mb-0 cf-table-centered">
                 <thead>
                     <tr>
                         <th scope="col">Ticket</th>
                         <th scope="col">Reporter</th>
-                        <th scope="col">Location &amp; Category</th>
                         <th scope="col">Priority</th>
                         <th scope="col">Status</th>
                         <th scope="col">Assignee</th>
                         <th scope="col">Submitted</th>
-                        <th scope="col" class="text-end">Action</th>
+                        <th scope="col">Action</th>
                     </tr>
                 </thead>
                 <tbody>
                     <?php if ($requests === []): ?>
                         <tr>
-                            <td colspan="8" class="text-center py-5 text-muted">
+                            <td colspan="7" class="text-center py-5 text-muted">
                                 <i class="fa-solid fa-magnifying-glass fs-2 mb-3 d-block opacity-50" aria-hidden="true"></i>
                                 No maintenance requests found matching your criteria.
                             </td>
@@ -269,52 +268,42 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
                             $title = (string) ($req['problem_title'] ?? '');
                             $reporterName = (string) ($req['reporter_name'] ?? '');
                             $reporterRole = (string) ($req['reporter_role'] ?? '');
-                            $location = (string) ($req['location'] ?? '');
-                            $categoryName = (string) ($req['category_name'] ?? '');
                             $priorityVal = (string) ($req['priority'] ?? 'Medium');
                             $statusVal = (string) ($req['status'] ?? 'Pending');
                             $assigneeName = isset($req['assignee_name']) && is_string($req['assignee_name']) ? trim($req['assignee_name']) : '';
                             $relatedCount = (int) ($req['related_open_count'] ?? 0);
                             $createdAt = (string) ($req['created_at'] ?? '');
                             $createdTs = strtotime($createdAt);
-                            $createdFormatted = $createdTs !== false ? date('M d, Y', $createdTs) : '—';
+                            $createdFormatted = $createdTs !== false ? date('M j, Y', $createdTs) : '—';
                             ?>
                             <tr>
-                                <td>
-                                    <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
-                                        <a href="request_view.php?id=<?= $reqId ?>" class="cf-ref-link"><?= Security::e($reqNum) ?></a>
+                                <td class="text-nowrap">
+                                    <div class="d-inline-flex align-items-center justify-content-center gap-1 flex-wrap">
+                                        <a href="request_view.php?id=<?= $reqId ?>" class="cf-ref-link" title="<?= Security::e($title) ?>"><?= Security::e($reqNum) ?></a>
                                         <?php if ($relatedCount > 0): ?>
                                             <span
                                                 class="badge rounded-pill bg-warning-subtle text-warning-emphasis border border-warning-subtle"
                                                 title="Other open requests in the same location and category"
                                             >
-                                                +<?= $relatedCount ?> related
+                                                +<?= $relatedCount ?>
                                             </span>
                                         <?php endif; ?>
                                     </div>
-                                    <div class="fw-semibold"><?= Security::e($title) ?></div>
                                 </td>
-                                <td>
-                                    <div class="fw-medium"><?= Security::e($reporterName) ?></div>
-                                    <div class="small text-muted"><?= Security::e(ucfirst($reporterRole)) ?></div>
-                                </td>
-                                <td>
-                                    <div class="fw-medium"><?= Security::e($location) ?></div>
-                                    <div class="small text-muted"><?= Security::e($categoryName) ?></div>
+                                <td class="text-nowrap">
+                                    <span class="fw-medium" title="<?= Security::e(ucfirst($reporterRole)) ?>"><?= Security::e($reporterName) ?></span>
                                 </td>
                                 <td class="text-nowrap"><?= Badges::priorityBadge($priorityVal) ?></td>
                                 <td class="text-nowrap"><?= Badges::statusBadge($statusVal) ?></td>
-                                <td>
+                                <td class="text-nowrap">
                                     <?php if ($assigneeName !== ''): ?>
-                                        <span class="fw-medium">
-                                            <i class="fa-solid fa-user-check me-1 text-primary small" aria-hidden="true"></i><?= Security::e($assigneeName) ?>
-                                        </span>
+                                        <span class="fw-medium"><?= Security::e($assigneeName) ?></span>
                                     <?php else: ?>
-                                        <span class="text-muted small fst-italic">Unassigned</span>
+                                        <span class="text-muted small">Unassigned</span>
                                     <?php endif; ?>
                                 </td>
                                 <td class="text-nowrap text-muted small"><?= Security::e($createdFormatted) ?></td>
-                                <td class="text-end text-nowrap">
+                                <td class="text-nowrap">
                                     <a href="request_view.php?id=<?= $reqId ?>" class="cf-table-action-btn">
                                         Manage
                                     </a>

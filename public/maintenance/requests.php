@@ -238,9 +238,9 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
             </div>
 
             <div class="cf-filter-actions">
-                <button type="submit" class="btn btn-primary cf-filter-submit">
+                <button type="submit" class="btn btn-primary cf-filter-submit" aria-label="Search" title="Search">
                     <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-                    <span>Search</span>
+                    <span class="d-lg-none">Search</span>
                 </button>
                 <?php if ($hasActiveFilters): ?>
                     <a href="requests.php" class="cf-filter-clear" aria-label="Clear filters">
@@ -270,23 +270,22 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
     <!-- Requests Table -->
     <div class="cf-glass-panel overflow-hidden">
         <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0 cf-glass-table">
+            <table class="table table-hover align-middle mb-0 cf-table-centered">
                 <thead>
                     <tr>
                         <th scope="col">Ticket</th>
                         <th scope="col">Reporter</th>
-                        <th scope="col">Location &amp; Category</th>
                         <th scope="col">Priority</th>
                         <th scope="col">Status</th>
                         <th scope="col">Assignee</th>
                         <th scope="col">Submitted</th>
-                        <th scope="col" class="text-end">Action</th>
+                        <th scope="col">Action</th>
                     </tr>
                 </thead>
                 <tbody>
                     <?php if ($requests === []): ?>
                         <tr>
-                            <td colspan="8" class="text-center py-5 text-muted">
+                            <td colspan="7" class="text-center py-5 text-muted">
                                 <i class="fa-solid fa-magnifying-glass fs-2 mb-3 d-block opacity-50" aria-hidden="true"></i>
                                 <div class="mb-2">No maintenance requests match your current filters.</div>
                                 <?php if ($hasActiveFilters): ?>
@@ -302,8 +301,6 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
                             $reqId = (int) ($req['id'] ?? 0);
                             $reqNumber = (string) ($req['request_number'] ?? '');
                             $reqTitle = (string) ($req['problem_title'] ?? '');
-                            $reqLocation = (string) ($req['location'] ?? '');
-                            $reqCategory = (string) ($req['category_name'] ?? '');
                             $reqReporter = (string) ($req['reporter_name'] ?? '');
                             $reqPriority = (string) ($req['priority'] ?? 'Medium');
                             $reqStatus = (string) ($req['status'] ?? 'Pending');
@@ -316,40 +313,35 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
                             $relatedOpenCount = (int) ($req['related_open_count'] ?? 0);
                             $createdRaw = (string) ($req['created_at'] ?? '');
                             $createdTs = $createdRaw !== '' ? strtotime($createdRaw) : false;
-                            $createdLabel = $createdTs !== false ? date('M d, Y', $createdTs) : '—';
+                            $createdLabel = $createdTs !== false ? date('M j, Y', $createdTs) : '—';
                             ?>
                             <tr>
-                                <td>
-                                    <div class="d-flex flex-wrap align-items-center gap-1 mb-1">
-                                        <a href="request_view.php?id=<?= $reqId ?>" class="cf-ref-link"><?= Security::e($reqNumber) ?></a>
+                                <td class="text-nowrap">
+                                    <div class="d-inline-flex align-items-center justify-content-center gap-1 flex-wrap">
+                                        <a href="request_view.php?id=<?= $reqId ?>" class="cf-ref-link" title="<?= Security::e($reqTitle) ?>"><?= Security::e($reqNumber) ?></a>
                                         <?php if ($relatedOpenCount > 0): ?>
                                             <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle"
                                                   title="<?= $relatedOpenCount ?> other open ticket<?= $relatedOpenCount === 1 ? '' : 's' ?> at this location and category">
-                                                +<?= $relatedOpenCount ?> related
+                                                +<?= $relatedOpenCount ?>
                                             </span>
                                         <?php endif; ?>
                                     </div>
-                                    <div class="fw-semibold text-break"><?= Security::e($reqTitle) ?></div>
                                 </td>
-                                <td class="text-break"><?= Security::e($reqReporter) ?></td>
-                                <td>
-                                    <div class="text-break"><?= Security::e($reqLocation) ?></div>
-                                    <div class="small text-muted"><?= Security::e($reqCategory) ?></div>
-                                </td>
+                                <td class="text-nowrap"><?= Security::e($reqReporter) ?></td>
                                 <td class="text-nowrap"><?= Badges::priorityBadge($reqPriority) ?></td>
                                 <td class="text-nowrap"><?= Badges::statusBadge($reqStatus) ?></td>
-                                <td>
+                                <td class="text-nowrap">
                                     <?php if ($reqAssigneeName !== ''): ?>
-                                        <span class="text-break"><?= Security::e($reqAssigneeName) ?></span>
+                                        <span><?= Security::e($reqAssigneeName) ?></span>
                                         <?php if ($reqAssignedTo === $currentUserId): ?>
                                             <span class="badge bg-primary-subtle text-primary-emphasis ms-1">You</span>
                                         <?php endif; ?>
                                     <?php else: ?>
-                                        <span class="badge bg-secondary-subtle text-secondary-emphasis">Unassigned</span>
+                                        <span class="text-muted small">Unassigned</span>
                                     <?php endif; ?>
                                 </td>
                                 <td class="text-nowrap small text-muted"><?= Security::e($createdLabel) ?></td>
-                                <td class="text-end text-nowrap">
+                                <td class="text-nowrap">
                                     <a href="request_view.php?id=<?= $reqId ?>" class="cf-table-action-btn">
                                         Manage
                                     </a>

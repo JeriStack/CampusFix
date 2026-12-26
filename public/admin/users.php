@@ -106,9 +106,9 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
             </select>
 
             <div class="cf-filter-actions">
-                <button type="submit" class="btn btn-primary cf-filter-submit">
+                <button type="submit" class="btn btn-primary cf-filter-submit" aria-label="Search" title="Search">
                     <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-                    <span>Search</span>
+                    <span class="d-lg-none">Search</span>
                 </button>
                 <?php if ($hasActiveFilters): ?>
                     <a href="users.php" class="cf-filter-clear" aria-label="Clear filters">
