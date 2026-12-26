@@ -1950,8 +1950,9 @@ img.cf-image-preview,
 
 .cf-account-menu {
     z-index: 1040;
-    min-width: 245px;
-    max-width: calc(100vw - 2rem);
+    min-width: 268px;
+    width: max-content;
+    max-width: min(360px, calc(100vw - 2rem));
     margin-top: 0.5rem !important;
     padding: 0.45rem 0;
     border-radius: 14px;
@@ -2703,6 +2704,204 @@ dialog.cf-submit-dialog[open]::backdrop {
 @media (prefers-reduced-motion: reduce) {
     dialog.cf-submit-dialog,
     dialog.cf-submit-dialog::backdrop {
+        transition: none;
+    }
+}
+
+/* ==========================================================================
+   Refined Glassmorphic Dashboard KPI Metric Cards (.cf-kpi-card)
+   ========================================================================== */
+.cf-kpi-card {
+    --kpi-accent: #0078d7;
+    --kpi-accent-soft: rgba(0, 120, 215, 0.1);
+    --kpi-border-hover: rgba(0, 120, 215, 0.36);
+
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    text-decoration: none;
+    padding: 1.5rem 1.25rem;
+    border-radius: 18px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(248, 251, 255, 0.8) 100%);
+    backdrop-filter: blur(16px) saturate(150%);
+    -webkit-backdrop-filter: blur(16px) saturate(150%);
+    border: 1px solid var(--campus-border);
+    box-shadow: 0 8px 24px rgba(15, 41, 74, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    color: var(--campus-ink);
+    overflow: hidden;
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.cf-kpi-card::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 3px;
+    background: var(--kpi-accent);
+    opacity: 0.85;
+}
+
+.cf-kpi-card::after {
+    content: "";
+    position: absolute;
+    top: -36px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 140px;
+    height: 72px;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--kpi-accent-soft) 0%, transparent 72%);
+    pointer-events: none;
+}
+
+.cf-kpi-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--kpi-border-hover);
+    box-shadow: 0 14px 32px rgba(15, 41, 74, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    color: var(--campus-ink);
+}
+
+.cf-kpi-card:focus-visible {
+    outline: 2px solid var(--kpi-accent);
+    outline-offset: 2px;
+}
+
+.cf-kpi-value {
+    position: relative;
+    z-index: 1;
+    font-size: clamp(2rem, 3.2vw, 2.7rem);
+    font-weight: 750;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+    color: var(--campus-ink);
+    margin-bottom: 0.45rem;
+}
+
+.cf-kpi-label {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.42rem;
+    font-size: 0.76rem;
+    font-weight: 650;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--campus-muted);
+}
+
+.cf-kpi-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background-color: var(--kpi-accent);
+    box-shadow: 0 0 0 3px var(--kpi-accent-soft);
+    flex-shrink: 0;
+}
+
+.cf-kpi-total {
+    --kpi-accent: #0078d7;
+    --kpi-accent-soft: rgba(0, 120, 215, 0.14);
+    --kpi-border-hover: rgba(0, 120, 215, 0.38);
+}
+
+.cf-kpi-pending {
+    --kpi-accent: #d97706;
+    --kpi-accent-soft: rgba(245, 158, 11, 0.16);
+    --kpi-border-hover: rgba(217, 119, 6, 0.4);
+}
+
+.cf-kpi-progress {
+    --kpi-accent: #0284c7;
+    --kpi-accent-soft: rgba(14, 165, 233, 0.16);
+    --kpi-border-hover: rgba(2, 132, 199, 0.4);
+}
+
+.cf-kpi-completed {
+    --kpi-accent: #059669;
+    --kpi-accent-soft: rgba(16, 185, 129, 0.15);
+    --kpi-border-hover: rgba(5, 150, 105, 0.4);
+}
+
+:root[data-theme="dark"] .cf-kpi-card {
+    background: linear-gradient(180deg, rgba(19, 32, 54, 0.82) 0%, rgba(13, 23, 40, 0.74) 100%);
+    border-color: rgba(148, 163, 184, 0.18);
+    box-shadow: 0 12px 30px rgba(2, 6, 23, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+:root[data-theme="dark"] .cf-kpi-card:hover {
+    border-color: var(--kpi-border-hover);
+    box-shadow: 0 16px 36px rgba(2, 6, 23, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.11);
+}
+
+:root[data-theme="dark"] .cf-kpi-total {
+    --kpi-accent: #38bdf8;
+    --kpi-accent-soft: rgba(56, 189, 248, 0.18);
+    --kpi-border-hover: rgba(56, 189, 248, 0.42);
+}
+
+:root[data-theme="dark"] .cf-kpi-pending {
+    --kpi-accent: #fbbf24;
+    --kpi-accent-soft: rgba(251, 191, 36, 0.18);
+    --kpi-border-hover: rgba(251, 191, 36, 0.42);
+}
+
+:root[data-theme="dark"] .cf-kpi-progress {
+    --kpi-accent: #22d3ee;
+    --kpi-accent-soft: rgba(34, 211, 238, 0.18);
+    --kpi-border-hover: rgba(34, 211, 238, 0.42);
+}
+
+:root[data-theme="dark"] .cf-kpi-completed {
+    --kpi-accent: #34d399;
+    --kpi-accent-soft: rgba(52, 211, 153, 0.18);
+    --kpi-border-hover: rgba(52, 211, 153, 0.42);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .cf-kpi-card {
+        background: linear-gradient(180deg, rgba(19, 32, 54, 0.82) 0%, rgba(13, 23, 40, 0.74) 100%);
+        border-color: rgba(148, 163, 184, 0.18);
+        box-shadow: 0 12px 30px rgba(2, 6, 23, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    }
+
+    :root:not([data-theme="light"]) .cf-kpi-card:hover {
+        border-color: var(--kpi-border-hover);
+        box-shadow: 0 16px 36px rgba(2, 6, 23, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.11);
+    }
+
+    :root:not([data-theme="light"]) .cf-kpi-total {
+        --kpi-accent: #38bdf8;
+        --kpi-accent-soft: rgba(56, 189, 248, 0.18);
+        --kpi-border-hover: rgba(56, 189, 248, 0.42);
+    }
+
+    :root:not([data-theme="light"]) .cf-kpi-pending {
+        --kpi-accent: #fbbf24;
+        --kpi-accent-soft: rgba(251, 191, 36, 0.18);
+        --kpi-border-hover: rgba(251, 191, 36, 0.42);
+    }
+
+    :root:not([data-theme="light"]) .cf-kpi-progress {
+        --kpi-accent: #22d3ee;
+        --kpi-accent-soft: rgba(34, 211, 238, 0.18);
+        --kpi-border-hover: rgba(34, 211, 238, 0.42);
+    }
+
+    :root:not([data-theme="light"]) .cf-kpi-completed {
+        --kpi-accent: #34d399;
+        --kpi-accent-soft: rgba(52, 211, 153, 0.18);
+        --kpi-border-hover: rgba(52, 211, 153, 0.42);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cf-kpi-card {
         transition: none;
     }
 }

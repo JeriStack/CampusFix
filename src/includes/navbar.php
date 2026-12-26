@@ -195,9 +195,9 @@ $navCsrfToken = $navIsAuthenticated ? Security::csrfToken() : '';
                             </button>
 
                             <ul class="dropdown-menu dropdown-menu-end cf-account-menu shadow-lg" aria-labelledby="navAccountDropdown">
-                                <li class="cf-account-menu-header px-3 py-2">
-                                    <div class="fw-semibold cf-account-menu-fullname text-break"><?= Security::e($navFullName) ?></div>
-                                    <div class="mt-1"><?= Badges::roleBadge($navUserRole) ?></div>
+                                <li class="cf-account-menu-header d-flex align-items-center justify-content-between gap-3 px-3 py-2">
+                                    <div class="fw-semibold cf-account-menu-fullname text-nowrap text-truncate min-w-0" title="<?= Security::e($navFullName) ?>"><?= Security::e($navFullName) ?></div>
+                                    <div class="flex-shrink-0"><?= Badges::roleBadge($navUserRole) ?></div>
                                 </li>
                                 <li><hr class="dropdown-divider my-1"></li>
                                 <li>

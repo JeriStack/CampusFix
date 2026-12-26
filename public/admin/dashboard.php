@@ -57,36 +57,36 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
     <!-- 4 KPI Status Cards -->
     <div class="row g-3 g-lg-4 mb-4">
         <div class="col-6 col-lg-3">
-            <div class="card bg-primary text-white text-center h-100 p-3 p-md-4 border-0 rounded-4 shadow-sm">
-                <div class="small text-uppercase fw-semibold opacity-75 mb-1">
-                    <i class="fa-solid fa-layer-group me-1" aria-hidden="true"></i>Total Requests
+            <a href="requests.php" class="cf-kpi-card cf-kpi-total h-100">
+                <div class="cf-kpi-value"><?= $stats['total'] ?></div>
+                <div class="cf-kpi-label">
+                    <span class="cf-kpi-dot" aria-hidden="true"></span>Total Requests
                 </div>
-                <div class="display-5 fw-bold mb-0"><?= $stats['total'] ?></div>
-            </div>
+            </a>
         </div>
         <div class="col-6 col-lg-3">
-            <div class="card bg-warning text-dark text-center h-100 p-3 p-md-4 border-0 rounded-4 shadow-sm">
-                <div class="small text-uppercase fw-semibold opacity-75 mb-1">
-                    <i class="fa-solid fa-clock me-1" aria-hidden="true"></i>Pending
+            <a href="requests.php?status=Pending" class="cf-kpi-card cf-kpi-pending h-100">
+                <div class="cf-kpi-value"><?= $stats['pending'] ?></div>
+                <div class="cf-kpi-label">
+                    <span class="cf-kpi-dot" aria-hidden="true"></span>Pending
                 </div>
-                <div class="display-5 fw-bold mb-0"><?= $stats['pending'] ?></div>
-            </div>
+            </a>
         </div>
         <div class="col-6 col-lg-3">
-            <div class="card bg-info text-dark text-center h-100 p-3 p-md-4 border-0 rounded-4 shadow-sm">
-                <div class="small text-uppercase fw-semibold opacity-75 mb-1">
-                    <i class="fa-solid fa-wrench me-1" aria-hidden="true"></i>In Progress
+            <a href="requests.php?status=In+Progress" class="cf-kpi-card cf-kpi-progress h-100">
+                <div class="cf-kpi-value"><?= $stats['in_progress'] ?></div>
+                <div class="cf-kpi-label">
+                    <span class="cf-kpi-dot" aria-hidden="true"></span>In Progress
                 </div>
-                <div class="display-5 fw-bold mb-0"><?= $stats['in_progress'] ?></div>
-            </div>
+            </a>
         </div>
         <div class="col-6 col-lg-3">
-            <div class="card bg-success text-white text-center h-100 p-3 p-md-4 border-0 rounded-4 shadow-sm">
-                <div class="small text-uppercase fw-semibold opacity-75 mb-1">
-                    <i class="fa-solid fa-circle-check me-1" aria-hidden="true"></i>Completed
+            <a href="requests.php?status=Completed" class="cf-kpi-card cf-kpi-completed h-100">
+                <div class="cf-kpi-value"><?= $stats['completed'] ?></div>
+                <div class="cf-kpi-label">
+                    <span class="cf-kpi-dot" aria-hidden="true"></span>Completed
                 </div>
-                <div class="display-5 fw-bold mb-0"><?= $stats['completed'] ?></div>
-            </div>
+            </a>
         </div>
     </div>
 
