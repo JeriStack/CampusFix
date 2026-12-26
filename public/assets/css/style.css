@@ -854,6 +854,13 @@ a {
     }
 }
 
+.glass-navbar .nav-icon-btn {
+    width: 40px;
+    height: 40px;
+    padding: 0 !important;
+    border-radius: 50%;
+}
+
 .glass-navbar a.nav-link:not(.btn):hover,
 .glass-navbar a.nav-link:not(.btn).active {
     color: var(--campus-nav-link-hover) !important;

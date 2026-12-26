@@ -81,10 +81,20 @@ $navCsrfToken = $navIsAuthenticated ? Security::csrfToken() : '';
                 <ul class="navbar-nav me-auto mb-2 mb-lg-0">
                     <?php if (in_array($navUserRole, ['student', 'teacher', 'staff'], true)): ?>
                         <li class="nav-item">
-                            <a class="nav-link text-nowrap <?= $navIsActive('/user/dashboard.php') ? 'active' : '' ?>" href="<?= BASE_URL ?>/user/dashboard.php" <?= $navIsActive('/user/dashboard.php') ? 'aria-current="page"' : '' ?>>Dashboard</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-nowrap <?= $navIsActive('/user/my_requests.php', '/user/request_view.php') ? 'active' : '' ?>" href="<?= BASE_URL ?>/user/my_requests.php" <?= $navIsActive('/user/my_requests.php', '/user/request_view.php') ? 'aria-current="page"' : '' ?>>My Requests</a>
+                            <a
+                                class="nav-link nav-icon-btn d-inline-flex align-items-center justify-content-center <?= $navIsActive('/user/dashboard.php') ? 'active' : '' ?>"
+                                href="<?= BASE_URL ?>/user/dashboard.php"
+                                aria-label="Dashboard"
+                                title="Dashboard"
+                                <?= $navIsActive('/user/dashboard.php') ? 'aria-current="page"' : '' ?>
+                            >
+                                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                                    <rect width="7" height="9" x="3" y="3" rx="1.5"></rect>
+                                    <rect width="7" height="5" x="14" y="3" rx="1.5"></rect>
+                                    <rect width="7" height="9" x="14" y="12" rx="1.5"></rect>
+                                    <rect width="7" height="5" x="3" y="16" rx="1.5"></rect>
+                                </svg>
+                            </a>
                         </li>
                     <?php elseif ($navUserRole === 'maintenance'): ?>
                         <li class="nav-item">
