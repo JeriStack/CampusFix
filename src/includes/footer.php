@@ -5,12 +5,20 @@ declare(strict_types=1);
 use CampusFix\Helpers\Security;
 
 $isGuest = !isset($_SESSION['user_id']);
+$footerUserRole = isset($_SESSION['user_role']) && is_string($_SESSION['user_role'])
+    ? $_SESSION['user_role']
+    : '';
+$isReporterSession = !$isGuest && in_array($footerUserRole, ['student', 'teacher', 'staff'], true);
 $loginModalPath = dirname(__DIR__) . '/includes/login_modal.php';
+$submitRequestModalPath = dirname(__DIR__) . '/includes/submit_request_modal.php';
 $themeJsPath = PUBLIC_ROOT . '/assets/js/theme.js';
 $themeJsVersion = is_file($themeJsPath) ? (string) filemtime($themeJsPath) : '1';
 $loginModalJsPath = PUBLIC_ROOT . '/assets/js/login-modal.js';
 $hasLoginModalJs = $isGuest && is_file($loginModalJsPath);
 $loginModalJsVersion = $hasLoginModalJs ? (string) filemtime($loginModalJsPath) : '1';
+$submitModalJsPath = PUBLIC_ROOT . '/assets/js/submit-request-modal.js';
+$hasSubmitModalJs = $isReporterSession && is_file($submitModalJsPath);
+$submitModalJsVersion = $hasSubmitModalJs ? (string) filemtime($submitModalJsPath) : '1';
 $appJsPath = PUBLIC_ROOT . '/assets/js/app.js';
 $hasAppJs = is_file($appJsPath);
 $appJsVersion = $hasAppJs ? (string) filemtime($appJsPath) : '1';
@@ -19,6 +27,10 @@ $appJsVersion = $hasAppJs ? (string) filemtime($appJsPath) : '1';
 
     <?php if ($isGuest && is_file($loginModalPath)): ?>
         <?php require_once $loginModalPath; ?>
+    <?php endif; ?>
+
+    <?php if ($isReporterSession && is_file($submitRequestModalPath)): ?>
+        <?php require_once $submitRequestModalPath; ?>
     <?php endif; ?>
 
     <!-- Accessible Confirmation Dialog (replaces browser-native window.confirm) -->
@@ -51,6 +63,9 @@ $appJsVersion = $hasAppJs ? (string) filemtime($appJsPath) : '1';
     <script src="<?= BASE_URL ?>/assets/js/theme.js?v=<?= $themeJsVersion ?>"></script>
     <?php if ($hasLoginModalJs): ?>
     <script src="<?= BASE_URL ?>/assets/js/login-modal.js?v=<?= $loginModalJsVersion ?>"></script>
+    <?php endif; ?>
+    <?php if ($hasSubmitModalJs): ?>
+    <script src="<?= BASE_URL ?>/assets/js/submit-request-modal.js?v=<?= $submitModalJsVersion ?>"></script>
     <?php endif; ?>
     <?php if ($hasAppJs): ?>
     <script src="<?= BASE_URL ?>/assets/js/app.js?v=<?= $appJsVersion ?>"></script>

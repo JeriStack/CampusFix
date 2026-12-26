@@ -2261,3 +2261,278 @@ dialog.cf-confirm-dialog[open]::backdrop {
         width: 100%;
     }
 }
+
+/* ==========================================================================
+   Native Top-Layer Submit Maintenance Request Pop-Up Dialog
+   ========================================================================== */
+body:has(dialog.cf-submit-dialog[open]) {
+    overflow: hidden;
+}
+
+dialog.cf-submit-dialog {
+    width: min(680px, calc(100vw - 1.5rem));
+    max-width: 100%;
+    max-height: calc(100dvh - 2rem);
+    padding: 0;
+    margin: auto;
+    border: 0;
+    background: transparent;
+    color: var(--campus-ink);
+    overflow: visible;
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+    transition:
+        opacity 0.22s ease,
+        transform 0.24s cubic-bezier(0.16, 1, 0.3, 1),
+        overlay 0.24s allow-discrete,
+        display 0.24s allow-discrete;
+}
+
+dialog.cf-submit-dialog[open] {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+}
+
+@starting-style {
+    dialog.cf-submit-dialog[open] {
+        opacity: 0;
+        transform: translateY(14px) scale(0.97);
+    }
+}
+
+dialog.cf-submit-dialog::backdrop {
+    background: rgba(8, 17, 32, 0.56);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    opacity: 0;
+    transition:
+        opacity 0.22s ease,
+        overlay 0.22s allow-discrete,
+        display 0.22s allow-discrete;
+}
+
+dialog.cf-submit-dialog[open]::backdrop {
+    opacity: 1;
+}
+
+@starting-style {
+    dialog.cf-submit-dialog[open]::backdrop {
+        opacity: 0;
+    }
+}
+
+.cf-submit-card {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100dvh - 2rem);
+    background-color: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(22px) saturate(160%);
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
+    color: var(--campus-ink);
+    border: 1px solid rgba(0, 120, 215, 0.16);
+    border-radius: 22px;
+    box-shadow: 0 26px 64px rgba(15, 23, 42, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    overflow: hidden;
+    text-align: left;
+}
+
+.cf-submit-form {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    flex: 1 1 auto;
+}
+
+.cf-submit-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid var(--campus-border);
+    background: linear-gradient(135deg, rgba(0, 120, 215, 0.08), rgba(56, 189, 248, 0.03));
+    flex-shrink: 0;
+}
+
+.cf-submit-badge {
+    width: 42px;
+    height: 42px;
+    flex: 0 0 42px;
+    border-radius: 13px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #0078d7, #0284c7);
+    color: #ffffff;
+    font-size: 1.05rem;
+    box-shadow: 0 6px 16px rgba(0, 120, 215, 0.28);
+}
+
+.cf-submit-title {
+    font-size: 1.18rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--campus-ink);
+    line-height: 1.25;
+}
+
+.cf-submit-subtitle {
+    font-size: 0.87rem;
+    color: var(--campus-muted);
+    margin-top: 0.18rem;
+    line-height: 1.4;
+}
+
+.cf-submit-close {
+    width: 36px;
+    height: 36px;
+    flex: 0 0 36px;
+    border: 1px solid transparent;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--campus-muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.cf-submit-close:hover {
+    background-color: var(--campus-surface-subtle);
+    border-color: var(--campus-border);
+    color: var(--campus-ink);
+}
+
+.cf-submit-close:focus-visible {
+    outline: 2px solid var(--campus-link);
+    outline-offset: 2px;
+}
+
+.cf-submit-body {
+    padding: 1.35rem 1.5rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    flex: 1 1 auto;
+}
+
+.cf-submit-error {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
+    padding: 0.78rem 0.95rem;
+    margin-bottom: 1rem;
+    border-radius: 12px;
+    background-color: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #991b1b;
+    font-size: 0.88rem;
+    line-height: 1.45;
+}
+
+.cf-submit-error[hidden] {
+    display: none;
+}
+
+.cf-submit-error-icon {
+    margin-top: 0.15rem;
+    flex-shrink: 0;
+}
+
+.cf-submit-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.85rem;
+    padding: 1rem 1.5rem;
+    border-top: 1px solid var(--campus-border);
+    background-color: rgba(248, 250, 252, 0.78);
+    flex-shrink: 0;
+}
+
+:root[data-theme="dark"] dialog.cf-submit-dialog::backdrop {
+    background: rgba(2, 8, 20, 0.74);
+}
+
+:root[data-theme="dark"] .cf-submit-card {
+    background-color: rgba(15, 26, 44, 0.92);
+    border-color: rgba(148, 163, 184, 0.24);
+    box-shadow:
+        0 28px 70px rgba(0, 0, 0, 0.62),
+        0 0 0 1px rgba(56, 189, 248, 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+:root[data-theme="dark"] .cf-submit-header {
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.12), rgba(15, 26, 44, 0.25));
+}
+
+:root[data-theme="dark"] .cf-submit-footer {
+    background-color: rgba(11, 20, 36, 0.72);
+}
+
+:root[data-theme="dark"] .cf-submit-error {
+    background-color: rgba(127, 29, 29, 0.34);
+    border-color: rgba(248, 113, 113, 0.4);
+    color: #fecaca;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) dialog.cf-submit-dialog::backdrop {
+        background: rgba(2, 8, 20, 0.74);
+    }
+
+    :root:not([data-theme="light"]) .cf-submit-card {
+        background-color: rgba(15, 26, 44, 0.92);
+        border-color: rgba(148, 163, 184, 0.24);
+        box-shadow:
+            0 28px 70px rgba(0, 0, 0, 0.62),
+            0 0 0 1px rgba(56, 189, 248, 0.12),
+            inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    :root:not([data-theme="light"]) .cf-submit-header {
+        background: linear-gradient(135deg, rgba(56, 189, 248, 0.12), rgba(15, 26, 44, 0.25));
+    }
+
+    :root:not([data-theme="light"]) .cf-submit-footer {
+        background-color: rgba(11, 20, 36, 0.72);
+    }
+
+    :root:not([data-theme="light"]) .cf-submit-error {
+        background-color: rgba(127, 29, 29, 0.34);
+        border-color: rgba(248, 113, 113, 0.4);
+        color: #fecaca;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .cf-submit-header,
+    .cf-submit-body,
+    .cf-submit-footer {
+        padding-left: 1.1rem;
+        padding-right: 1.1rem;
+    }
+
+    .cf-submit-footer {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .cf-submit-footer > div {
+        width: 100%;
+    }
+
+    .cf-submit-footer .btn {
+        flex: 1 1 auto;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    dialog.cf-submit-dialog,
+    dialog.cf-submit-dialog::backdrop {
+        transition: none;
+    }
+}

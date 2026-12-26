@@ -84,9 +84,6 @@ $navCsrfToken = $navIsAuthenticated ? Security::csrfToken() : '';
                             <a class="nav-link text-nowrap <?= $navIsActive('/user/dashboard.php') ? 'active' : '' ?>" href="<?= BASE_URL ?>/user/dashboard.php" <?= $navIsActive('/user/dashboard.php') ? 'aria-current="page"' : '' ?>>Dashboard</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link text-nowrap <?= $navIsActive('/user/submit_request.php') ? 'active' : '' ?>" href="<?= BASE_URL ?>/user/submit_request.php" <?= $navIsActive('/user/submit_request.php') ? 'aria-current="page"' : '' ?>>Submit Request</a>
-                        </li>
-                        <li class="nav-item">
                             <a class="nav-link text-nowrap <?= $navIsActive('/user/my_requests.php', '/user/request_view.php') ? 'active' : '' ?>" href="<?= BASE_URL ?>/user/my_requests.php" <?= $navIsActive('/user/my_requests.php', '/user/request_view.php') ? 'aria-current="page"' : '' ?>>My Requests</a>
                         </li>
                     <?php elseif ($navUserRole === 'maintenance'): ?>

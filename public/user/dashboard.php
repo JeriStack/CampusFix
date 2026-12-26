@@ -43,7 +43,7 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
             <a href="my_requests.php" class="btn btn-outline-primary rounded-pill px-4">
                 <i class="fa-solid fa-list-check me-2" aria-hidden="true"></i>My Requests
             </a>
-            <a href="submit_request.php" class="btn btn-primary rounded-pill px-4 shadow-sm">
+            <a href="submit_request.php" class="btn btn-primary rounded-pill px-4 shadow-sm" data-open-submit-modal>
                 <i class="fa-solid fa-plus me-2" aria-hidden="true"></i>New Request
             </a>
         </div>
@@ -116,7 +116,7 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
                                     <td colspan="8" class="text-center py-5 px-3 text-muted">
                                         <i class="fa-regular fa-folder-open fs-2 mb-2 d-block" aria-hidden="true"></i>
                                         <p class="mb-3">You have not submitted any maintenance requests yet.</p>
-                                        <a href="submit_request.php" class="btn btn-primary btn-sm rounded-pill px-4">
+                                        <a href="submit_request.php" class="btn btn-primary btn-sm rounded-pill px-4" data-open-submit-modal>
                                             <i class="fa-solid fa-plus me-1" aria-hidden="true"></i>Submit Your First Request
                                         </a>
                                     </td>
@@ -231,7 +231,7 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
                     </h2>
                 </div>
                 <div class="card-body p-4 d-flex flex-column gap-3">
-                    <a href="submit_request.php" class="btn btn-primary rounded-pill py-2 shadow-sm">
+                    <a href="submit_request.php" class="btn btn-primary rounded-pill py-2 shadow-sm" data-open-submit-modal>
                         <i class="fa-solid fa-wrench me-2" aria-hidden="true"></i>Submit Maintenance Request
                     </a>
                     <a href="my_requests.php" class="btn btn-outline-primary rounded-pill py-2">

@@ -84,7 +84,7 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
             </h1>
             <p class="text-muted mb-0">Search, filter, and review all maintenance requests you have submitted.</p>
         </div>
-        <a href="submit_request.php" class="btn btn-primary rounded-pill px-4 shadow-sm align-self-start align-self-md-auto">
+        <a href="submit_request.php" class="btn btn-primary rounded-pill px-4 shadow-sm align-self-start align-self-md-auto" data-open-submit-modal>
             <i class="fa-solid fa-plus me-2" aria-hidden="true"></i>New Request
         </a>
     </div>
@@ -182,7 +182,7 @@ require_once dirname(__DIR__, 2) . '/src/includes/header.php';
                                         <a href="my_requests.php" class="btn btn-outline-primary btn-sm rounded-pill px-4">Reset Filters</a>
                                     <?php else: ?>
                                         <p class="mb-3">You haven't submitted any maintenance requests yet.</p>
-                                        <a href="submit_request.php" class="btn btn-primary btn-sm rounded-pill px-4">
+                                        <a href="submit_request.php" class="btn btn-primary btn-sm rounded-pill px-4" data-open-submit-modal>
                                             <i class="fa-solid fa-plus me-1" aria-hidden="true"></i>Submit Request
                                         </a>
                                     <?php endif; ?>

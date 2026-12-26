@@ -31,15 +31,18 @@ $loginModalCsrf = Security::csrfToken();
 
             <div class="mb-3">
                 <label for="loginModalEmail" class="form-label cf-login-label">Email address</label>
-                <input
-                    type="email"
-                    class="form-control cf-login-input"
-                    id="loginModalEmail"
-                    name="email"
-                    autocomplete="email"
-                    placeholder="name@campus.edu"
-                    required
-                >
+                <div class="cf-login-input-wrap">
+                    <input
+                        type="email"
+                        class="form-control cf-login-input"
+                        id="loginModalEmail"
+                        name="email"
+                        autocomplete="email"
+                        placeholder="name@campus.edu"
+                        required
+                    >
+                    <i class="fa-solid fa-envelope cf-login-input-icon" aria-hidden="true"></i>
+                </div>
             </div>
 
             <div class="mb-4">
@@ -54,6 +57,7 @@ $loginModalCsrf = Security::csrfToken();
                         placeholder="Enter your password"
                         required
                     >
+                    <i class="fa-solid fa-lock cf-login-input-icon" aria-hidden="true"></i>
                     <button
                         type="button"
                         class="cf-password-toggle"
